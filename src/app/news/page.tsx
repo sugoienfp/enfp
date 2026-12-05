@@ -37,7 +37,7 @@ export default function NewsPage() {
       <p className="note">アンケート・お知らせなどのリンク集です。</p>
 
       {surveys.map((s) => (
-        <div key={s.id}>
+        <div key={s.id} className="survey-frame">
           <div className="news-heading yellow">アンケート：{s.title}</div>
           <div className="card">
             {s.description && <p className="note">{s.description}</p>}

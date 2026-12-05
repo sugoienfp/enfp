@@ -406,3 +406,22 @@ table.sheet td.wrap {
   white-space: normal;
   min-width: 200px;
 }
+
+/* アンケート枠：黄色い見出しと下のカードを一つの枠に */
+.survey-frame {
+  border: 2px solid #facc15;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fffbeb;
+  margin: 18px 0 12px;
+}
+.survey-frame .news-heading.yellow {
+  margin: 0;
+  border-radius: 0;
+}
+.survey-frame .card {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
