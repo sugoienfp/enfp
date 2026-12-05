@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
 import { AXES, displaySubjectName, WINGS } from "@/lib/constants";
-import type { Axis, MbtiAxisVote, Subject, WingVote } from "@/lib/types";
+import type { MbtiAxisVote, Subject, WingVote } from "@/lib/types";
 import VotePanel from "./VotePanel";
 
 export default function SubjectDetailPage() {
@@ -16,15 +16,12 @@ export default function SubjectDetailPage() {
   const [categoryName, setCategoryName] = useState<string>("");
   const [axisVotes, setAxisVotes] = useState<MbtiAxisVote[]>([]);
   const [wingVotes, setWingVotes] = useState<WingVote[]>([]);
-  const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   const load = useCallback(async () => {
     const supabase = getSupabase();
-    const { data: sessionData } = await supabase.auth.getSession();
-    setUserId(sessionData.session?.user.id ?? null);
 
     const [subRes, axisRes, wingRes] = await Promise.all([
       supabase.from("subjects").select("*").eq("id", subjectId).single(),
@@ -79,22 +76,7 @@ export default function SubjectDetailPage() {
   }, [wingVotes]);
   const topWing = wingStats.find((w) => w.count > 0);
 
-  const myAxisVotes = useMemo(() => {
-    const result: Partial<Record<Axis, string>> = {};
-    if (userId) {
-      axisVotes
-        .filter((v) => v.user_id === userId)
-        .forEach((v) => {
-          result[v.axis] = v.choice;
-        });
-    }
-    return result;
-  }, [axisVotes, userId]);
 
-  const myWing = useMemo(() => {
-    if (!userId) return null;
-    return wingVotes.find((v) => v.user_id === userId)?.wing ?? null;
-  }, [wingVotes, userId]);
 
   if (loading) return <p>読み込み中…</p>;
   if (error || !subject) return <p className="message error">{error ?? "対象が見つかりませんでした"}</p>;
@@ -157,19 +139,10 @@ export default function SubjectDetailPage() {
         ))}
       </div>
 
-      {userId ? (
-        <VotePanel
-          subjectId={subjectId}
-          userId={userId}
-          myAxisVotes={myAxisVotes}
-          myWing={myWing}
-          onVoted={() => setReloadKey((k) => k + 1)}
-        />
-      ) : (
-        <p className="message info">
-          投票するには <Link href="/login">ログイン</Link> が必要です。
-        </p>
-      )}
+      <VotePanel
+        subjectId={subjectId}
+        onVoted={() => setReloadKey((k) => k + 1)}
+      />
     </div>
   );
 }

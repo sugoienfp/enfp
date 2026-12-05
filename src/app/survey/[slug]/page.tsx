@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
+import { getAnonId } from "@/lib/anon";
 import { MBTI_TYPES } from "@/lib/constants";
 import {
   SURVEY_DISCLAIMER,
@@ -68,40 +69,20 @@ export default function SurveyAnswerPage() {
         return;
       }
       setSurvey(s as Survey);
-      const [{ data: qs }, { data: os }, { data: sessionData }] =
-        await Promise.all([
-          supabase
-            .from("survey_questions")
-            .select("*")
-            .eq("survey_id", s.id)
-            .order("sort_order"),
-          supabase
-            .from("survey_options")
-            .select("*")
-            .order("sort_order"),
-          supabase.auth.getSession(),
-        ]);
+      const [{ data: qs }, { data: os }] = await Promise.all([
+        supabase
+          .from("survey_questions")
+          .select("*")
+          .eq("survey_id", s.id)
+          .order("sort_order"),
+        supabase.from("survey_options").select("*").order("sort_order"),
+      ]);
       const qList = (qs ?? []) as Question[];
       setQuestions(qList);
       const qIds = new Set(qList.map((q) => q.id));
       setOptions(((os ?? []) as Option[]).filter((o) => qIds.has(o.question_id)));
 
-      const user = sessionData.session?.user;
-      if (user) {
-        const { data: prof } = await supabase
-          .from("profiles")
-          .select("my_mbti")
-          .eq("user_id", user.id)
-          .maybeSingle();
-        if (prof?.my_mbti) setMbti(prof.my_mbti);
-        const { data: mine } = await supabase
-          .from("survey_responses")
-          .select("id")
-          .eq("survey_id", s.id)
-          .eq("user_id", user.id)
-          .maybeSingle();
-        if (mine) setAlreadyDone(true);
-      } else if (
+      if (
         typeof window !== "undefined" &&
         window.localStorage.getItem(`survey_done_${s.id}`)
       ) {
@@ -134,6 +115,7 @@ export default function SurveyAnswerPage() {
       p_mbti: mbti,
       p_age: null,
       p_answers: { q3, q4, q5 },
+      p_anon_id: getAnonId(),
     });
     if (err) {
       setError(err.message);

@@ -1,56 +1,61 @@
 "use client";
 
-import { useState } from "react";
+// ゲスト投票パネル（会員登録なし）
+// 1人1票はサーバー側で匿名IDのハッシュにより判定される。
+// 自分の選択の表示は端末内の記録を使う。
+import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
+import { getAnonId } from "@/lib/anon";
 import { AXES, WINGS } from "@/lib/constants";
 import type { Axis } from "@/lib/types";
 
 interface Props {
   subjectId: number;
-  userId: string;
-  myAxisVotes: Partial<Record<Axis, string>>;
-  myWing: string | null;
   onVoted: () => void;
 }
 
-export default function VotePanel({
-  subjectId,
-  userId,
-  myAxisVotes,
-  myWing,
-  onVoted,
-}: Props) {
+interface MyVotes {
+  axis: Partial<Record<Axis, string>>;
+  wing: string | null;
+}
+
+export default function VotePanel({ subjectId, onVoted }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [my, setMy] = useState<MyVotes>({ axis: {}, wing: null });
+
+  const storageKey = `my_votes_${subjectId}`;
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) setMy(JSON.parse(raw) as MyVotes);
+    } catch {
+      // 壊れた記録は無視
+    }
+  }, [storageKey]);
+
+  function saveMy(next: MyVotes) {
+    setMy(next);
+    window.localStorage.setItem(storageKey, JSON.stringify(next));
+  }
 
   async function voteAxis(axis: Axis, choice: string) {
     setBusy(true);
     setMessage(null);
     setError(null);
     const supabase = getSupabase();
-    // 既存の自分の票を消してから入れ直す（1軸につき1票）
-    const { error: delError } = await supabase
-      .from("votes_mbti_axis")
-      .delete()
-      .eq("subject_id", subjectId)
-      .eq("axis", axis)
-      .eq("user_id", userId);
-    if (delError) {
-      setError(delError.message);
-      setBusy(false);
-      return;
-    }
-    const { error: insError } = await supabase.from("votes_mbti_axis").insert({
-      subject_id: subjectId,
-      axis,
-      choice,
-      user_id: userId,
-      is_provisional: false,
+    const { error: err } = await supabase.rpc("cast_axis_vote", {
+      p_subject_id: subjectId,
+      p_axis: axis,
+      p_choice: choice,
+      p_anon_id: getAnonId(),
     });
-    if (insError) {
-      setError(insError.message);
+    if (err) {
+      setError(err.message);
     } else {
+      saveMy({ ...my, axis: { ...my.axis, [axis]: choice } });
       setMessage("投票しました");
       onVoted();
     }
@@ -62,25 +67,15 @@ export default function VotePanel({
     setMessage(null);
     setError(null);
     const supabase = getSupabase();
-    const { error: delError } = await supabase
-      .from("votes_wing")
-      .delete()
-      .eq("subject_id", subjectId)
-      .eq("user_id", userId);
-    if (delError) {
-      setError(delError.message);
-      setBusy(false);
-      return;
-    }
-    const { error: insError } = await supabase.from("votes_wing").insert({
-      subject_id: subjectId,
-      wing,
-      user_id: userId,
-      is_provisional: false,
+    const { error: err } = await supabase.rpc("cast_wing_vote", {
+      p_subject_id: subjectId,
+      p_wing: wing,
+      p_anon_id: getAnonId(),
     });
-    if (insError) {
-      setError(insError.message);
+    if (err) {
+      setError(err.message);
     } else {
+      saveMy({ ...my, wing });
       setMessage("投票しました");
       onVoted();
     }
@@ -100,7 +95,7 @@ export default function VotePanel({
               <button
                 key={choice}
                 className={
-                  myAxisVotes[axis as Axis] === choice
+                  my.axis[axis as Axis] === choice
                     ? "vote-button selected"
                     : "vote-button"
                 }
@@ -120,11 +115,11 @@ export default function VotePanel({
           <div key={wing} className="wing-cell">
             {wing}
             <button
-              className={myWing === wing ? "selected" : ""}
+              className={my.wing === wing ? "selected" : ""}
               disabled={busy}
               onClick={() => voteWing(wing)}
             >
-              {myWing === wing ? "投票済み" : "投票"}
+              {my.wing === wing ? "投票済み" : "投票"}
             </button>
           </div>
         ))}
