@@ -7,6 +7,7 @@ export interface NewsLinkItem {
 }
 
 export interface NewsLink {
+  heading?: string;
   title: string;
   url?: string;
   body?: string;
@@ -16,6 +17,7 @@ export interface NewsLink {
 
 export const NEWS_LINKS: NewsLink[] = [
   {
+    heading: "性格分析バーの宣伝",
     title: "性格分析バーって知ってる❓",
     body: "X, insta ＠barcharact\n店長 X, insta ＠sugoienfp",
     links: [
@@ -26,6 +28,7 @@ export const NEWS_LINKS: NewsLink[] = [
     ],
   },
   {
+    heading: "AIやシンギュラリティに興味ある？",
     title:
       "AI活用やシンギュラリティに興味ある人はLINEのオープンチャット（匿名参加可能）に入ってね！100人集まったらイベントとかする予定",
     url: "https://line.me/ti/g2/lXU5_t_KWUfPlG73cdSgV3qi1jCVKews1VsPZA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default",

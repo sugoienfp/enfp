@@ -92,6 +92,16 @@ h2 {
   margin-bottom: 10px;
 }
 
+.news-heading {
+  background: #2563eb;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 18px 0 8px;
+}
+
 .chip-row {
   display: flex;
   flex-wrap: wrap;

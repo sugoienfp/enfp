@@ -12,7 +12,9 @@ export default function NewsPage() {
         <p>まだリンクはありません。</p>
       ) : (
         NEWS_LINKS.map((link, i) => (
-          <div key={i} className="card">
+          <div key={i}>
+            {link.heading && <div className="news-heading">{link.heading}</div>}
+            <div className="card">
             {link.url ? (
               <a href={link.url} target="_blank" rel="noopener noreferrer">
                 {link.title}
@@ -33,6 +35,7 @@ export default function NewsPage() {
                 </div>
               ))}
             {link.note && <p className="note">{link.note}</p>}
+            </div>
           </div>
         ))
       )}
