@@ -134,6 +134,8 @@ export default function MyPage() {
       {userId === OWNER_USER_ID && (
         <div className="card">
           <Link href="/admin">管理者画面を開く</Link>
+          {"　"}
+          <Link href="/admin/dashboard">ダッシュボードを開く</Link>
         </div>
       )}
 

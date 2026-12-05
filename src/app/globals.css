@@ -368,3 +368,41 @@ label.checkbox input {
   height: 100%;
   border-radius: 6px;
 }
+
+/* ダッシュボード（スプレッドシート風テーブル） */
+.sheet-wrap {
+  overflow-x: auto;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  margin: 8px 0 16px;
+}
+table.sheet {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  white-space: nowrap;
+}
+table.sheet th,
+table.sheet td {
+  border: 1px solid #e5e7eb;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+table.sheet thead th {
+  background: #f3f4f6;
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+}
+table.sheet tbody tr:nth-child(even) {
+  background: #f9fafb;
+}
+table.sheet td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+table.sheet td.wrap {
+  white-space: normal;
+  min-width: 200px;
+}

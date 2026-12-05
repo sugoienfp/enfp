@@ -231,6 +231,9 @@ export default function AdminPage() {
     <div>
       <h1>管理者画面</h1>
       <p className="note">ログイン中：{email}</p>
+      <p>
+        <Link href="/admin/dashboard">ダッシュボード（表形式）</Link>
+      </p>
       {!isOwner && (
         <p className="message error">
           このアカウントは管理者アカウントではないため、管理データは表示されません。
