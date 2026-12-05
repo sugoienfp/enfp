@@ -56,6 +56,11 @@ create table if not exists profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   my_mbti text,
   my_enneagram int check (my_enneagram between 1 and 9),
+  age_range text,
+  gender text,
+  birthday date,
+  blood_type text,
+  country text,
   mbti_official_taken boolean not null default false,
   self_analysis_advanced boolean not null default false,
   diagnosis_only boolean not null default false,
@@ -65,7 +70,8 @@ create table if not exists profiles (
 -- 追加・修正リクエストのみ（通報・削除依頼は作らない）
 create table if not exists requests (
   id bigint generated always as identity primary key,
-  kind text not null check (kind in ('add','fix')),
+  kind text not null check (kind in ('add','question')),
+  target_type text,
   name text not null,
   category text,
   note text,

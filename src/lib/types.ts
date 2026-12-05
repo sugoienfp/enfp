@@ -38,15 +38,23 @@ export interface Profile {
   user_id: string;
   my_mbti: string | null;
   my_enneagram: number | null; // 1〜9 の数字のみ（日本語通称は使わない）
+  age_range: string | null;
+  gender: string | null;
+  birthday: string | null;
+  blood_type: string | null;
+  country: string | null;
   mbti_official_taken: boolean;
   self_analysis_advanced: boolean;
   diagnosis_only: boolean;
 }
 
-export interface AddRequest {
-  kind: "add" | "fix";
+export interface RequestRow {
+  id: number;
+  kind: "add" | "question";
   name: string;
   category: string | null;
+  target_type: string | null;
   note: string | null;
   status: string;
+  created_at: string;
 }

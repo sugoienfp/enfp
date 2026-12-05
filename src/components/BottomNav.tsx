@@ -31,7 +31,7 @@ export default function BottomNav() {
     <>
       <header className="site-header">
         <Link href="/" className="site-title">
-          性格類型データベース
+          性格分析ドットコム
         </Link>
         <span className="site-header-auth">
           {loggedIn ? (

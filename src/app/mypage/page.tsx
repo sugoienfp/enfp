@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
-import { ENNEAGRAM_NUMBERS, MBTI_TYPES } from "@/lib/constants";
+import { AGE_RANGES, BLOOD_TYPES, ENNEAGRAM_NUMBERS, GENDERS, MBTI_TYPES } from "@/lib/constants";
 import type { Profile } from "@/lib/types";
 
 const SELF_CHECKS: {
@@ -47,6 +47,11 @@ export default function MyPage() {
           user_id: user.id,
           my_mbti: null,
           my_enneagram: null,
+          age_range: null,
+          gender: null,
+          birthday: null,
+          blood_type: null,
+          country: null,
           mbti_official_taken: false,
           self_analysis_advanced: false,
           diagnosis_only: false,
@@ -68,6 +73,11 @@ export default function MyPage() {
       user_id: userId,
       my_mbti: profile.my_mbti,
       my_enneagram: profile.my_enneagram,
+      age_range: profile.age_range,
+      gender: profile.gender,
+      birthday: profile.birthday,
+      blood_type: profile.blood_type,
+      country: profile.country,
       mbti_official_taken: profile.mbti_official_taken,
       self_analysis_advanced: profile.self_analysis_advanced,
       diagnosis_only: profile.diagnosis_only,
@@ -144,6 +154,77 @@ export default function MyPage() {
             </option>
           ))}
         </select>
+
+        <h2>年代・性別</h2>
+        <label htmlFor="age_range">年代</label>
+        <select
+          id="age_range"
+          value={profile.age_range ?? ""}
+          onChange={(e) =>
+            setProfile({ ...profile, age_range: e.target.value || null })
+          }
+        >
+          <option value="">未設定</option>
+          {AGE_RANGES.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </select>
+
+        <label htmlFor="gender">性別</label>
+        <select
+          id="gender"
+          value={profile.gender ?? ""}
+          onChange={(e) =>
+            setProfile({ ...profile, gender: e.target.value || null })
+          }
+        >
+          <option value="">未設定</option>
+          {GENDERS.map((g) => (
+            <option key={g} value={g}>
+              {g}
+            </option>
+          ))}
+        </select>
+
+        <h2>プロフィール（任意）</h2>
+        <label htmlFor="birthday">誕生日</label>
+        <input
+          id="birthday"
+          type="date"
+          value={profile.birthday ?? ""}
+          onChange={(e) =>
+            setProfile({ ...profile, birthday: e.target.value || null })
+          }
+        />
+
+        <label htmlFor="blood_type">血液型</label>
+        <select
+          id="blood_type"
+          value={profile.blood_type ?? ""}
+          onChange={(e) =>
+            setProfile({ ...profile, blood_type: e.target.value || null })
+          }
+        >
+          <option value="">未設定</option>
+          {BLOOD_TYPES.map((b) => (
+            <option key={b} value={b}>
+              {b}
+            </option>
+          ))}
+        </select>
+
+        <label htmlFor="country">住んでる国</label>
+        <input
+          id="country"
+          type="text"
+          placeholder="日本"
+          value={profile.country ?? ""}
+          onChange={(e) =>
+            setProfile({ ...profile, country: e.target.value || null })
+          }
+        />
 
         <h2>MBTIの自己認識について</h2>
         {SELF_CHECKS.map(({ key, label }) => (

@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
-import { CATEGORY_NAMES } from "@/lib/constants";
+import { CATEGORY_NAMES, MBTI_TYPES } from "@/lib/constants";
+
+type Kind = "add" | "question";
 
 export default function RequestPage() {
-  const [kind, setKind] = useState<"add" | "fix">("add");
+  const [kind, setKind] = useState<Kind>("add");
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string>("");
+  const [targetType, setTargetType] = useState<string>("INFJ");
   const [note, setNote] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,14 +29,27 @@ export default function RequestPage() {
     setMessage(null);
     setError(null);
     const supabase = getSupabase();
-    const { error: err } = await supabase.from("requests").insert({
-      kind,
-      name: name.trim(),
-      category: category || null,
-      note: note.trim() || null,
-      status: "open",
-      user_id: userId,
-    });
+    const payload =
+      kind === "add"
+        ? {
+            kind,
+            name: name.trim(),
+            category: category || null,
+            target_type: null,
+            note: note.trim() || null,
+            status: "open",
+            user_id: userId,
+          }
+        : {
+            kind,
+            name: targetType,
+            category: null,
+            target_type: targetType,
+            note: note.trim() || null,
+            status: "open",
+            user_id: userId,
+          };
+    const { error: err } = await supabase.from("requests").insert(payload);
     if (err) {
       setError(err.message);
     } else {
@@ -47,9 +63,9 @@ export default function RequestPage() {
 
   return (
     <div>
-      <h1>追加リクエスト</h1>
+      <h1>リクエスト</h1>
       <p className="note">
-        新しい対象の追加や、登録内容の修正リクエストを送れます。
+        新しい対象の追加リクエストと、タイプ別に聞いてみたい質問のリクエストを送れます。
       </p>
 
       {message && <p className="message ok">{message}</p>}
@@ -60,42 +76,70 @@ export default function RequestPage() {
         <select
           id="kind"
           value={kind}
-          onChange={(e) => setKind(e.target.value as "add" | "fix")}
+          onChange={(e) => setKind(e.target.value as Kind)}
         >
           <option value="add">追加リクエスト</option>
-          <option value="fix">修正リクエスト</option>
+          <option value="question">タイプ別に質問してみたいこと</option>
         </select>
 
-        <label htmlFor="name">対象の名前</label>
-        <input
-          id="name"
-          type="text"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+        {kind === "add" ? (
+          <>
+            <label htmlFor="name">対象の名前</label>
+            <input
+              id="name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
 
-        <label htmlFor="category">カテゴリー</label>
-        <select
-          id="category"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="">未選択</option>
-          {CATEGORY_NAMES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
+            <label htmlFor="category">カテゴリー</label>
+            <select
+              id="category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">未選択</option>
+              {CATEGORY_NAMES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
 
-        <label htmlFor="note">備考</label>
-        <textarea
-          id="note"
-          rows={4}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
+            <label htmlFor="note">備考</label>
+            <textarea
+              id="note"
+              rows={4}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </>
+        ) : (
+          <>
+            <label htmlFor="targetType">質問したいタイプ</label>
+            <select
+              id="targetType"
+              value={targetType}
+              onChange={(e) => setTargetType(e.target.value)}
+            >
+              {MBTI_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+
+            <label htmlFor="note">質問してみたいこと</label>
+            <textarea
+              id="note"
+              rows={4}
+              required
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </>
+        )}
 
         <button className="primary-button" type="submit" disabled={busy}>
           {busy ? "送信中…" : "送信する"}

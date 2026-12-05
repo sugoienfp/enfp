@@ -106,3 +106,17 @@ create policy "requests_insert_any"
   with check (user_id is null or auth.uid() = user_id);
 -- 閲覧ポリシーは作らない：
 --   anon / authenticated からは読めず、管理者は service_role（RLSバイパス）で確認する。
+
+-- ========== 権限（GRANT） ==========
+-- Management API 経由で作ったテーブルにはデフォルト権限が付かないため明示する
+grant select on categories, subjects, votes_mbti_axis, votes_wing to anon, authenticated;
+grant insert, update, delete on votes_mbti_axis, votes_wing to authenticated;
+grant select, insert, update, delete on profiles to authenticated;
+grant insert on requests to anon, authenticated;
+grant update on requests to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+-- ========== 管理者（オーナー）のみ閲覧 ==========
+-- オーナーの user_id はデプロイ環境ごとに異なる。実値はDBにのみ設定し、ここには書かない。
+-- requests_select_owner / requests_update_owner / profiles_select_owner を
+-- オーナーの auth.uid() で作成すること。
