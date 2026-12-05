@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { MBTI_TYPES } from "@/lib/constants";
-import { SURVEY_AGE_OPTIONS, SURVEY_DISCLAIMER } from "@/lib/survey";
+import { SURVEY_DISCLAIMER } from "@/lib/survey";
 
 interface RankRow {
   option_label: string;
@@ -65,7 +65,6 @@ function Bars({ rows }: { rows: RankRow[] }) {
 
 const GROUP_OPTIONS = [
   { key: "mbti", label: "MBTIタイプ別" },
-  { key: "age", label: "年齢層別" },
   { key: "IE", label: "E / I 別" },
   { key: "NS", label: "S / N 別" },
   { key: "FT", label: "T / F 別" },
@@ -83,7 +82,6 @@ export default function SurveyResultsPage() {
   const [q4All, setQ4All] = useState<RankRow[]>([]);
   const [cross, setCross] = useState<CrossRow[]>([]);
   const [fMbti, setFMbti] = useState("");
-  const [fAge, setFAge] = useState("");
   const [q3F, setQ3F] = useState<RankRow[]>([]);
   const [q4F, setQ4F] = useState<RankRow[]>([]);
   const [fCount, setFCount] = useState(0);
@@ -126,7 +124,7 @@ export default function SurveyResultsPage() {
     const args = {
       p_survey_id: surveyId,
       p_mbti: fMbti || null,
-      p_age: fAge || null,
+      p_age: null,
     };
     const [c, r3, r4] = await Promise.all([
       supabase.rpc("survey_respondent_count", args),
@@ -136,11 +134,11 @@ export default function SurveyResultsPage() {
     setFCount(Number(c.data ?? 0));
     setQ3F((r3.data ?? []) as RankRow[]);
     setQ4F((r4.data ?? []) as RankRow[]);
-  }, [surveyId, fMbti, fAge]);
+  }, [surveyId, fMbti]);
 
   useEffect(() => {
-    if (surveyId != null && (fMbti || fAge)) loadFiltered();
-  }, [surveyId, fMbti, fAge, loadFiltered]);
+    if (surveyId != null && fMbti) loadFiltered();
+  }, [surveyId, fMbti, loadFiltered]);
 
   useEffect(() => {
     if (surveyId == null) return;
@@ -190,13 +188,7 @@ export default function SurveyResultsPage() {
         </a>
       </p>
 
-      <h2>全体の欲しいプレゼントランキング（ジャンル）</h2>
-      <Bars rows={q3All} />
-
-      <h2>全体のプレゼントに求める価値ランキング</h2>
-      <Bars rows={q4All} />
-
-      <h2>絞り込み（MBTI・年齢層）</h2>
+      <h2>絞り込み（MBTI）</h2>
       <label htmlFor="f-mbti">MBTI</label>
       <select id="f-mbti" value={fMbti} onChange={(e) => setFMbti(e.target.value)}>
         <option value="">すべて</option>
@@ -207,16 +199,7 @@ export default function SurveyResultsPage() {
         ))}
         <option value="不明・未診断">不明・未診断</option>
       </select>
-      <label htmlFor="f-age">年齢層</label>
-      <select id="f-age" value={fAge} onChange={(e) => setFAge(e.target.value)}>
-        <option value="">すべて</option>
-        {SURVEY_AGE_OPTIONS.map((a) => (
-          <option key={a} value={a}>
-            {a}
-          </option>
-        ))}
-      </select>
-      {fMbti || fAge ? (
+      {fMbti ? (
         <>
           <p className="note">絞り込み中の回答者数：{fCount}人</p>
           <h3>ジャンル</h3>
@@ -225,8 +208,14 @@ export default function SurveyResultsPage() {
           <Bars rows={q4F} />
         </>
       ) : (
-        <p className="note">MBTIか年齢層を選ぶと、その条件のランキングを表示します。</p>
+        <p className="note">MBTIを選ぶと、そのタイプのランキングを表示します。</p>
       )}
+
+      <h2>全体の欲しいプレゼントランキング（ジャンル）</h2>
+      <Bars rows={q3All} />
+
+      <h2>全体のプレゼントに求める価値ランキング</h2>
+      <Bars rows={q4All} />
 
       <h2>グループ別ランキング</h2>
       <div className="chip-row">
@@ -273,7 +262,7 @@ export default function SurveyResultsPage() {
 
       <h2>ジャンル×価値観の組み合わせ（上位）</h2>
       {cross.length === 0 ? (
-        <p className="note">回答数が少ないため、まだ表示できません。</p>
+        <p className="note">まだ回答がありません。</p>
       ) : (
         cross.map((c, i) => (
           <div key={i} className="rank-row">

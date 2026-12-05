@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { MBTI_TYPES } from "@/lib/constants";
 import {
-  SURVEY_AGE_OPTIONS,
   SURVEY_DISCLAIMER,
   surveyDeadlineLabel,
   surveyIsOpen,
@@ -48,7 +47,6 @@ export default function SurveyAnswerPage() {
   const [notFound, setNotFound] = useState(false);
 
   const [mbti, setMbti] = useState("");
-  const [age, setAge] = useState("");
   const [q3, setQ3] = useState<number[]>([]);
   const [q4, setQ4] = useState<number[]>([]);
   const [q5, setQ5] = useState("");
@@ -134,7 +132,7 @@ export default function SurveyAnswerPage() {
     const { error: err } = await supabase.rpc("submit_survey_response", {
       p_survey_id: survey.id,
       p_mbti: mbti,
-      p_age: age || null,
+      p_age: null,
       p_answers: { q3, q4, q5 },
     });
     if (err) {
@@ -191,15 +189,6 @@ export default function SurveyAnswerPage() {
             <option value="不明・未診断">不明・未診断</option>
           </select>
 
-          <h2>Q2. {labelFor("q2")}（任意）</h2>
-          <select value={age} onChange={(e) => setAge(e.target.value)}>
-            <option value="">未回答</option>
-            {SURVEY_AGE_OPTIONS.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
 
           {(
             [
@@ -209,7 +198,7 @@ export default function SurveyAnswerPage() {
           ).map(([qkey, list, setList]) => (
             <div key={qkey}>
               <h2>
-                {qkey === "q3" ? "Q3" : "Q4"}. {labelFor(qkey)}（最大5つ・選択中{" "}
+                {qkey === "q3" ? "Q2" : "Q3"}. {labelFor(qkey)}（最大5つ・選択中{" "}
                 {list.length}/5）
               </h2>
               <div className="chip-row">
@@ -232,7 +221,7 @@ export default function SurveyAnswerPage() {
             </div>
           ))}
 
-          <h2>Q5. {labelFor("q5")}（任意）</h2>
+          <h2>Q4. {labelFor("q5")}（任意）</h2>
           <p className="note">
             （SNSにて集計の結果を出すことがあります。個人情報や公開されたくないことは書かないでください。）
           </p>
