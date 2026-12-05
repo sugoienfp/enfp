@@ -210,14 +210,31 @@ export default function MyPage() {
 
         <h2>MBTIの自己認識について</h2>
         {SELF_CHECKS.map(({ key, label }) => (
-          <label key={key} className="checkbox">
-            <input
-              type="checkbox"
-              checked={profile[key]}
-              onChange={(e) => setProfile({ ...profile, [key]: e.target.checked })}
-            />
-            <span>{label}</span>
-          </label>
+          <div key={key}>
+            <label className="checkbox">
+              <input
+                type="checkbox"
+                checked={profile[key]}
+                onChange={(e) => setProfile({ ...profile, [key]: e.target.checked })}
+              />
+              <span>{label}</span>
+            </label>
+            {key === "mbti_official_taken" && (
+              <p className="note">
+                ※公式とはネットの診断ではなく一般社団法人
+                日本MBTI協会が認定した有資格者（認定ユーザー）のもとで検査と自己理解のワークを行う有料プログラムを指します。
+                <br />
+                🔗
+                <a
+                  href="https://www.jppjapan.com/session/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  https://www.jppjapan.com/session/
+                </a>
+              </p>
+            )}
+          </div>
         ))}
 
         <button className="primary-button" type="submit" disabled={busy}>
