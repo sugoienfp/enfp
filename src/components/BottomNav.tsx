@@ -7,6 +7,7 @@ import { getSupabase } from "@/lib/supabase";
 
 const TABS = [
   { href: "/", label: "ホーム" },
+  { href: "/survey", label: "アンケート" },
   { href: "/news", label: "ニュース" },
   { href: "/request", label: "追加リクエスト" },
   { href: "/mypage", label: "マイページ" },

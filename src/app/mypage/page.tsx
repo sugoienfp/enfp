@@ -21,6 +21,9 @@ export default function MyPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [email, setEmail] = useState<string>("");
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [history, setHistory] = useState<
+    { id: number; created_at: string; title: string; slug: string }[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -42,6 +45,23 @@ export default function MyPage() {
         .select("*")
         .eq("user_id", user.id)
         .maybeSingle();
+      const { data: hist } = await supabase
+        .from("survey_responses")
+        .select("id, created_at, surveys(title, slug)")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+      setHistory(
+        ((hist ?? []) as unknown as {
+          id: number;
+          created_at: string;
+          surveys: { title: string; slug: string } | null;
+        }[]).map((h) => ({
+          id: h.id,
+          created_at: h.created_at,
+          title: h.surveys?.title ?? "アンケート",
+          slug: h.surveys?.slug ?? "",
+        }))
+      );
       setProfile(
         row ?? {
           user_id: user.id,
@@ -241,6 +261,27 @@ export default function MyPage() {
           {busy ? "保存中…" : "保存する"}
         </button>
       </form>
+
+      <h2>アンケート回答履歴</h2>
+      {history.length === 0 ? (
+        <p className="note">まだアンケートに回答していません。</p>
+      ) : (
+        history.map((h) => (
+          <div key={h.id} className="card">
+            <div>{h.title}</div>
+            <div className="note">
+              {new Date(h.created_at).toLocaleString("ja-JP")} 回答済み
+              {h.slug && (
+                <>
+                  　<Link href={`/survey/${h.slug}/results`}>
+                    ランキングを見る
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        ))
+      )}
 
       <h2>対象の追加</h2>
       <p className="note">

@@ -339,3 +339,27 @@ label.checkbox input {
   text-align: center;
   margin: 8px 0;
 }
+
+.rank-row {
+  margin-bottom: 8px;
+}
+
+.rank-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.rank-bar-bg {
+  background: #e5e7eb;
+  border-radius: 6px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.rank-bar {
+  background: #2563eb;
+  height: 100%;
+  border-radius: 6px;
+}

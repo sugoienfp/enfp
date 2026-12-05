@@ -12,11 +12,39 @@ interface Counts {
   profiles: number;
 }
 
+interface SurveyRow {
+  id: number;
+  slug: string;
+  title: string;
+  status: string;
+  version: number;
+}
+interface SurveyResponseRow {
+  id: number;
+  survey_id: number;
+  mbti: string;
+  age_range: string | null;
+  created_at: string;
+}
+interface SurveyAnswerRow {
+  response_id: number;
+  question_id: number;
+  option_id: number | null;
+  text_value: string | null;
+}
+
 export default function AdminPage() {
   const [email, setEmail] = useState<string | null>(null);
   const [requests, setRequests] = useState<RequestRow[] | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [counts, setCounts] = useState<Counts | null>(null);
+  const [surveys, setSurveys] = useState<SurveyRow[]>([]);
+  const [sResponses, setSResponses] = useState<SurveyResponseRow[]>([]);
+  const [sAnswers, setSAnswers] = useState<SurveyAnswerRow[]>([]);
+  const [optLabels, setOptLabels] = useState<Map<number, string>>(new Map());
+  const [q3Id, setQ3Id] = useState<number | null>(null);
+  const [q4Id, setQ4Id] = useState<number | null>(null);
+  const [q5Id, setQ5Id] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -56,6 +84,46 @@ export default function AdminPage() {
       wingVotes: wingRes.count ?? 0,
       profiles: (profRes.data ?? []).length,
     });
+
+    const { data: sv } = await supabase.from("surveys").select("*");
+    const surveyList = (sv ?? []) as SurveyRow[];
+    setSurveys(surveyList);
+    if (surveyList.length > 0) {
+      const sid = surveyList[0].id;
+      const [{ data: rs }, { data: qs }, { data: os }] = await Promise.all([
+        supabase
+          .from("survey_responses")
+          .select("*")
+          .eq("survey_id", sid)
+          .order("created_at", { ascending: false }),
+        supabase.from("survey_questions").select("*").eq("survey_id", sid),
+        supabase.from("survey_options").select("*"),
+      ]);
+      const respList = (rs ?? []) as SurveyResponseRow[];
+      setSResponses(respList);
+      setOptLabels(
+        new Map(
+          ((os ?? []) as { id: number; label: string }[]).map((o) => [
+            o.id,
+            o.label,
+          ])
+        )
+      );
+      const qList = (qs ?? []) as { id: number; qkey: string }[];
+      setQ3Id(qList.find((q) => q.qkey === "q3")?.id ?? null);
+      setQ4Id(qList.find((q) => q.qkey === "q4")?.id ?? null);
+      setQ5Id(qList.find((q) => q.qkey === "q5")?.id ?? null);
+      if (respList.length > 0) {
+        const { data: ans } = await supabase
+          .from("survey_answers")
+          .select("*")
+          .in(
+            "response_id",
+            respList.map((r) => r.id)
+          );
+        setSAnswers((ans ?? []) as SurveyAnswerRow[]);
+      }
+    }
     setLoading(false);
   }
 
@@ -75,6 +143,71 @@ export default function AdminPage() {
         (prev ?? []).map((x) => (x.id === r.id ? { ...x, status: next } : x))
       );
     }
+  }
+
+  async function toggleSurveyStatus(s: SurveyRow) {
+    const supabase = getSupabase();
+    const next = s.status === "open" ? "closed" : "open";
+    const { error: err } = await supabase
+      .from("surveys")
+      .update({ status: next })
+      .eq("id", s.id);
+    if (!err) {
+      setSurveys((prev) =>
+        prev.map((x) => (x.id === s.id ? { ...x, status: next } : x))
+      );
+    }
+  }
+
+  async function deleteResponse(id: number) {
+    const supabase = getSupabase();
+    const { error: err } = await supabase
+      .from("survey_responses")
+      .delete()
+      .eq("id", id);
+    if (!err) {
+      setSResponses((prev) => prev.filter((r) => r.id !== id));
+      setSAnswers((prev) => prev.filter((a) => a.response_id !== id));
+    }
+  }
+
+  function exportCsv() {
+    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const lines = [
+      ["回答ID", "日時", "MBTI", "年齢", "Q3ジャンル", "Q4価値観", "Q5自由記述"].join(","),
+    ];
+    for (const r of sResponses) {
+      const ans = sAnswers.filter((a) => a.response_id === r.id);
+      const labelsFor = (qid: number | null) =>
+        ans
+          .filter((a) => a.question_id === qid && a.option_id != null)
+          .map((a) => optLabels.get(a.option_id as number) ?? "")
+          .filter(Boolean)
+          .join("、");
+      const q5 = ans.find((a) => a.question_id === q5Id)?.text_value ?? "";
+      lines.push(
+        [
+          String(r.id),
+          new Date(r.created_at).toLocaleString("ja-JP"),
+          r.mbti,
+          r.age_range ?? "",
+          labelsFor(q3Id),
+          labelsFor(q4Id),
+          q5,
+        ]
+          .map(esc)
+          .join(",")
+      );
+    }
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "survey_responses.csv";
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   if (loading) return <p>読み込み中…</p>;
@@ -144,6 +277,57 @@ export default function AdminPage() {
             </button>
           </div>
         ))
+      )}
+
+      <h2>アンケート管理</h2>
+      {surveys.length === 0 ? (
+        <p className="note">アンケートはありません。</p>
+      ) : (
+        surveys.map((s) => (
+          <div key={s.id} className="card">
+            <div>
+              <strong>{s.title}</strong>（{s.status === "open" ? "受付中" : "受付終了"}
+              ／ v{s.version}）
+            </div>
+            <div>回答数：{sResponses.filter((r) => r.survey_id === s.id).length}件</div>
+            <button
+              className="secondary-button"
+              onClick={() => toggleSurveyStatus(s)}
+            >
+              {s.status === "open" ? "受付を終了する" : "受付を再開する"}
+            </button>{" "}
+            <button className="secondary-button" onClick={exportCsv}>
+              CSVエクスポート
+            </button>
+          </div>
+        ))
+      )}
+
+      <h3>自由記述の回答（管理者のみ）</h3>
+      {sAnswers.filter((a) => a.question_id === q5Id && a.text_value).length ===
+      0 ? (
+        <p className="note">自由記述の回答はまだありません。</p>
+      ) : (
+        sAnswers
+          .filter((a) => a.question_id === q5Id && a.text_value)
+          .map((a) => {
+            const r = sResponses.find((x) => x.id === a.response_id);
+            return (
+              <div key={a.response_id} className="card">
+                <div>{a.text_value}</div>
+                <div className="note">
+                  {r ? `${r.mbti}／${r.age_range ?? "年齢未回答"}／` : ""}
+                  {r ? new Date(r.created_at).toLocaleString("ja-JP") : ""}
+                </div>
+                <button
+                  className="secondary-button"
+                  onClick={() => deleteResponse(a.response_id)}
+                >
+                  この回答を削除
+                </button>
+              </div>
+            );
+          })
       )}
 
       <h2>登録プロフィール</h2>
