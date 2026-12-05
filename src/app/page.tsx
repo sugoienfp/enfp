@@ -4,9 +4,20 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { displaySubjectName, GOJUON_ROWS, gojuonIndex } from "@/lib/constants";
+import { surveyDeadlineLabel, surveyIsOpen } from "@/lib/survey";
 import type { Category, Subject } from "@/lib/types";
 
+interface Survey {
+  id: number;
+  slug: string;
+  title: string;
+  description: string | null;
+  status: string;
+  ends_at: string | null;
+}
+
 export default function HomePage() {
+  const [surveys, setSurveys] = useState<Survey[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
@@ -18,10 +29,12 @@ export default function HomePage() {
   useEffect(() => {
     (async () => {
       const supabase = getSupabase();
-      const [catRes, subRes] = await Promise.all([
+      const [catRes, subRes, surveyRes] = await Promise.all([
         supabase.from("categories").select("*").order("sort_order"),
         supabase.from("subjects").select("*").order("name"),
+        supabase.from("surveys").select("*").order("created_at", { ascending: true }),
       ]);
+      setSurveys((surveyRes.data ?? []) as Survey[]);
       if (catRes.error || subRes.error) {
         setError(
           catRes.error?.message ?? subRes.error?.message ?? "読み込みに失敗しました"
@@ -70,6 +83,27 @@ export default function HomePage() {
 
   return (
     <div>
+      {surveys.map((s) => (
+        <div key={s.id}>
+          <div className="news-heading yellow">アンケート：{s.title}</div>
+          <div className="card">
+            {s.description && <p className="note">{s.description}</p>}
+            {surveyDeadlineLabel(s) && (
+              <p className="note">{surveyDeadlineLabel(s)}</p>
+            )}
+            <div>
+              {surveyIsOpen(s) ? (
+                <Link href={`/survey/${s.slug}`}>回答する</Link>
+              ) : (
+                <span className="badge">受付終了</span>
+              )}
+              {"　"}
+              <Link href={`/survey/${s.slug}/results`}>ランキングを見る</Link>
+            </div>
+          </div>
+        </div>
+      ))}
+
       <h1>対象一覧</h1>
       <p className="note">
         物・動物などを対象に、みんなの投票でタイプを集計するデータベースです。

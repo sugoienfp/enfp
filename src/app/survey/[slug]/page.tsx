@@ -5,7 +5,12 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { MBTI_TYPES } from "@/lib/constants";
-import { SURVEY_AGE_OPTIONS, SURVEY_DISCLAIMER } from "@/lib/survey";
+import {
+  SURVEY_AGE_OPTIONS,
+  SURVEY_DISCLAIMER,
+  surveyDeadlineLabel,
+  surveyIsOpen,
+} from "@/lib/survey";
 
 interface Survey {
   id: number;
@@ -13,6 +18,7 @@ interface Survey {
   title: string;
   description: string | null;
   status: string;
+  ends_at: string | null;
 }
 interface Question {
   id: number;
@@ -159,8 +165,11 @@ export default function SurveyAnswerPage() {
     <div>
       <h1>{survey.title}</h1>
       {survey.description && <p className="note">{survey.description}</p>}
+      {surveyDeadlineLabel(survey) && (
+        <p className="note">{surveyDeadlineLabel(survey)}</p>
+      )}
 
-      {survey.status !== "open" ? (
+      {!surveyIsOpen(survey) ? (
         <p className="message error">このアンケートは受付を終了しています。</p>
       ) : alreadyDone ? (
         <div className="card">

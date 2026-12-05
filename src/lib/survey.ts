@@ -15,3 +15,25 @@ export const SURVEY_DISCLAIMER =
 
 /** 少人数セルの表示抑制ライン */
 export const SURVEY_MIN_RESPONDENTS = 5;
+
+// 締切つきアンケートの受付判定と表示
+export interface SurveyLike {
+  status: string;
+  ends_at: string | null;
+}
+
+export function surveyIsOpen(s: SurveyLike): boolean {
+  if (s.status !== "open") return false;
+  if (s.ends_at && Date.now() > new Date(s.ends_at).getTime()) return false;
+  return true;
+}
+
+export function surveyDeadlineLabel(s: SurveyLike): string | null {
+  if (!s.ends_at) return null;
+  const label = new Date(s.ends_at).toLocaleDateString("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    month: "long",
+    day: "numeric",
+  });
+  return surveyIsOpen(s) ? `${label}まで受付中` : `${label}で受付終了`;
+}

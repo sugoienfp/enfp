@@ -549,3 +549,21 @@ select q.id, '特にこだわりはない', 32 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '特にこだわりはない');
+-- 締切（2026-12-05追加）: ends_at を過ぎたら送信を拒否
+alter table surveys add column if not exists ends_at timestamptz;
+update surveys set ends_at = '2026-12-18 23:59:59+09'::timestamptz where slug = 'christmas-presents';
+
+create or replace function check_survey_deadline() returns trigger
+language plpgsql as $$
+declare v_ends timestamptz; v_status text;
+begin
+  select ends_at, status into v_ends, v_status from surveys where id = new.survey_id;
+  if v_status <> 'open' or (v_ends is not null and now() > v_ends) then
+    raise exception 'このアンケートは受付を終了しています';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_survey_deadline on survey_responses;
+create trigger trg_survey_deadline before insert on survey_responses
+  for each row execute function check_survey_deadline();

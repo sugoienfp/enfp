@@ -4,15 +4,17 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { NEWS_LINKS } from "@/lib/newsLinks";
 import { getSupabase } from "@/lib/supabase";
+import { surveyDeadlineLabel, surveyIsOpen } from "@/lib/survey";
 
-// ニュース（お知らせ・リンク集＋アンケート）
-// 静的リンクは src/lib/newsLinks.ts の NEWS_LINKS、アンケートは DB から取得する。
+// ニュース（アンケート＋お知らせ・リンク集）
+// アンケートは黄色い見出しで上に表示。静的リンクは src/lib/newsLinks.ts の NEWS_LINKS。
 interface Survey {
   id: number;
   slug: string;
   title: string;
   description: string | null;
   status: string;
+  ends_at: string | null;
 }
 
 export default function NewsPage() {
@@ -32,7 +34,28 @@ export default function NewsPage() {
   return (
     <div>
       <h1>ニュース</h1>
-      <p className="note">お知らせ・アンケートなどのリンク集です。</p>
+      <p className="note">アンケート・お知らせなどのリンク集です。</p>
+
+      {surveys.map((s) => (
+        <div key={s.id}>
+          <div className="news-heading yellow">アンケート：{s.title}</div>
+          <div className="card">
+            {s.description && <p className="note">{s.description}</p>}
+            {surveyDeadlineLabel(s) && (
+              <p className="note">{surveyDeadlineLabel(s)}</p>
+            )}
+            <div>
+              {surveyIsOpen(s) ? (
+                <Link href={`/survey/${s.slug}`}>回答する</Link>
+              ) : (
+                <span className="badge">受付終了</span>
+              )}
+              {"　"}
+              <Link href={`/survey/${s.slug}/results`}>ランキングを見る</Link>
+            </div>
+          </div>
+        </div>
+      ))}
 
       {NEWS_LINKS.map((link, i) => (
         <div key={i}>
@@ -58,24 +81,6 @@ export default function NewsPage() {
                 </div>
               ))}
             {link.note && <p className="note">{link.note}</p>}
-          </div>
-        </div>
-      ))}
-
-      {surveys.map((s) => (
-        <div key={s.id}>
-          <div className="news-heading yellow">アンケート：{s.title}</div>
-          <div className="card">
-            {s.description && <p className="note">{s.description}</p>}
-            <div>
-              {s.status === "open" ? (
-                <Link href={`/survey/${s.slug}`}>回答する</Link>
-              ) : (
-                <span className="badge">受付終了</span>
-              )}
-              {"　"}
-              <Link href={`/survey/${s.slug}/results`}>ランキングを見る</Link>
-            </div>
           </div>
         </div>
       ))}
