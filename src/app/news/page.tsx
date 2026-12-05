@@ -1,0 +1,25 @@
+import { NEWS_LINKS } from "@/lib/newsLinks";
+
+// ニュース（リンク集）
+// TODO: links テーブルを作成したら、ここを DB からの取得に置き換える。
+//      それまでは src/lib/newsLinks.ts の静的配列 NEWS_LINKS に追加する。
+export default function NewsPage() {
+  return (
+    <div>
+      <h1>ニュース</h1>
+      <p className="note">お知らせ・アンケートなどのリンク集です。</p>
+      {NEWS_LINKS.length === 0 ? (
+        <p>まだリンクはありません。</p>
+      ) : (
+        NEWS_LINKS.map((link) => (
+          <div key={link.url} className="card">
+            <a href={link.url} target="_blank" rel="noopener noreferrer">
+              {link.title}
+            </a>
+            {link.note && <p className="note">{link.note}</p>}
+          </div>
+        ))
+      )}
+    </div>
+  );
+}

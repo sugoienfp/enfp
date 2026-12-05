@@ -1,0 +1,56 @@
+/** カテゴリーは「物」「動物」「文字」の3つのみ */
+export const CATEGORY_NAMES = ["物", "動物", "文字"] as const;
+
+export const MBTI_TYPES = [
+  "INTJ", "INTP", "ENTJ", "ENTP",
+  "INFJ", "INFP", "ENFJ", "ENFP",
+  "ISTJ", "ISFJ", "ESTJ", "ESFJ",
+  "ISTP", "ISFP", "ESTP", "ESFP",
+] as const;
+
+/** エニアグラムは数字のみ表示する（日本語通称は付けない） */
+export const ENNEAGRAM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
+/** ウィングは 1w9〜9w1 の18択 */
+export const WINGS = [
+  "1w9", "1w2",
+  "2w1", "2w3",
+  "3w2", "3w4",
+  "4w3", "4w5",
+  "5w4", "5w6",
+  "6w5", "6w7",
+  "7w6", "7w8",
+  "8w7", "8w9",
+  "9w8", "9w1",
+] as const;
+
+/** MBTI投票の4軸 */
+export const AXES = [
+  { axis: "IE", left: "I", right: "E", label: "I / E" },
+  { axis: "NS", left: "N", right: "S", label: "N / S" },
+  { axis: "FT", left: "F", right: "T", label: "F / T" },
+  { axis: "JP", left: "J", right: "P", label: "J / P" },
+] as const;
+
+/** 50音の並び（文字カテゴリーの表示順・絞り込み用。カテゴリーではない） */
+export const GOJUON =
+  "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
+
+export const GOJUON_ROWS: { label: string; kana: string[] }[] = [
+  { label: "あ行", kana: ["あ", "い", "う", "え", "お"] },
+  { label: "か行", kana: ["か", "き", "く", "け", "こ"] },
+  { label: "さ行", kana: ["さ", "し", "す", "せ", "そ"] },
+  { label: "た行", kana: ["た", "ち", "つ", "て", "と"] },
+  { label: "な行", kana: ["な", "に", "ぬ", "ね", "の"] },
+  { label: "は行", kana: ["は", "ひ", "ふ", "へ", "ほ"] },
+  { label: "ま行", kana: ["ま", "み", "む", "め", "も"] },
+  { label: "や行", kana: ["や", "ゆ", "よ"] },
+  { label: "ら行", kana: ["ら", "り", "る", "れ", "ろ"] },
+  { label: "わ行", kana: ["わ", "を", "ん"] },
+];
+
+export function gojuonIndex(name: string): number {
+  const first = name.charAt(0);
+  const idx = GOJUON.indexOf(first);
+  return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+}

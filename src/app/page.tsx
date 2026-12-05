@@ -1,0 +1,159 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { getSupabase } from "@/lib/supabase";
+import { GOJUON_ROWS, gojuonIndex } from "@/lib/constants";
+import type { Category, Subject } from "@/lib/types";
+
+export default function HomePage() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const [selectedRow, setSelectedRow] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const supabase = getSupabase();
+      const [catRes, subRes] = await Promise.all([
+        supabase.from("categories").select("*").order("sort_order"),
+        supabase.from("subjects").select("*").order("name"),
+      ]);
+      if (catRes.error || subRes.error) {
+        setError(
+          catRes.error?.message ?? subRes.error?.message ?? "読み込みに失敗しました"
+        );
+      } else {
+        setCategories(catRes.data ?? []);
+        setSubjects(subRes.data ?? []);
+      }
+      setLoading(false);
+    })();
+  }, []);
+
+  const selectedCategoryName = useMemo(
+    () => categories.find((c) => c.id === selectedCategory)?.name ?? null,
+    [categories, selectedCategory]
+  );
+  const isMoji = selectedCategoryName === "文字";
+
+  const visible = useMemo(() => {
+    let list = subjects;
+    if (selectedCategory !== null) {
+      list = list.filter((s) => s.category_id === selectedCategory);
+    }
+    if (isMoji && selectedRow) {
+      const row = GOJUON_ROWS.find((r) => r.label === selectedRow);
+      if (row) {
+        list = list.filter((s) => row.kana.includes(s.name.charAt(0)));
+      }
+    }
+    if (query.trim()) {
+      const q = query.trim();
+      list = list.filter(
+        (s) => s.name.includes(q) || (s.tags ?? []).some((t) => t.includes(q))
+      );
+    }
+    // 文字カテゴリーは50音順、それ以外は名前順
+    return [...list].sort((a, b) => {
+      const catA = categories.find((c) => c.id === a.category_id)?.name;
+      const catB = categories.find((c) => c.id === b.category_id)?.name;
+      if (catA === "文字" && catB === "文字") {
+        return gojuonIndex(a.name) - gojuonIndex(b.name);
+      }
+      return a.name.localeCompare(b.name, "ja");
+    });
+  }, [subjects, categories, selectedCategory, selectedRow, isMoji, query]);
+
+  return (
+    <div>
+      <h1>対象一覧</h1>
+      <p className="note">
+        物・動物などを対象に、みんなの投票でタイプを集計するデータベースです。
+        表示されているタイプは投票にもとづく推測であり、その対象の公式な診断結果ではありません。
+      </p>
+
+      <input
+        type="text"
+        placeholder="名前・タグで検索"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        aria-label="検索"
+      />
+
+      <div className="chip-row" role="tablist" aria-label="カテゴリー">
+        <button
+          className={selectedCategory === null ? "chip selected" : "chip"}
+          onClick={() => {
+            setSelectedCategory(null);
+            setSelectedRow(null);
+          }}
+        >
+          すべて
+        </button>
+        {categories.map((c) => (
+          <button
+            key={c.id}
+            className={selectedCategory === c.id ? "chip selected" : "chip"}
+            onClick={() => {
+              setSelectedCategory(c.id);
+              setSelectedRow(null);
+            }}
+          >
+            {c.name}
+          </button>
+        ))}
+      </div>
+
+      {isMoji && (
+        <div className="chip-row" aria-label="50音で行で絞り込む">
+          <button
+            className={selectedRow === null ? "chip selected" : "chip"}
+            onClick={() => setSelectedRow(null)}
+          >
+            全て
+          </button>
+          {GOJUON_ROWS.map((row) => (
+            <button
+              key={row.label}
+              className={selectedRow === row.label ? "chip selected" : "chip"}
+              onClick={() => setSelectedRow(row.label)}
+            >
+              {row.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {loading && <p>読み込み中…</p>}
+      {error && <p className="message error">{error}</p>}
+      {!loading && !error && visible.length === 0 && (
+        <p>対象がまだ登録されていません。</p>
+      )}
+
+      <div className="subject-grid">
+        {visible.map((s) => (
+          <Link key={s.id} href={`/subjects/${s.id}`} className="subject-cell">
+            <span className="subject-name">{s.name}</span>
+            {s.provisional_mbti && (
+              <span className="subject-type">
+                {s.provisional_mbti}
+                {s.provisional_wing ? ` / ${s.provisional_wing}` : ""}
+                {s.is_provisional ? "（暫定）" : ""}
+              </span>
+            )}
+          </Link>
+        ))}
+      </div>
+
+      <h2>対象を追加したいとき</h2>
+      <p className="note">
+        新しい対象の追加は{" "}
+        <Link href="/request">追加リクエスト</Link> から送れます。
+      </p>
+    </div>
+  );
+}
