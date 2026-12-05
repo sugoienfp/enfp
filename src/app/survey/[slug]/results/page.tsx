@@ -29,7 +29,7 @@ function Bars({ rows }: { rows: RankRow[] }) {
   if (rows.length === 0)
     return (
       <p className="note">
-        回答数が少ないため、まだ表示できません（5件から表示します）。
+        まだ回答がありません。
       </p>
     );
   const respondents = rows[0].respondents;
@@ -258,7 +258,7 @@ export default function SurveyResultsPage() {
       </div>
       {groups.length === 0 ? (
         <p className="note">
-          回答数が少ないため、まだ表示できません（各グループ5人から表示します）。
+          まだ回答がありません。
         </p>
       ) : (
         groups.map(([g, rows]) => (

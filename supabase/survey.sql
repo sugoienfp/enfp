@@ -130,7 +130,7 @@ $$;
 revoke all on function submit_survey_response(bigint, text, text, jsonb) from public;
 grant execute on function submit_survey_response(bigint, text, text, jsonb) to anon, authenticated;
 
--- ランキング（絞り込みつき・少人数は抑制）
+-- ランキング（絞り込みつき・回答1件から表示）
 create or replace function survey_ranking(p_survey_id bigint, p_qkey text, p_mbti text default null, p_age text default null)
 returns table(option_label text, votes bigint, respondents bigint)
 language sql stable security definer set search_path = public as $$
@@ -145,7 +145,7 @@ language sql stable security definer set search_path = public as $$
   join survey_questions q on q.id = o.question_id and q.survey_id = p_survey_id and q.qkey = p_qkey
   left join survey_answers a on a.option_id = o.id and a.response_id in (select id from resp)
   group by o.label, o.sort_order
-  having (select cnt from n) >= 5
+  having (select cnt from n) >= 1
   order by count(a.id) desc, o.sort_order;
 $$;
 grant execute on function survey_ranking(bigint, text, text, text) to anon, authenticated;
@@ -170,7 +170,7 @@ language sql stable security definer set search_path = public as $$
   ), gn as (select g, count(*)::bigint as cnt from resp group by g)
   select r.g, o.label, count(a.id)::bigint, gn.cnt
   from resp r
-  join gn on gn.g = r.g and gn.cnt >= 5
+  join gn on gn.g = r.g and gn.cnt >= 1
   join survey_questions q on q.survey_id = p_survey_id and q.qkey = p_qkey
   join survey_options o on o.question_id = q.id
   left join survey_answers a on a.option_id = o.id and a.response_id = r.id
@@ -191,7 +191,7 @@ language sql stable security definer set search_path = public as $$
   join survey_answers av on av.response_id = ag.response_id and av.question_id = (select id from q4)
   join survey_options og on og.id = ag.option_id
   join survey_options ov on ov.id = av.option_id
-  where ag.question_id = (select id from q3) and (select cnt from n) >= 5
+  where ag.question_id = (select id from q3) and (select cnt from n) >= 1
   group by og.label, ov.label
   order by count(*) desc
   limit 20;

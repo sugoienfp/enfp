@@ -14,7 +14,7 @@ export const SURVEY_DISCLAIMER =
   "集計結果はこのサイトの回答者の傾向であり、MBTIタイプ全体の性質を科学的に証明するものではありません。";
 
 /** 少人数セルの表示抑制ライン */
-export const SURVEY_MIN_RESPONDENTS = 5;
+export const SURVEY_MIN_RESPONDENTS = 1;
 
 // 締切つきアンケートの受付判定と表示
 export interface SurveyLike {
