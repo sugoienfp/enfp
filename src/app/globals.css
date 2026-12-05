@@ -102,6 +102,11 @@ h2 {
   margin: 18px 0 8px;
 }
 
+.news-heading.yellow {
+  background: #facc15;
+  color: #222;
+}
+
 .chip-row {
   display: flex;
   flex-wrap: wrap;
