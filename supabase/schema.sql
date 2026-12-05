@@ -70,7 +70,7 @@ create table if not exists profiles (
 -- 追加・修正リクエストのみ（通報・削除依頼は作らない）
 create table if not exists requests (
   id bigint generated always as identity primary key,
-  kind text not null check (kind in ('add','question')),
+  kind text not null check (kind in ('add','question_type','question_all')),
   target_type text,
   name text not null,
   category text,

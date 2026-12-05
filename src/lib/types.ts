@@ -50,7 +50,7 @@ export interface Profile {
 
 export interface RequestRow {
   id: number;
-  kind: "add" | "question";
+  kind: "add" | "question_type" | "question_all";
   name: string;
   category: string | null;
   target_type: string | null;

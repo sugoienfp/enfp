@@ -116,7 +116,11 @@ export default function AdminPage() {
           <div key={r.id} className="card">
             <div>
               <strong>
-                {r.kind === "add" ? "追加リクエスト" : "タイプ別質問"}
+                {r.kind === "add"
+                  ? "追加リクエスト"
+                  : r.kind === "question_type"
+                    ? "特定のタイプへの質問"
+                    : "みんなへの質問"}
               </strong>
               {r.status === "done" ? "（対応済み）" : "（未対応）"}
             </div>
@@ -125,9 +129,9 @@ export default function AdminPage() {
                 対象：{r.name}
                 {r.category ? `／カテゴリー：${r.category}` : ""}
               </div>
-            ) : (
+            ) : r.kind === "question_type" ? (
               <div>タイプ：{r.target_type ?? r.name}</div>
-            )}
+            ) : null}
             {r.note && <div>{r.note}</div>}
             <div className="note">
               {new Date(r.created_at).toLocaleString("ja-JP")}

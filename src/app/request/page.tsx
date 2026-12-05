@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { CATEGORY_NAMES, MBTI_TYPES } from "@/lib/constants";
 
-type Kind = "add" | "question";
+type Kind = "add" | "question_type" | "question_all";
 
 export default function RequestPage() {
   const [kind, setKind] = useState<Kind>("add");
@@ -31,9 +31,14 @@ export default function RequestPage() {
     const supabase = getSupabase();
     const payload = {
       kind,
-      name: kind === "add" ? name.trim() : targetType,
+      name:
+        kind === "add"
+          ? name.trim()
+          : kind === "question_type"
+            ? targetType
+            : "みんな",
       category: kind === "add" ? category || null : null,
-      target_type: kind === "question" ? targetType : null,
+      target_type: kind === "question_type" ? targetType : null,
       note: note.trim() || null,
       status: "open",
       user_id: userId,
@@ -54,7 +59,7 @@ export default function RequestPage() {
     <div>
       <h1>リクエスト</h1>
       <p className="note">
-        新しい対象の追加リクエストと、タイプ別に聞いてみたい質問のリクエストを送れます。
+        新しい対象の追加リクエストと、聞いてみたい質問のリクエストを送れます。
       </p>
 
       {message && <p className="message ok">{message}</p>}
@@ -68,7 +73,8 @@ export default function RequestPage() {
           onChange={(e) => setKind(e.target.value as Kind)}
         >
           <option value="add">追加リクエスト</option>
-          <option value="question">タイプ別に質問してみたいこと</option>
+          <option value="question_type">特定のタイプに質問してみたいこと</option>
+          <option value="question_all">みんなに質問してみたいこと</option>
         </select>
 
         {kind === "add" ? (
@@ -106,18 +112,22 @@ export default function RequestPage() {
           </>
         ) : (
           <>
-            <label htmlFor="targetType">質問したいタイプ</label>
-            <select
-              id="targetType"
-              value={targetType}
-              onChange={(e) => setTargetType(e.target.value)}
-            >
-              {MBTI_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+            {kind === "question_type" && (
+              <>
+                <label htmlFor="targetType">質問したいタイプ</label>
+                <select
+                  id="targetType"
+                  value={targetType}
+                  onChange={(e) => setTargetType(e.target.value)}
+                >
+                  {MBTI_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
 
             <label htmlFor="note">質問してみたいこと</label>
             <textarea
