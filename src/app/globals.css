@@ -425,3 +425,22 @@ table.sheet td.wrap {
   border-radius: 0;
   background: transparent;
 }
+
+/* ニュース枠：青い見出しと下のカードを一つの枠に */
+.news-frame {
+  border: 2px solid #2563eb;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #eff6ff;
+  margin: 18px 0 12px;
+}
+.news-frame .news-heading {
+  margin: 0;
+  border-radius: 0;
+}
+.news-frame .card {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}

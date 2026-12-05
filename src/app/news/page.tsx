@@ -58,7 +58,7 @@ export default function NewsPage() {
       ))}
 
       {NEWS_LINKS.map((link, i) => (
-        <div key={i}>
+        <div key={i} className={link.heading ? "news-frame" : undefined}>
           {link.heading && <div className="news-heading">{link.heading}</div>}
           <div className="card">
             {link.url ? (
