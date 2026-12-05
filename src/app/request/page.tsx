@@ -29,26 +29,15 @@ export default function RequestPage() {
     setMessage(null);
     setError(null);
     const supabase = getSupabase();
-    const payload =
-      kind === "add"
-        ? {
-            kind,
-            name: name.trim(),
-            category: category || null,
-            target_type: null,
-            note: note.trim() || null,
-            status: "open",
-            user_id: userId,
-          }
-        : {
-            kind,
-            name: targetType,
-            category: null,
-            target_type: targetType,
-            note: note.trim() || null,
-            status: "open",
-            user_id: userId,
-          };
+    const payload = {
+      kind,
+      name: kind === "add" ? name.trim() : targetType,
+      category: kind === "add" ? category || null : null,
+      target_type: kind === "question" ? targetType : null,
+      note: note.trim() || null,
+      status: "open",
+      user_id: userId,
+    };
     const { error: err } = await supabase.from("requests").insert(payload);
     if (err) {
       setError(err.message);
