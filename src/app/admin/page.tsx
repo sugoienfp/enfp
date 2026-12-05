@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
+import { OWNER_USER_ID } from "@/lib/constants";
 import type { Profile, RequestRow } from "@/lib/types";
 
 interface Counts {
@@ -35,6 +36,7 @@ interface SurveyAnswerRow {
 
 export default function AdminPage() {
   const [email, setEmail] = useState<string | null>(null);
+  const [isOwner, setIsOwner] = useState(false);
   const [requests, setRequests] = useState<RequestRow[] | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [counts, setCounts] = useState<Counts | null>(null);
@@ -57,6 +59,7 @@ export default function AdminPage() {
       return;
     }
     setEmail(user.email ?? "");
+    setIsOwner(user.id === OWNER_USER_ID);
 
     const [reqRes, profRes, subjRes, axisRes, wingRes] = await Promise.all([
       supabase
@@ -228,6 +231,11 @@ export default function AdminPage() {
     <div>
       <h1>管理者画面</h1>
       <p className="note">ログイン中：{email}</p>
+      {!isOwner && (
+        <p className="message error">
+          このアカウントは管理者アカウントではないため、管理データは表示されません。
+        </p>
+      )}
       {error && <p className="message error">{error}</p>}
 
       {counts && (

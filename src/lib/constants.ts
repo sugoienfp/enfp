@@ -1,6 +1,9 @@
 /** カテゴリーは「物」「動物」「文字」の3つのみ */
 export const CATEGORY_NAMES = ["物", "動物", "文字"] as const;
 
+/** 管理者アカウントのユーザーID（表示の出し分け用。実際の権限はDB側で制御） */
+export const OWNER_USER_ID = "d614de3e-12b7-4a5e-89aa-27d24a552338";
+
 export const MBTI_TYPES = [
   "INTJ", "INTP", "ENTJ", "ENTP",
   "INFJ", "INFP", "ENFJ", "ENFP",

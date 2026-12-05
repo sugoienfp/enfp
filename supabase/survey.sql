@@ -390,6 +390,11 @@ join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q3'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '特に欲しいものはない');
 insert into survey_options (question_id, label, sort_order)
+select q.id, 'なんでも嬉しい', 33 from survey_questions q
+join surveys s on s.id = q.survey_id
+where s.slug='christmas-presents' and q.qkey='q3'
+  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = 'なんでも嬉しい');
+insert into survey_options (question_id, label, sort_order)
 select q.id, '気持ちのこもったもの', 1 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
@@ -410,145 +415,80 @@ join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '自分では買わないもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '以前から欲しかったもの', 5 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '以前から欲しかったもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '自分の趣味に合ったもの', 6 from survey_questions q
+select q.id, '自分の趣味に合ったもの', 5 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '自分の趣味に合ったもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '手作りのもの', 7 from survey_questions q
+select q.id, '手作りのもの', 6 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '手作りのもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '世界に一つしかないもの', 8 from survey_questions q
+select q.id, '一緒に楽しめる体験', 7 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '世界に一つしかないもの');
+  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '一緒に楽しめる体験');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '思い出に残るもの', 9 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '思い出に残るもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '一緒に楽しめるもの', 10 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '一緒に楽しめるもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, 'サプライズ性のあるもの', 11 from survey_questions q
+select q.id, 'サプライズ性のあるもの', 8 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = 'サプライズ性のあるもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, 'ユーモアのあるもの', 12 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = 'ユーモアのあるもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '知的好奇心を刺激するもの', 13 from survey_questions q
+select q.id, '知的好奇心を刺激するもの', 9 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '知的好奇心を刺激するもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '新しい趣味のきっかけになるもの', 14 from survey_questions q
+select q.id, '仕事に関係するもの', 10 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '新しい趣味のきっかけになるもの');
+  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '仕事に関係するもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '自己成長につながるもの', 15 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '自己成長につながるもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '生活の質を高めるもの', 16 from survey_questions q
+select q.id, '生活の質を高めるもの', 11 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '生活の質を高めるもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '時間や労力を節約できるもの', 17 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '時間や労力を節約できるもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '癒やしを与えてくれるもの', 18 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '癒やしを与えてくれるもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '美的センスを感じるもの', 19 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '美的センスを感じるもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '希少性の高いもの', 20 from survey_questions q
+select q.id, '希少性の高いもの', 12 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '希少性の高いもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '流行の最先端をいくもの', 21 from survey_questions q
+select q.id, '流行の最先端をいくもの', 13 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '流行の最先端をいくもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '長く使い続けられるもの', 22 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '長く使い続けられるもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, 'コレクション性のあるもの', 23 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = 'コレクション性のあるもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '自分への理解を感じられるもの', 24 from survey_questions q
+select q.id, '自分への理解を感じられるもの', 14 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '自分への理解を感じられるもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '相手の個性やセンスが表れたもの', 25 from survey_questions q
+select q.id, '相手の個性やセンスが表れたもの', 15 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '相手の個性やセンスが表れたもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '相手が選ぶのに苦労したもの', 26 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '相手が選ぶのに苦労したもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '愛情や関係性を象徴するもの', 27 from survey_questions q
+select q.id, '愛情や関係性を象徴するもの', 16 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '愛情や関係性を象徴するもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '社会的ステータスを高めるもの', 28 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '社会的ステータスを高めるもの');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '消費してなくなるもの', 29 from survey_questions q
+select q.id, '消費してなくなるもの', 17 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
   and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '消費してなくなるもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, '自由に使い道を決められるもの', 30 from survey_questions q
+select q.id, '自分が欲しいと思っていたもの', 18 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '自由に使い道を決められるもの');
+  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '自分が欲しいと思っていたもの');
 insert into survey_options (question_id, label, sort_order)
-select q.id, 'その他', 31 from survey_questions q
+select q.id, 'なんでも嬉しい', 19 from survey_questions q
 join surveys s on s.id = q.survey_id
 where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = 'その他');
-insert into survey_options (question_id, label, sort_order)
-select q.id, '特にこだわりはない', 32 from survey_questions q
-join surveys s on s.id = q.survey_id
-where s.slug='christmas-presents' and q.qkey='q4'
-  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = '特にこだわりはない');
+  and not exists (select 1 from survey_options o where o.question_id = q.id and o.label = 'なんでも嬉しい');
 -- 締切（2026-12-05追加）: ends_at を過ぎたら送信を拒否
 alter table surveys add column if not exists ends_at timestamptz;
 update surveys set ends_at = '2026-12-18 23:59:59+09'::timestamptz where slug = 'christmas-presents';

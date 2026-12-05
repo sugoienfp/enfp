@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
-import { AGE_RANGES, BLOOD_TYPES, ENNEAGRAM_NUMBERS, MBTI_TYPES } from "@/lib/constants";
+import {
+  AGE_RANGES,
+  BLOOD_TYPES,
+  ENNEAGRAM_NUMBERS,
+  MBTI_TYPES,
+  OWNER_USER_ID,
+} from "@/lib/constants";
 import type { Profile } from "@/lib/types";
 
 const SELF_CHECKS: {
@@ -124,6 +130,12 @@ export default function MyPage() {
     <div>
       <h1>マイページ</h1>
       <p className="note">ログイン中：{email}</p>
+
+      {userId === OWNER_USER_ID && (
+        <div className="card">
+          <Link href="/admin">管理者画面を開く</Link>
+        </div>
+      )}
 
       {activeBadges.length > 0 && (
         <div className="card">
