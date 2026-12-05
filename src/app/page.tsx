@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
-import { GOJUON_ROWS, gojuonIndex } from "@/lib/constants";
+import { displaySubjectName, GOJUON_ROWS, gojuonIndex } from "@/lib/constants";
 import type { Category, Subject } from "@/lib/types";
 
 export default function HomePage() {
@@ -137,7 +137,12 @@ export default function HomePage() {
       <div className="subject-grid">
         {visible.map((s) => (
           <Link key={s.id} href={`/subjects/${s.id}`} className="subject-cell">
-            <span className="subject-name">{s.name}</span>
+            <span className="subject-name">
+              {displaySubjectName(
+                s.name,
+                categories.find((c) => c.id === s.category_id)?.name
+              )}
+            </span>
             {s.provisional_mbti && (
               <span className="subject-type">
                 {s.provisional_mbti}

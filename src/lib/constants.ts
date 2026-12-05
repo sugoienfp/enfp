@@ -60,6 +60,17 @@ export const GOJUON_ROWS: { label: string; kana: string[] }[] = [
   { label: "わ行", kana: ["わ", "を", "ん"] },
 ];
 
+/** 文字カテゴリーの1文字の対象は「あ（「あ」という文字そのもの）」と表示する */
+export function displaySubjectName(
+  name: string,
+  categoryName?: string | null
+): string {
+  if (categoryName === "文字" && name.length === 1) {
+    return `${name}（「${name}」という文字そのもの）`;
+  }
+  return name;
+}
+
 export function gojuonIndex(name: string): number {
   const first = name.charAt(0);
   const idx = GOJUON.indexOf(first);

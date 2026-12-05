@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { getSupabase } from "@/lib/supabase";
-import { AXES, WINGS } from "@/lib/constants";
+import { AXES, displaySubjectName, WINGS } from "@/lib/constants";
 import type { Axis, MbtiAxisVote, Subject, WingVote } from "@/lib/types";
 import VotePanel from "./VotePanel";
 
@@ -105,7 +105,7 @@ export default function SubjectDetailPage() {
         <Link href="/">← 一覧に戻る</Link>
       </p>
       <h1>
-        {subject.name}
+        {displaySubjectName(subject.name, categoryName)}
         {subject.is_provisional && <span className="badge">暫定</span>}
       </h1>
       <p className="note">
