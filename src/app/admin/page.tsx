@@ -156,9 +156,7 @@ export default function AdminPage() {
               MBTI：{p.my_mbti ?? "未設定"}／エニアグラム：
               {p.my_enneagram ?? "未設定"}
             </div>
-            <div>
-              年代：{p.age_range ?? "未設定"}／性別：{p.gender ?? "未設定"}
-            </div>
+            <div>年代：{p.age_range ?? "未設定"}</div>
             <div>
               誕生日：{p.birthday ?? "未設定"}／血液型：
               {p.blood_type ?? "未設定"}／国：{p.country ?? "未設定"}

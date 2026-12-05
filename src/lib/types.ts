@@ -39,7 +39,6 @@ export interface Profile {
   my_mbti: string | null;
   my_enneagram: number | null; // 1〜9 の数字のみ（日本語通称は使わない）
   age_range: string | null;
-  gender: string | null;
   birthday: string | null;
   blood_type: string | null;
   country: string | null;

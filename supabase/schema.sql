@@ -57,7 +57,6 @@ create table if not exists profiles (
   my_mbti text,
   my_enneagram int check (my_enneagram between 1 and 9),
   age_range text,
-  gender text,
   birthday date,
   blood_type text,
   country text,

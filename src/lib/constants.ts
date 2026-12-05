@@ -16,9 +16,6 @@ export const AGE_RANGES = [
 /** 血液型（マイページのプロフィール用） */
 export const BLOOD_TYPES = ["A型", "B型", "O型", "AB型", "わからない"] as const;
 
-/** 性別（マイページのプロフィール用） */
-export const GENDERS = ["男性", "女性", "その他", "回答しない"] as const;
-
 /** エニアグラムは数字のみ表示する（日本語通称は付けない） */
 export const ENNEAGRAM_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
-import { AGE_RANGES, BLOOD_TYPES, ENNEAGRAM_NUMBERS, GENDERS, MBTI_TYPES } from "@/lib/constants";
+import { AGE_RANGES, BLOOD_TYPES, ENNEAGRAM_NUMBERS, MBTI_TYPES } from "@/lib/constants";
 import type { Profile } from "@/lib/types";
 
 const SELF_CHECKS: {
@@ -48,7 +48,6 @@ export default function MyPage() {
           my_mbti: null,
           my_enneagram: null,
           age_range: null,
-          gender: null,
           birthday: null,
           blood_type: null,
           country: null,
@@ -74,7 +73,6 @@ export default function MyPage() {
       my_mbti: profile.my_mbti,
       my_enneagram: profile.my_enneagram,
       age_range: profile.age_range,
-      gender: profile.gender,
       birthday: profile.birthday,
       blood_type: profile.blood_type,
       country: profile.country,
@@ -155,7 +153,7 @@ export default function MyPage() {
           ))}
         </select>
 
-        <h2>年代・性別</h2>
+        <h2>年代</h2>
         <label htmlFor="age_range">年代</label>
         <select
           id="age_range"
@@ -168,22 +166,6 @@ export default function MyPage() {
           {AGE_RANGES.map((a) => (
             <option key={a} value={a}>
               {a}
-            </option>
-          ))}
-        </select>
-
-        <label htmlFor="gender">性別</label>
-        <select
-          id="gender"
-          value={profile.gender ?? ""}
-          onChange={(e) =>
-            setProfile({ ...profile, gender: e.target.value || null })
-          }
-        >
-          <option value="">未設定</option>
-          {GENDERS.map((g) => (
-            <option key={g} value={g}>
-              {g}
             </option>
           ))}
         </select>
