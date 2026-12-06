@@ -15,9 +15,14 @@ export default function BottomNav() {
   return (
     <>
       <header className="site-header">
-        <Link href="/" className="site-title">
-          性格分析ドットコム
-        </Link>
+        <div>
+          <Link href="/" className="site-title">
+            性格分析ドットコム
+          </Link>
+          <div className="site-tagline">
+            この世のありとあらゆる人・物・概念をみんなの投票で性格分析するサイト
+          </div>
+        </div>
       </header>
       <nav className="bottom-nav" aria-label="メインメニュー">
         {TABS.map((tab) => {

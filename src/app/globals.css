@@ -46,6 +46,13 @@ a {
   font-size: 17px;
 }
 
+.site-tagline {
+  font-size: 11px;
+  color: #666;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
 .site-header-auth {
   font-size: 13px;
 }
