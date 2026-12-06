@@ -113,7 +113,7 @@ declare
   v_uid uuid := auth.uid();
   v_fp text := request_fingerprint(p_anon_id);
   v_response_id bigint;
-  v_q3 bigint; v_q4 bigint; v_q5 bigint;
+  v_q2 bigint; v_q3 bigint; v_q4 bigint; v_q5 bigint;
 begin
   select * into v_survey from surveys where id = p_survey_id;
   if not found or v_survey.status <> 'open' then
@@ -131,12 +131,18 @@ begin
   if v_fp is not null and exists (select 1 from survey_responses where survey_id = p_survey_id and fingerprint = v_fp) then
     raise exception 'このアンケートには既に回答済みです';
   end if;
+  select id into v_q2 from survey_questions where survey_id = p_survey_id and qkey = 'q2';
   select id into v_q3 from survey_questions where survey_id = p_survey_id and qkey = 'q3';
   select id into v_q4 from survey_questions where survey_id = p_survey_id and qkey = 'q4';
   select id into v_q5 from survey_questions where survey_id = p_survey_id and qkey = 'q5';
   insert into survey_responses (survey_id, survey_version, user_id, mbti, age_range, fingerprint)
   values (p_survey_id, v_survey.version, v_uid, p_mbti, p_age, v_fp)
   returning id into v_response_id;
+  if p_answers ? 'q2' and (p_answers->>'q2') is not null and length(p_answers->>'q2') > 0 then
+    insert into survey_answers (response_id, question_id, option_id)
+    select v_response_id, v_q2, (p_answers->>'q2')::bigint
+    where (p_answers->>'q2')::bigint in (select id from survey_options where question_id = v_q2);
+  end if;
   if p_answers ? 'q3' then
     if jsonb_array_length(p_answers->'q3') > 5 then raise exception 'Q3は最大5つまでです'; end if;
     insert into survey_answers (response_id, question_id, option_id)

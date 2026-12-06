@@ -50,6 +50,7 @@ export default function SurveyAnswerPage() {
   const [mbti, setMbti] = useState("");
   const [q3, setQ3] = useState<number[]>([]);
   const [q4, setQ4] = useState<number[]>([]);
+  const [q2, setQ2] = useState<number | null>(null);
   const [q5, setQ5] = useState("");
   const [alreadyDone, setAlreadyDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -114,7 +115,7 @@ export default function SurveyAnswerPage() {
       p_survey_id: survey.id,
       p_mbti: mbti,
       p_age: null,
-      p_answers: { q3, q4, q5 },
+      p_answers: { q2: q2 ? String(q2) : null, q3, q4, q5 },
       p_anon_id: getAnonId(),
     });
     if (err) {
@@ -172,6 +173,32 @@ export default function SurveyAnswerPage() {
           </select>
 
 
+          <h2>Q2. {labelFor("q2")}（任意）</h2>
+          <select
+            value={q2 ?? ""}
+            onChange={(e) =>
+              setQ2(e.target.value ? Number(e.target.value) : null)
+            }
+          >
+            <option value="">選択してください</option>
+            {optsFor("q2").map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <p className="note">
+            ※公式とはネットの診断ではなく一般社団法人
+            日本MBTI協会が認定した有資格者（認定ユーザー）のもとで検査と自己理解のワークを行う有料プログラムを指します。{" "}
+            <a
+              href="https://www.jppjapan.com/session/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              🔗https://www.jppjapan.com/session/
+            </a>
+          </p>
+
           {(
             [
               ["q3", q3, setQ3],
@@ -180,7 +207,7 @@ export default function SurveyAnswerPage() {
           ).map(([qkey, list, setList]) => (
             <div key={qkey}>
               <h2>
-                {qkey === "q3" ? "Q2" : "Q3"}. {labelFor(qkey)}（最大5つ・選択中{" "}
+                {qkey === "q3" ? "Q3" : "Q4"}. {labelFor(qkey)}（最大5つ・選択中{" "}
                 {list.length}/5）
               </h2>
               <div className="chip-row">
@@ -203,7 +230,7 @@ export default function SurveyAnswerPage() {
             </div>
           ))}
 
-          <h2>Q4. {labelFor("q5")}（任意）</h2>
+          <h2>Q5. {labelFor("q5")}（任意）</h2>
           <p className="note">
             （SNSにて集計の結果を出すことがあります。個人情報や公開されたくないことは書かないでください。）
           </p>
