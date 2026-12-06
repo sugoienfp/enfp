@@ -20,7 +20,7 @@ export default function BottomNav() {
             性格分析ドットコム
           </Link>
           <div className="site-tagline">
-            この世のありとあらゆる物を性格分析するサイト
+            この世のありとあらゆる森羅万象を性格分析するサイト
           </div>
         </div>
       </header>
