@@ -114,6 +114,7 @@ grant insert, update, delete on votes_mbti_axis, votes_wing to authenticated;
 grant select, insert, update, delete on profiles to authenticated;
 grant insert on requests to anon, authenticated;
 grant update on requests to authenticated;
+grant select on requests to authenticated; -- 2026-12-06: 管理者画面の読込に必要（SELECT権限漏れで「リクエストを読み込めませんでした」が出ていた）
 grant usage, select on all sequences in schema public to anon, authenticated;
 
 -- ========== 管理者（オーナー）のみ閲覧 ==========
