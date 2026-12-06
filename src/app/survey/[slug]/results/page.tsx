@@ -88,6 +88,10 @@ export default function SurveyResultsPage() {
   const [groupBy, setGroupBy] = useState<string>("mbti");
   const [groupQ, setGroupQ] = useState<string>("q3");
   const [groupRows, setGroupRows] = useState<GroupRow[]>([]);
+  const [officialOpen, setOfficialOpen] = useState(false);
+  const [q3Off, setQ3Off] = useState<RankRow[]>([]);
+  const [q4Off, setQ4Off] = useState<RankRow[]>([]);
+  const [offCount, setOffCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -139,6 +143,30 @@ export default function SurveyResultsPage() {
   useEffect(() => {
     if (surveyId != null && fMbti) loadFiltered();
   }, [surveyId, fMbti, loadFiltered]);
+
+  const loadOfficial = useCallback(async () => {
+    if (surveyId == null) return;
+    const supabase = getSupabase();
+    const args = {
+      p_survey_id: surveyId,
+      p_mbti: null,
+      p_age: null,
+      p_official_only: true,
+    };
+    const [c, r3, r4] = await Promise.all([
+      supabase.rpc("survey_respondent_count", args),
+      supabase.rpc("survey_ranking", { ...args, p_qkey: "q3" }),
+      supabase.rpc("survey_ranking", { ...args, p_qkey: "q4" }),
+    ]);
+    setOffCount(Number(c.data ?? 0));
+    setQ3Off((r3.data ?? []) as RankRow[]);
+    setQ4Off((r4.data ?? []) as RankRow[]);
+  }, [surveyId]);
+
+  const toggleOfficial = () => {
+    if (!officialOpen) loadOfficial();
+    setOfficialOpen(!officialOpen);
+  };
 
   useEffect(() => {
     if (surveyId == null) return;
@@ -209,6 +237,31 @@ export default function SurveyResultsPage() {
         </>
       ) : (
         <p className="note">MBTIを選ぶと、そのタイプのランキングを表示します。</p>
+      )}
+
+      <h2>MBTI®公式受検者のみの結果</h2>
+      <p className="note">
+        Q2で「MBTI®公式を受検したことがある」と答えた人の回答だけを集計します。
+      </p>
+      <p>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={toggleOfficial}
+        >
+          {officialOpen
+            ? "公式受検者のみの結果を閉じる"
+            : "MBTI公式受けてる人のみの結果を見る"}
+        </button>
+      </p>
+      {officialOpen && (
+        <>
+          <p className="note">対象回答者数：{offCount}人</p>
+          <h3>ジャンル</h3>
+          <Bars rows={q3Off} />
+          <h3>価値観</h3>
+          <Bars rows={q4Off} />
+        </>
       )}
 
       <h2>全体の欲しいプレゼントランキング（ジャンル）</h2>
