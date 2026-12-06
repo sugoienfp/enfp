@@ -131,8 +131,8 @@ revoke all on function submit_survey_response(bigint, text, text, jsonb) from pu
 grant execute on function submit_survey_response(bigint, text, text, jsonb) to anon, authenticated;
 
 -- ランキング（絞り込みつき・回答1件から表示）
--- p_official_only: Q2で「MBTI®公式を受検したことがある」を選んだ回答者のみに絞る
-create or replace function survey_ranking(p_survey_id bigint, p_qkey text, p_mbti text default null, p_age text default null, p_official_only boolean default false)
+-- p_q2_scope: 'all' = 全て / 'official' = 公式受検者のみ / 'official_self' = 公式＋自己分析が進んでいる人
+create or replace function survey_ranking(p_survey_id bigint, p_qkey text, p_mbti text default null, p_age text default null, p_q2_scope text default 'all')
 returns table(option_label text, votes bigint, respondents bigint)
 language sql stable security definer set search_path = public as $$
   with resp as (
@@ -140,12 +140,13 @@ language sql stable security definer set search_path = public as $$
     where survey_id = p_survey_id
       and (p_mbti is null or mbti = p_mbti)
       and (p_age is null or age_range = p_age)
-      and (not p_official_only or exists (
+      and (p_q2_scope is null or p_q2_scope = 'all' or exists (
         select 1 from survey_answers a2
         join survey_options o2 on o2.id = a2.option_id
         join survey_questions q2 on q2.id = o2.question_id and q2.survey_id = p_survey_id and q2.qkey = 'q2'
         where a2.response_id = survey_responses.id
-          and o2.label = 'MBTI®公式を受検したことがある'
+          and ((p_q2_scope = 'official' and o2.label = 'MBTI®公式を受検したことがある')
+            or (p_q2_scope = 'official_self' and o2.label in ('MBTI®公式を受検したことがある', '自己分析が進んでいる（あくまで自己認識でok）')))
       ))
   ), n as (select count(*)::bigint as cnt from resp)
   select o.label, count(a.id)::bigint, (select cnt from n)
@@ -156,7 +157,7 @@ language sql stable security definer set search_path = public as $$
   having (select cnt from n) >= 1
   order by count(a.id) desc, o.sort_order;
 $$;
-grant execute on function survey_ranking(bigint, text, text, text, boolean) to anon, authenticated;
+grant execute on function survey_ranking(bigint, text, text, text, text) to anon, authenticated;
 
 -- グループ別ランキング（group_by: mbti / age / IE / NS / FT / JP）
 create or replace function survey_group_ranking(p_survey_id bigint, p_qkey text, p_group_by text)
@@ -206,22 +207,23 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function survey_cross_ranking(bigint) to anon, authenticated;
 
-create or replace function survey_respondent_count(p_survey_id bigint, p_mbti text default null, p_age text default null, p_official_only boolean default false)
+create or replace function survey_respondent_count(p_survey_id bigint, p_mbti text default null, p_age text default null, p_q2_scope text default 'all')
 returns bigint
 language sql stable security definer set search_path = public as $$
   select count(*)::bigint from survey_responses
   where survey_id = p_survey_id
     and (p_mbti is null or mbti = p_mbti)
     and (p_age is null or age_range = p_age)
-    and (not p_official_only or exists (
+    and (p_q2_scope is null or p_q2_scope = 'all' or exists (
       select 1 from survey_answers a2
       join survey_options o2 on o2.id = a2.option_id
       join survey_questions q2 on q2.id = o2.question_id and q2.survey_id = p_survey_id and q2.qkey = 'q2'
       where a2.response_id = survey_responses.id
-        and o2.label = 'MBTI®公式を受検したことがある'
+        and ((p_q2_scope = 'official' and o2.label = 'MBTI®公式を受検したことがある')
+          or (p_q2_scope = 'official_self' and o2.label in ('MBTI®公式を受検したことがある', '自己分析が進んでいる（あくまで自己認識でok）')))
     ));
 $$;
-grant execute on function survey_respondent_count(bigint, text, text, boolean) to anon, authenticated;
+grant execute on function survey_respondent_count(bigint, text, text, text) to anon, authenticated;
 
 
 insert into surveys (slug, title, description, status, version)
