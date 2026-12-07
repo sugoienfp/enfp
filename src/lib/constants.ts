@@ -76,3 +76,31 @@ export function gojuonIndex(name: string): number {
   const idx = GOJUON.indexOf(first);
   return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
 }
+
+/**
+ * 投票から現在のタイプを組み立てる（詳細ページと同じルール）。
+ * 各軸は多数派の文字（同数は左側）、投票なしの軸は「?」。
+ * ウィングは最多票（同数は WINGS の並び順で先のもの）。
+ */
+export function computeSubjectType(
+  axisVotes: { axis: string; choice: string }[],
+  wingVotes: { wing: string }[]
+): { type: string; wing: string | null } {
+  const type = AXES.map(({ axis, left, right }) => {
+    const votes = axisVotes.filter((v) => v.axis === axis);
+    if (votes.length === 0) return "?";
+    const leftCount = votes.filter((v) => v.choice === left).length;
+    const rightCount = votes.length - leftCount;
+    return leftCount >= rightCount ? left : right;
+  }).join("");
+  let wing: string | null = null;
+  let best = 0;
+  for (const w of WINGS) {
+    const c = wingVotes.filter((v) => v.wing === w).length;
+    if (c > best) {
+      best = c;
+      wing = w;
+    }
+  }
+  return { type, wing };
+}

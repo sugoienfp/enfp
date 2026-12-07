@@ -86,10 +86,7 @@ export default function SubjectDetailPage() {
       <p className="note">
         <Link href="/">← 一覧に戻る</Link>
       </p>
-      <h1>
-        {displaySubjectName(subject.name, categoryName)}
-        {subject.is_provisional && <span className="badge">暫定</span>}
-      </h1>
+      <h1>{displaySubjectName(subject.name, categoryName)}</h1>
       <p className="note">
         カテゴリー：{categoryName}
         {subject.tags && subject.tags.length > 0
@@ -102,9 +99,6 @@ export default function SubjectDetailPage() {
         <div className="combined-type">{combinedType}</div>
         <p className="note" style={{ textAlign: "center" }}>
           {topWing ? `ウィング：${topWing.wing}（${topWing.count}票）` : "ウィング：まだ投票がありません"}
-          {subject.is_provisional && subject.provisional_mbti
-            ? ` ／ 暫定タイプ：${subject.provisional_mbti}${subject.provisional_wing ? ` / ${subject.provisional_wing}` : ""}`
-            : ""}
         </p>
         <p className="note">
           ※ タイプは投票にもとづくみんなの推測です。その対象の公式な診断結果ではありません。

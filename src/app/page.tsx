@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
-import { displaySubjectName, GOJUON_ROWS, gojuonIndex } from "@/lib/constants";
+import { computeSubjectType, displaySubjectName, GOJUON_ROWS, gojuonIndex } from "@/lib/constants";
 import { surveyDeadlineLabel, surveyIsOpen } from "@/lib/survey";
 import type { Category, Subject } from "@/lib/types";
 
@@ -20,6 +20,9 @@ export default function HomePage() {
   const [surveys, setSurveys] = useState<Survey[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [typeMap, setTypeMap] = useState<
+    Map<number, { type: string; wing: string | null }>
+  >(new Map());
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -29,10 +32,12 @@ export default function HomePage() {
   useEffect(() => {
     (async () => {
       const supabase = getSupabase();
-      const [catRes, subRes, surveyRes] = await Promise.all([
+      const [catRes, subRes, surveyRes, axisRes, wingRes] = await Promise.all([
         supabase.from("categories").select("*").order("sort_order"),
         supabase.from("subjects").select("*").order("name"),
         supabase.from("surveys").select("*").order("created_at", { ascending: true }),
+        supabase.from("votes_mbti_axis").select("subject_id, axis, choice"),
+        supabase.from("votes_wing").select("subject_id, wing"),
       ]);
       setSurveys((surveyRes.data ?? []) as Survey[]);
       if (catRes.error || subRes.error) {
@@ -42,6 +47,30 @@ export default function HomePage() {
       } else {
         setCategories(catRes.data ?? []);
         setSubjects(subRes.data ?? []);
+        // 投票から各対象の現在のタイプ（最多の組み合わせ）を組み立てる
+        const axisBySubject = new Map<number, { axis: string; choice: string }[]>();
+        for (const v of axisRes.data ?? []) {
+          const arr = axisBySubject.get(v.subject_id) ?? [];
+          arr.push({ axis: v.axis, choice: v.choice });
+          axisBySubject.set(v.subject_id, arr);
+        }
+        const wingBySubject = new Map<number, { wing: string }[]>();
+        for (const v of wingRes.data ?? []) {
+          const arr = wingBySubject.get(v.subject_id) ?? [];
+          arr.push({ wing: v.wing });
+          wingBySubject.set(v.subject_id, arr);
+        }
+        const map = new Map<number, { type: string; wing: string | null }>();
+        for (const s of subRes.data ?? []) {
+          map.set(
+            s.id,
+            computeSubjectType(
+              axisBySubject.get(s.id) ?? [],
+              wingBySubject.get(s.id) ?? []
+            )
+          );
+        }
+        setTypeMap(map);
       }
       setLoading(false);
     })();
@@ -169,23 +198,25 @@ export default function HomePage() {
       )}
 
       <div className="subject-grid">
-        {visible.map((s) => (
-          <Link key={s.id} href={`/subjects/${s.id}`} className="subject-cell">
-            <span className="subject-name">
-              {displaySubjectName(
-                s.name,
-                categories.find((c) => c.id === s.category_id)?.name
-              )}
-            </span>
-            {s.provisional_mbti && (
-              <span className="subject-type">
-                {s.provisional_mbti}
-                {s.provisional_wing ? ` / ${s.provisional_wing}` : ""}
-                {s.is_provisional ? "（暫定）" : ""}
+        {visible.map((s) => {
+          const t = typeMap.get(s.id);
+          return (
+            <Link key={s.id} href={`/subjects/${s.id}`} className="subject-cell">
+              <span className="subject-name">
+                {displaySubjectName(
+                  s.name,
+                  categories.find((c) => c.id === s.category_id)?.name
+                )}
               </span>
-            )}
-          </Link>
-        ))}
+              {t && t.type !== "????" && (
+                <span className="subject-type">
+                  {t.type}
+                  {t.wing ? ` / ${t.wing}` : ""}
+                </span>
+              )}
+            </Link>
+          );
+        })}
       </div>
 
       <h2>対象を追加したいとき</h2>
