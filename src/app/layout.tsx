@@ -6,7 +6,22 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "性格分析ドットコム",
   description:
-    "物・動物などを対象に、MBTI（4軸）とエニアグラムのウィングでタイプを投票・集計するサイトです。",
+    "この世のありとあらゆる森羅万象を性格分析するサイト。MBTI（4軸）とエニアグラムのウィングで、みんなの投票によりタイプを集計します。",
+  openGraph: {
+    title: "性格分析ドットコム",
+    description:
+      "この世のありとあらゆる森羅万象を性格分析するサイト。MBTI（4軸）とエニアグラムのウィングで、みんなの投票によりタイプを集計します。",
+    url: "https://enfp-puce.vercel.app",
+    siteName: "性格分析ドットコム",
+    locale: "ja_JP",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "性格分析ドットコム",
+    description:
+      "この世のありとあらゆる森羅万象を性格分析するサイト。MBTI（4軸）とエニアグラムのウィングで、みんなの投票によりタイプを集計します。",
+  },
 };
 
 export const viewport: Viewport = {
