@@ -3,7 +3,7 @@
 // 管理者専用ログイン（一般向けの会員登録・ログインは廃止済み）
 // 画面上どこからもリンクしていない。URL直打ちでのみ到達する。
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -11,7 +11,22 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // ログイン済みなら入力させず管理者画面へ直行する
+  useEffect(() => {
+    getSupabase()
+      .auth.getSession()
+      .then(({ data }) => {
+        if (data.session) {
+          router.replace("/admin");
+        } else {
+          setChecking(false);
+        }
+      })
+      .catch(() => setChecking(false));
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -28,6 +43,15 @@ export default function LoginPage() {
     } else {
       router.push("/admin");
     }
+  }
+
+  if (checking) {
+    return (
+      <div>
+        <h1>管理者ログイン</h1>
+        <p className="note">ログイン状態を確認中…</p>
+      </div>
+    );
   }
 
   return (
