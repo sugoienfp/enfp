@@ -1,5 +1,5 @@
-/** カテゴリーは「物」「動物」「文字」「数字」の4つのみ */
-export const CATEGORY_NAMES = ["物", "動物", "文字", "数字"] as const;
+/** カテゴリーは「物」「動物」「文字」「数字」「時刻」の5つのみ */
+export const CATEGORY_NAMES = ["物", "動物", "文字", "数字", "時刻"] as const;
 
 /** 管理者アカウントのユーザーID（表示の出し分け用。実際の権限はDB側で制御） */
 export const OWNER_USER_ID = "d614de3e-12b7-4a5e-89aa-27d24a552338";
@@ -81,6 +81,14 @@ export function gojuonIndex(name: string): number {
   const first = name.charAt(0);
   const idx = GOJUON.indexOf(first);
   return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+}
+
+/** 時刻カテゴリーの並び順（午前0時 → 午後11時半）。「午前0時半」のような名前を分に換算する */
+export function timeIndex(name: string): number {
+  const m = name.match(/^(午前|午後)(\d+)時(半)?$/);
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  const hour = Number(m[2]) % 12;
+  return (m[1] === "午後" ? 12 : 0) * 60 + hour * 60 + (m[3] ? 30 : 0);
 }
 
 /**

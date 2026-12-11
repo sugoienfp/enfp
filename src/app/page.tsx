@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
-import { computeSubjectType, displaySubjectName, GOJUON_ROWS, gojuonIndex } from "@/lib/constants";
+import {
+  computeSubjectType,
+  displaySubjectName,
+  ENNEAGRAM_NUMBERS,
+  GOJUON_ROWS,
+  gojuonIndex,
+  MBTI_TYPES,
+  timeIndex,
+} from "@/lib/constants";
 import { surveyDeadlineLabel, surveyIsOpen } from "@/lib/survey";
 import type { Category, Subject } from "@/lib/types";
 
@@ -26,6 +34,8 @@ export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [fMbti, setFMbti] = useState("");
+  const [fEnnea, setFEnnea] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -99,7 +109,16 @@ export default function HomePage() {
         (s) => s.name.includes(q) || (s.tags ?? []).some((t) => t.includes(q))
       );
     }
-    // 文字カテゴリーは50音順、数字カテゴリーは数値順、それ以外は名前順
+    // タイプからの逆引き（現在の最多タイプ／ウィングで絞る。両方指定でMBTI×エニアグラム）
+    if (fMbti) {
+      list = list.filter((s) => typeMap.get(s.id)?.type === fMbti);
+    }
+    if (fEnnea) {
+      list = list.filter((s) =>
+        (typeMap.get(s.id)?.wing ?? "").startsWith(fEnnea)
+      );
+    }
+    // 文字カテゴリーは50音順、数字カテゴリーは数値順、時刻カテゴリーは時刻順、それ以外は名前順
     return [...list].sort((a, b) => {
       const catA = categories.find((c) => c.id === a.category_id)?.name;
       const catB = categories.find((c) => c.id === b.category_id)?.name;
@@ -109,9 +128,12 @@ export default function HomePage() {
       if (catA === "数字" && catB === "数字") {
         return Number(a.name) - Number(b.name);
       }
+      if (catA === "時刻" && catB === "時刻") {
+        return timeIndex(a.name) - timeIndex(b.name);
+      }
       return a.name.localeCompare(b.name, "ja", { numeric: true });
     });
-  }, [subjects, categories, selectedCategory, selectedRow, isMoji, query]);
+  }, [subjects, categories, selectedCategory, selectedRow, isMoji, query, fMbti, fEnnea, typeMap]);
 
   return (
     <div>
@@ -149,6 +171,47 @@ export default function HomePage() {
         onChange={(e) => setQuery(e.target.value)}
         aria-label="検索"
       />
+
+      <div className="type-filter-row">
+        <div>
+          <label htmlFor="f-mbti">MBTIから逆引き</label>
+          <select
+            id="f-mbti"
+            value={fMbti}
+            onChange={(e) => setFMbti(e.target.value)}
+          >
+            <option value="">すべて</option>
+            {MBTI_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="f-ennea">エニアグラムから逆引き</label>
+          <select
+            id="f-ennea"
+            value={fEnnea}
+            onChange={(e) => setFEnnea(e.target.value)}
+          >
+            <option value="">すべて</option>
+            {ENNEAGRAM_NUMBERS.map((n) => (
+              <option key={n} value={String(n)}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {(fMbti || fEnnea) && (
+        <p className="note">
+          {[fMbti, fEnnea ? `エニアグラム${fEnnea}` : ""]
+            .filter(Boolean)
+            .join(" × ")}
+          の対象：{visible.length}件（現在の最多タイプで絞り込み中）
+        </p>
+      )}
 
       <div className="chip-row" role="tablist" aria-label="カテゴリー">
         <button

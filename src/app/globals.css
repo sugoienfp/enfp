@@ -121,6 +121,16 @@ h2 {
   margin: 10px 0;
 }
 
+.type-filter-row {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.type-filter-row > div {
+  flex: 1;
+}
+
 .chip {
   border: 1px solid #ccc;
   background: #fff;
