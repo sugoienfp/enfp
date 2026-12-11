@@ -102,20 +102,24 @@ export default function RequestPage() {
               onChange={(e) => setCategory(e.target.value)}
             >
               <option value="">未選択</option>
-              {categories
-                .filter((c) => !c.parent_id)
-                .map((c) => (
-                  <optgroup key={c.id} label={c.name}>
-                    <option value={c.name}>{c.name}</option>
-                    {categories
-                      .filter((x) => x.parent_id === c.id)
-                      .map((x) => (
-                        <option key={x.id} value={x.name}>
-                          {c.name} ＞ {x.name}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
+              {(() => {
+                const out: { id: number; name: string; label: string }[] = [];
+                const walk = (c: Category, prefix: string) => {
+                  const label = prefix ? `${prefix} ＞ ${c.name}` : c.name;
+                  out.push({ id: c.id, name: c.name, label });
+                  categories
+                    .filter((x) => x.parent_id === c.id)
+                    .forEach((x) => walk(x, label));
+                };
+                categories
+                  .filter((c) => !c.parent_id)
+                  .forEach((c) => walk(c, ""));
+                return out.map((o) => (
+                  <option key={o.id} value={o.name}>
+                    {o.label}
+                  </option>
+                ));
+              })()}
             </select>
 
             <label htmlFor="note">備考</label>

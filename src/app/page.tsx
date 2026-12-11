@@ -95,24 +95,33 @@ export default function HomePage() {
   );
   const isMoji = selectedCategoryName === "文字";
 
-  // 親子カテゴリー：トップ階層のチップと、選択中カテゴリーの子（または兄弟）チップ
+  // 親子カテゴリー：トップ階層のチップ＋選択中カテゴリーの祖先ごとの子チップ行
   const topCategories = useMemo(
     () => categories.filter((c) => !c.parent_id),
     [categories]
   );
-  const childChips = useMemo(() => {
-    if (selectedCategory === null) return null;
-    const sel = categories.find((c) => c.id === selectedCategory);
-    if (!sel) return null;
-    const parentId =
-      sel.parent_id ??
-      (categories.some((c) => c.parent_id === sel.id) ? sel.id : null);
-    if (parentId === null) return null;
-    return {
-      parentId,
-      children: categories.filter((c) => c.parent_id === parentId),
-    };
+  const categoryPath = useMemo(() => {
+    if (selectedCategory === null) return [] as Category[];
+    const path: Category[] = [];
+    let cur = categories.find((c) => c.id === selectedCategory);
+    while (cur) {
+      path.unshift(cur);
+      cur = cur.parent_id
+        ? categories.find((c) => c.id === cur!.parent_id)
+        : undefined;
+    }
+    return path;
   }, [categories, selectedCategory]);
+  const chipRows = useMemo(
+    () =>
+      categoryPath
+        .map((node) => ({
+          parent: node,
+          children: categories.filter((c) => c.parent_id === node.id),
+        }))
+        .filter((row) => row.children.length > 0),
+    [categoryPath, categories]
+  );
 
   const visible = useMemo(() => {
     let list = subjects;
@@ -280,9 +289,7 @@ export default function HomePage() {
           <button
             key={c.id}
             className={
-              selectedCategory === c.id ||
-              categories.find((x) => x.id === selectedCategory)?.parent_id ===
-                c.id
+              categoryPath.some((p) => p.id === c.id)
                 ? "chip selected"
                 : "chip"
             }
@@ -296,29 +303,35 @@ export default function HomePage() {
         ))}
       </div>
 
-      {childChips && (
-        <div className="chip-row" aria-label="サブカテゴリー">
+      {chipRows.map((row) => (
+        <div
+          key={row.parent.id}
+          className="chip-row"
+          aria-label={`${row.parent.name}のサブカテゴリー`}
+        >
           <button
             className={
-              selectedCategory === childChips.parentId
-                ? "chip selected"
-                : "chip"
+              selectedCategory === row.parent.id ? "chip selected" : "chip"
             }
-            onClick={() => setSelectedCategory(childChips.parentId)}
+            onClick={() => setSelectedCategory(row.parent.id)}
           >
             すべて
           </button>
-          {childChips.children.map((c) => (
+          {row.children.map((c) => (
             <button
               key={c.id}
-              className={selectedCategory === c.id ? "chip selected" : "chip"}
+              className={
+                categoryPath.some((p) => p.id === c.id)
+                  ? "chip selected"
+                  : "chip"
+              }
               onClick={() => setSelectedCategory(c.id)}
             >
               {c.name}
             </button>
           ))}
         </div>
-      )}
+      ))}
 
       {isMoji && (
         <div className="chip-row" aria-label="50音で行で絞り込む">

@@ -136,12 +136,12 @@ export default function CategoryEditor() {
 
   const topCategories = categories.filter((c) => !c.parent_id);
 
-  function renderCheckbox(c: Category, indent: boolean) {
+  function renderCheckbox(c: Category, depth: number) {
     return (
       <label
         key={c.id}
         className="checkbox"
-        style={indent ? { marginLeft: 24 } : undefined}
+        style={depth > 0 ? { marginLeft: depth * 24 } : undefined}
       >
         <input
           type="checkbox"
@@ -156,6 +156,31 @@ export default function CategoryEditor() {
         {c.name}
       </label>
     );
+  }
+
+  function renderTree(c: Category, depth: number): React.ReactNode {
+    return (
+      <div key={c.id}>
+        {renderCheckbox(c, depth)}
+        {categories
+          .filter((x) => x.parent_id === c.id)
+          .map((x) => renderTree(x, depth + 1))}
+      </div>
+    );
+  }
+
+  // 親カテゴリー選択肢用に、階層パス付きで全カテゴリーを並べる
+  function categoryOptions(): { id: number; label: string }[] {
+    const out: { id: number; label: string }[] = [];
+    const walk = (c: Category, prefix: string) => {
+      const label = prefix ? `${prefix} ＞ ${c.name}` : c.name;
+      out.push({ id: c.id, label });
+      categories
+        .filter((x) => x.parent_id === c.id)
+        .forEach((x) => walk(x, label));
+    };
+    topCategories.forEach((c) => walk(c, ""));
+    return out;
   }
 
   return (
@@ -188,14 +213,7 @@ export default function CategoryEditor() {
             <p className="note">
               「{selected.name}」の所属カテゴリー（複数選択可）
             </p>
-            {topCategories.map((c) => (
-              <div key={c.id}>
-                {renderCheckbox(c, false)}
-                {categories
-                  .filter((x) => x.parent_id === c.id)
-                  .map((x) => renderCheckbox(x, true))}
-              </div>
-            ))}
+            {topCategories.map((c) => renderTree(c, 0))}
             <button onClick={save} disabled={saving}>
               {saving ? "保存中…" : "保存する"}
             </button>
@@ -220,9 +238,9 @@ export default function CategoryEditor() {
           onChange={(e) => setNewCatParent(e.target.value)}
         >
           <option value="">なし（トップ階層）</option>
-          {topCategories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
+          {categoryOptions().map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.label}
             </option>
           ))}
         </select>
