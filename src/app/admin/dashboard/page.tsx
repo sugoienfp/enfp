@@ -4,7 +4,7 @@
 // 表示は管理者アカウントのみ。データ自体もDB側の権限で保護されている。
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { getSupabase } from "@/lib/supabase";
+import { fetchAllRows, getSupabase } from "@/lib/supabase";
 import { OWNER_USER_ID, displaySubjectName } from "@/lib/constants";
 import type {
   Category,
@@ -77,8 +77,13 @@ export default function DashboardPage() {
       const [cat, sub, ax, wg, prof, req, sv] = await Promise.all([
         supabase.from("categories").select("*").order("sort_order"),
         supabase.from("subjects").select("*").order("id"),
-        supabase.from("votes_mbti_axis").select("*"),
-        supabase.from("votes_wing").select("*"),
+        // 投票は1000行を超えるため全件ページング取得
+        fetchAllRows<MbtiAxisVote>(() =>
+          supabase.from("votes_mbti_axis").select("*").order("id")
+        ),
+        fetchAllRows<WingVote>(() =>
+          supabase.from("votes_wing").select("*").order("id")
+        ),
         supabase.from("profiles").select("*"),
         supabase
           .from("requests")
@@ -88,8 +93,8 @@ export default function DashboardPage() {
       ]);
       setCategories((cat.data ?? []) as Category[]);
       setSubjects((sub.data ?? []) as Subject[]);
-      setAxisVotes((ax.data ?? []) as MbtiAxisVote[]);
-      setWingVotes((wg.data ?? []) as WingVote[]);
+      setAxisVotes(ax);
+      setWingVotes(wg);
       setProfiles((prof.data ?? []) as Profile[]);
       setRequests((req.data ?? []) as RequestRow[]);
 
@@ -97,15 +102,17 @@ export default function DashboardPage() {
       if (surveyList.length > 0) {
         const sid = surveyList[0].id;
         const [rs, qs, os] = await Promise.all([
-          supabase
-            .from("survey_responses")
-            .select("*")
-            .eq("survey_id", sid)
-            .order("created_at", { ascending: false }),
+          fetchAllRows<SurveyResponseRow>(() =>
+            supabase
+              .from("survey_responses")
+              .select("*")
+              .eq("survey_id", sid)
+              .order("created_at", { ascending: false })
+          ),
           supabase.from("survey_questions").select("*").eq("survey_id", sid),
           supabase.from("survey_options").select("*"),
         ]);
-        const respList = (rs.data ?? []) as SurveyResponseRow[];
+        const respList = rs;
         setSResponses(respList);
         setOptLabels(
           new Map(
@@ -121,14 +128,17 @@ export default function DashboardPage() {
         }
         setQIds(map);
         if (respList.length > 0) {
-          const { data: ans } = await supabase
-            .from("survey_answers")
-            .select("*")
-            .in(
-              "response_id",
-              respList.map((r) => r.id)
-            );
-          setSAnswers((ans ?? []) as SurveyAnswerRow[]);
+          const ans = await fetchAllRows<SurveyAnswerRow>(() =>
+            supabase
+              .from("survey_answers")
+              .select("*")
+              .in(
+                "response_id",
+                respList.map((r) => r.id)
+              )
+              .order("id")
+          );
+          setSAnswers(ans);
         }
       }
       setState("ok");

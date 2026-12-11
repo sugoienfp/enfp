@@ -25,3 +25,27 @@ export function getSupabase(): SupabaseClient {
   }
   return client;
 }
+
+/**
+ * テーブルの全行をページングして取得する。
+ * PostgREST の1回あたり上限（1000行）で欠けないようにするためのもの。
+ * buildQuery は範囲指定前のクエリを返す関数（order は id 順を推奨）。
+ */
+export async function fetchAllRows<T>(
+  buildQuery: () => {
+    range: (
+      from: number,
+      to: number
+    ) => PromiseLike<{ data: T[] | null; error: unknown }>;
+  }
+): Promise<T[]> {
+  const PAGE = 1000;
+  const rows: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await buildQuery().range(from, from + PAGE - 1);
+    if (error || !data || data.length === 0) break;
+    rows.push(...data);
+    if (data.length < PAGE) break;
+  }
+  return rows;
+}

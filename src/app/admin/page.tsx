@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getSupabase } from "@/lib/supabase";
+import { fetchAllRows, getSupabase } from "@/lib/supabase";
 import { OWNER_USER_ID } from "@/lib/constants";
 import type { Profile, RequestRow } from "@/lib/types";
 
@@ -93,16 +93,19 @@ export default function AdminPage() {
     setSurveys(surveyList);
     if (surveyList.length > 0) {
       const sid = surveyList[0].id;
-      const [{ data: rs }, { data: qs }, { data: os }] = await Promise.all([
-        supabase
-          .from("survey_responses")
-          .select("*")
-          .eq("survey_id", sid)
-          .order("created_at", { ascending: false }),
+      const [{ data: qs }, { data: os }, rs] = await Promise.all([
         supabase.from("survey_questions").select("*").eq("survey_id", sid),
         supabase.from("survey_options").select("*"),
+        // 回答は1000行を超えうるため全件ページング取得
+        fetchAllRows<SurveyResponseRow>(() =>
+          supabase
+            .from("survey_responses")
+            .select("*")
+            .eq("survey_id", sid)
+            .order("created_at", { ascending: false })
+        ),
       ]);
-      const respList = (rs ?? []) as SurveyResponseRow[];
+      const respList = rs;
       setSResponses(respList);
       setOptLabels(
         new Map(
@@ -117,14 +120,17 @@ export default function AdminPage() {
       setQ4Id(qList.find((q) => q.qkey === "q4")?.id ?? null);
       setQ5Id(qList.find((q) => q.qkey === "q5")?.id ?? null);
       if (respList.length > 0) {
-        const { data: ans } = await supabase
-          .from("survey_answers")
-          .select("*")
-          .in(
-            "response_id",
-            respList.map((r) => r.id)
-          );
-        setSAnswers((ans ?? []) as SurveyAnswerRow[]);
+        const ans = await fetchAllRows<SurveyAnswerRow>(() =>
+          supabase
+            .from("survey_answers")
+            .select("*")
+            .in(
+              "response_id",
+              respList.map((r) => r.id)
+            )
+            .order("id")
+        );
+        setSAnswers(ans);
       }
     }
     setLoading(false);

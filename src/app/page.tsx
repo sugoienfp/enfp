@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import {
-  computeSubjectType,
   displaySubjectName,
   ENNEAGRAM_NUMBERS,
   GOJUON_ROWS,
@@ -42,12 +41,12 @@ export default function HomePage() {
   useEffect(() => {
     (async () => {
       const supabase = getSupabase();
-      const [catRes, subRes, surveyRes, axisRes, wingRes] = await Promise.all([
+      const [catRes, subRes, surveyRes, typeRes] = await Promise.all([
         supabase.from("categories").select("*").order("sort_order"),
         supabase.from("subjects").select("*").order("name"),
         supabase.from("surveys").select("*").order("created_at", { ascending: true }),
-        supabase.from("votes_mbti_axis").select("subject_id, axis, choice"),
-        supabase.from("votes_wing").select("subject_id, wing"),
+        // 現在のタイプはサーバー側集計（全票取得は1000行上限で欠けるため）
+        supabase.rpc("subject_current_types"),
       ]);
       setSurveys((surveyRes.data ?? []) as Survey[]);
       if (catRes.error || subRes.error) {
@@ -57,28 +56,13 @@ export default function HomePage() {
       } else {
         setCategories(catRes.data ?? []);
         setSubjects(subRes.data ?? []);
-        // 投票から各対象の現在のタイプ（最多の組み合わせ）を組み立てる
-        const axisBySubject = new Map<number, { axis: string; choice: string }[]>();
-        for (const v of axisRes.data ?? []) {
-          const arr = axisBySubject.get(v.subject_id) ?? [];
-          arr.push({ axis: v.axis, choice: v.choice });
-          axisBySubject.set(v.subject_id, arr);
-        }
-        const wingBySubject = new Map<number, { wing: string }[]>();
-        for (const v of wingRes.data ?? []) {
-          const arr = wingBySubject.get(v.subject_id) ?? [];
-          arr.push({ wing: v.wing });
-          wingBySubject.set(v.subject_id, arr);
-        }
         const map = new Map<number, { type: string; wing: string | null }>();
-        for (const s of subRes.data ?? []) {
-          map.set(
-            s.id,
-            computeSubjectType(
-              axisBySubject.get(s.id) ?? [],
-              wingBySubject.get(s.id) ?? []
-            )
-          );
+        for (const r of (typeRes.data ?? []) as {
+          subject_id: number;
+          mbti_type: string;
+          top_wing: string | null;
+        }[]) {
+          map.set(r.subject_id, { type: r.mbti_type, wing: r.top_wing });
         }
         setTypeMap(map);
       }
