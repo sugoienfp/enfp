@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>似顔絵マッチング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fb; --panel:#ffffff; --ink:#1d2233; --sub:#5c6378;
+    --line:#dde2ef; --accent:#e4572e; --accent-ink:#ffffff;
+    --blue:#2b6cb0; --bubble-me:#2b6cb0; --bubble-me-ink:#ffffff;
+    --bubble-them:#eef1f8; --chip:#ffffff; --chip-line:#c9d2e8;
+    --paper:#fffdf7; --good:#2e9e6b; --warn:#c53030;
+    --shadow:0 10px 30px rgba(29,34,51,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141722; --panel:#1e2233; --ink:#eef0f8; --sub:#a7adc2;
+      --line:#333a52; --accent:#ff7a4d; --accent-ink:#1d1208;
+      --blue:#7db3e8; --bubble-me:#2f5f96; --bubble-me-ink:#ffffff;
+      --bubble-them:#2a3049; --chip:#232840; --chip-line:#3d4566;
+      --paper:#fffdf7; --good:#4cc38a; --warn:#ff8a8a;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+    background:var(--bg); color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:36px;}
+  input{font-family:inherit;}
+  .hidden{display:none !important;}
+
+  /* ---------- start ---------- */
+  .start{max-width:640px;margin:0 auto;padding:28px 20px 40px;}
+  .badge{display:inline-block;background:var(--ink);color:var(--bg);font-weight:700;
+    font-size:12px;padding:5px 12px;border-radius:999px;letter-spacing:.06em;}
+  .start h1{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+    font-size:clamp(44px,13vw,76px);line-height:1.08;margin:18px 0 6px;}
+  .start h1 .q{color:var(--accent);}
+  .lead{font-size:16px;line-height:1.75;color:var(--sub);margin:10px 0 22px;}
+  .lead b{color:var(--ink);}
+  .steps{display:grid;gap:10px;margin:0 0 26px;padding:0;list-style:none;}
+  .steps li{display:flex;gap:14px;align-items:flex-start;background:var(--panel);
+    border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);}
+  .steps .n{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--accent);
+    color:var(--accent-ink);font-weight:800;display:grid;place-items:center;font-size:16px;}
+  .steps li:nth-child(2) .n{background:var(--blue);color:#fff;}
+  .steps li:nth-child(3) .n{background:var(--good);color:#fff;}
+  .steps p{margin:2px 0 0;line-height:1.6;font-size:15px;}
+  .steps p b{display:block;font-size:16px;}
+  .match-btn{width:100%;border:none;border-radius:18px;background:var(--accent);
+    color:var(--accent-ink);font-size:21px;font-weight:800;padding:18px;
+    box-shadow:0 8px 0 rgba(0,0,0,.18);transition:transform .08s, box-shadow .08s;}
+  .match-btn:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.18);}
+  .start .note{font-size:13px;color:var(--sub);line-height:1.7;margin-top:16px;text-align:center;}
+
+  /* ---------- matching ---------- */
+  .matching{min-height:80dvh;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:18px;padding:24px;text-align:center;}
+  .pulse{position:relative;width:110px;height:110px;}
+  .pulse .face{position:absolute;inset:22px;border-radius:50%;background:var(--panel);
+    border:2.5px dashed var(--chip-line);display:grid;place-items:center;
+    font-family:"Zen Maru Gothic",sans-serif;font-size:34px;font-weight:900;color:var(--sub);}
+  .pulse::before,.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;
+    border:2px solid var(--accent);opacity:0;animation:ring 1.8s ease-out infinite;}
+  .pulse::after{animation-delay:.9s;}
+  @keyframes ring{0%{transform:scale(.55);opacity:.7;}100%{transform:scale(1.25);opacity:0;}}
+  @media (prefers-reduced-motion: reduce){.pulse::before,.pulse::after{animation:none;}}
+  .matching p{font-size:18px;font-weight:700;margin:0;}
+  .matching .sub{font-size:14px;color:var(--sub);font-weight:400;}
+  .ghost-btn{background:none;border:1.5px solid var(--chip-line);color:var(--sub);
+    border-radius:999px;padding:8px 22px;font-size:14px;font-weight:700;}
+
+  /* ---------- play ---------- */
+  .play{height:100dvh;display:flex;flex-direction:column;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));}
+  .play-top{display:flex;align-items:center;gap:10px;padding:10px 14px;
+    background:var(--panel);border-bottom:1.5px solid var(--line);}
+  .who{display:flex;align-items:center;gap:9px;min-width:0;flex:1;}
+  .avatar{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:var(--bubble-them);
+    border:2px dashed var(--chip-line);display:grid;place-items:center;
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:900;color:var(--sub);}
+  .who .name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .who .status{font-size:12px;color:var(--good);font-weight:700;}
+  .timer{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:24px;
+    font-variant-numeric:tabular-nums;padding:2px 12px;border-radius:12px;background:var(--bubble-them);}
+  .timer.low{color:var(--warn);animation:blink 1s steps(2) infinite;}
+  @keyframes blink{50%{opacity:.45;}}
+  @media (prefers-reduced-motion: reduce){.timer.low{animation:none;}}
+  .finish-btn{border:none;border-radius:14px;background:var(--accent);color:var(--accent-ink);
+    font-size:16px;font-weight:800;padding:10px 18px;box-shadow:0 4px 0 rgba(0,0,0,.18);}
+  .finish-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18);}
+  .report-btn{background:none;border:none;color:var(--sub);font-size:12px;font-weight:700;padding:6px 4px;}
+
+  .play-main{flex:1;min-height:0;display:grid;
+    grid-template-columns:minmax(0,1.35fr) minmax(320px,.65fr);}
+  .play-main>*{min-width:0;min-height:0;}
+  .draw-side{display:flex;flex-direction:column;min-height:0;padding:10px 10px 8px;gap:8px;}
+  .canvas-box{flex:1;min-height:0;display:grid;place-items:center;container-type:size;}
+  #board{background:var(--paper);border-radius:14px;border:1.5px solid var(--line);
+    box-shadow:var(--shadow);touch-action:none;aspect-ratio:1/1;
+    width:min(100%, calc(100dvh - 200px));max-height:100%;cursor:crosshair;
+    width:min(100cqw,100cqh);height:min(100cqw,100cqh);}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;}
+  .colors{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+  .swatch{width:36px;height:36px;border-radius:50%;border:2.5px solid var(--line);padding:0;}
+  .swatch.sel{border-color:var(--ink);transform:scale(1.14);}
+  .tool-group{display:flex;gap:6px;align-items:center;}
+  .tool-btn{border:1.5px solid var(--chip-line);background:var(--chip);color:var(--ink);
+    border-radius:12px;padding:7px 13px;font-size:14px;font-weight:700;}
+  .tool-btn.sel{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+  .tool-btn.danger{color:var(--warn);border-color:var(--warn);}
+  .size-dot{display:inline-block;border-radius:50%;background:currentColor;vertical-align:middle;}
+
+  .chat-side{display:flex;flex-direction:column;min-height:0;
+    border-left:1.5px solid var(--line);background:var(--panel);}
+  .chat-bar{display:none;align-items:center;justify-content:space-between;
+    padding:3px 12px 0;font-size:12.5px;font-weight:800;color:var(--sub);}
+  .chat-toggle{background:none;border:none;color:var(--blue);font-weight:800;
+    font-size:13px;padding:4px 6px;min-height:28px;}
+  .msgs{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 6px;
+    display:flex;flex-direction:column;gap:9px;}
+  .msg{max-width:82%;padding:9px 14px;border-radius:18px;font-size:15px;line-height:1.55;
+    word-break:break-word;white-space:pre-wrap;}
+  .msg.them{align-self:flex-start;background:var(--bubble-them);border-bottom-left-radius:5px;}
+  .msg.me{align-self:flex-end;background:var(--bubble-me);color:var(--bubble-me-ink);border-bottom-right-radius:5px;}
+  .msg.sys{align-self:center;background:none;color:var(--sub);font-size:12.5px;
+    text-align:center;padding:2px 8px;max-width:94%;}
+  .msg.typing{color:var(--sub);letter-spacing:.2em;font-weight:800;}
+  .quick{padding:8px 12px 2px;display:flex;flex-wrap:wrap;gap:7px;}
+  .quick button{border:1.5px solid var(--chip-line);background:var(--chip);color:var(--ink);
+    border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;}
+  .quick button.asked{opacity:.45;}
+  .quick button:active{transform:scale(.96);}
+  .chat-input{display:flex;gap:8px;padding:10px 12px 12px;}
+  .chat-input input{flex:1;min-width:0;border:1.5px solid var(--chip-line);border-radius:999px;
+    padding:11px 16px;font-size:16px;background:var(--bg);color:var(--ink);outline:none;}
+  .chat-input input:focus{border-color:var(--blue);}
+  .send-btn{flex:0 0 auto;border:none;border-radius:999px;background:var(--blue);color:#fff;
+    font-weight:800;font-size:15px;padding:0 20px;}
+  @media (prefers-color-scheme: dark){.send-btn{color:#0e1a2b;}}
+
+  @media (max-width:760px){
+    .play-top{padding:6px 10px;gap:8px;}
+    .avatar{width:30px;height:30px;font-size:14px;}
+    .who .name{font-size:13.5px;}
+    .who .status{font-size:11px;}
+    .play-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;}
+    .draw-side{padding:6px 8px 4px;gap:6px;min-height:0;}
+    .chat-side{border-left:none;border-top:1.5px solid var(--line);
+      height:208px;transition:height .25s ease;}
+    .chat-side.expanded{height:48dvh;}
+    .chat-bar{display:flex;}
+    .toolbar{gap:5px;}
+    .colors{flex-basis:100%;gap:5px;}
+    .swatch{width:30px;height:30px;min-height:30px;}
+    .tool-btn{padding:5px 10px;font-size:13px;min-height:32px;}
+    .msgs{padding:6px 12px 4px;gap:7px;}
+    .msg{font-size:14px;padding:7px 12px;}
+    .quick{flex-wrap:nowrap;overflow-x:auto;padding:5px 10px 1px;gap:6px;
+      scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+    .quick::-webkit-scrollbar{display:none;}
+    .quick button{flex:0 0 auto;padding:5px 11px;font-size:12.5px;min-height:30px;}
+    .chat-input{padding:7px 10px 9px;}
+    .chat-input input{padding:9px 14px;}
+    .timer{font-size:19px;padding:2px 9px;}
+    .finish-btn{padding:8px 14px;font-size:15px;}
+    .report-btn{display:block;font-size:11.5px;padding:4px 2px;}
+  }
+  @media (prefers-reduced-motion: reduce){.chat-side{transition:none;}}
+
+  /* ---------- exchange ---------- */
+  .exchange{max-width:820px;margin:0 auto;padding:26px 18px 48px;}
+  .exchange h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+    font-size:clamp(30px,8vw,44px);margin:0 0 4px;text-align:center;}
+  .exchange .sub{text-align:center;color:var(--sub);margin:0 0 22px;line-height:1.7;font-size:14.5px;}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .work{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;
+    padding:12px;box-shadow:var(--shadow);}
+  .work .cap{font-weight:800;font-size:14px;margin:0 0 9px;text-align:center;}
+  .work .cap span{color:var(--sub);font-weight:500;font-size:12.5px;display:block;margin-top:2px;}
+  .frame{position:relative;border-radius:12px;overflow:hidden;background:var(--paper);
+    border:1.5px solid var(--line);aspect-ratio:1/1;}
+  .frame img{width:100%;height:100%;display:block;object-fit:contain;}
+  .cover{position:absolute;inset:0;display:grid;place-items:center;
+    background:repeating-linear-gradient(45deg,var(--bubble-them) 0 14px,var(--panel) 14px 28px);
+    font-family:"Zen Maru Gothic",sans-serif;font-size:52px;font-weight:900;color:var(--sub);
+    transition:opacity .45s, transform .45s;}
+  .revealed .cover{opacity:0;transform:scale(1.12);pointer-events:none;}
+  .reveal-btn{display:block;margin:22px auto 0;border:none;border-radius:18px;
+    background:var(--accent);color:var(--accent-ink);font-size:20px;font-weight:800;
+    padding:16px 44px;box-shadow:0 7px 0 rgba(0,0,0,.18);}
+  .reveal-btn:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.18);}
+  .verdict{margin-top:22px;background:var(--panel);border:1.5px solid var(--line);
+    border-radius:18px;padding:18px;box-shadow:var(--shadow);}
+  .verdict h3{margin:0 0 8px;font-size:16px;}
+  .partner-say{display:flex;gap:10px;align-items:flex-start;}
+  .partner-say .bubble{background:var(--bubble-them);border-radius:16px;border-bottom-left-radius:5px;
+    padding:11px 15px;line-height:1.65;font-size:15px;flex:1;}
+  .partner-say .bubble b{color:var(--accent);font-size:19px;}
+  .rate{margin-top:18px;border-top:1.5px dashed var(--line);padding-top:16px;}
+  .stamps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;}
+  .stamp{border:2px solid var(--chip-line);background:var(--chip);color:var(--ink);
+    border-radius:14px;padding:10px 16px;font-size:15px;font-weight:800;}
+  .stamp.sel{border-color:var(--accent);color:var(--accent);transform:rotate(-2deg) scale(1.05);}
+  .slider-row{display:flex;align-items:center;gap:12px;}
+  .slider-row input[type=range]{flex:1;accent-color:var(--accent);height:36px;}
+  .slider-val{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:22px;
+    min-width:74px;text-align:right;font-variant-numeric:tabular-nums;}
+  .rate-send{width:100%;margin-top:14px;border:none;border-radius:16px;background:var(--blue);
+    color:#fff;font-size:17px;font-weight:800;padding:15px;}
+  @media (prefers-color-scheme: dark){.rate-send{color:#0e1a2b;}}
+  .again-btn{width:100%;margin-top:18px;border:none;border-radius:18px;background:var(--accent);
+    color:var(--accent-ink);font-size:20px;font-weight:800;padding:17px;
+    box-shadow:0 7px 0 rgba(0,0,0,.18);}
+  .again-btn:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.18);}
+  .dl-btn{display:block;margin:14px auto 0;background:none;border:none;color:var(--blue);
+    font-weight:700;font-size:14.5px;text-decoration:underline;padding:8px 14px;}
+  details.memo{margin-top:18px;background:var(--panel);border:1.5px solid var(--line);
+    border-radius:16px;padding:6px 18px;}
+  details.memo summary{font-weight:800;padding:12px 0;cursor:pointer;min-height:36px;}
+  details.memo ul{margin:0 0 14px;padding-left:20px;line-height:1.85;font-size:14.5px;color:var(--sub);}
+  details.memo b{color:var(--ink);}
+  .thanks{text-align:center;font-weight:800;font-size:16px;margin:16px 0 0;color:var(--good);}
+
+  .practice-btn{width:100%;margin-top:12px;border:2px solid var(--chip-line);
+    background:var(--panel);color:var(--ink);border-radius:18px;
+    font-size:17px;font-weight:800;padding:15px;}
+  .practice-btn:active{transform:scale(.98);}
+  .match-count{font-size:15px;font-weight:800;color:var(--blue);margin:0;
+    font-variant-numeric:tabular-nums;}
+  .waiting-actions{display:flex;flex-direction:column;gap:11px;align-items:center;}
+  .finish-btn:disabled{opacity:.55;box-shadow:none;}
+  #board.locked{pointer-events:none;}
+  .noimg{position:absolute;inset:0;display:grid;place-items:center;
+    color:var(--sub);font-weight:800;font-size:15px;line-height:1.7;
+    padding:24px;text-align:center;background:var(--bubble-them);}
+  .left-screen{max-width:560px;margin:0 auto;padding:34px 20px 48px;text-align:center;}
+  .left-screen h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;
+    font-size:clamp(28px,8vw,40px);margin:0 0 8px;}
+  .left-screen p{color:var(--sub);line-height:1.75;margin:0 0 20px;font-size:15px;}
+  .left-screen img{width:min(400px,100%);aspect-ratio:1/1;object-fit:contain;
+    background:var(--paper);border:1.5px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);display:block;margin:0 auto 8px;}
+  .left-screen .cap{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 20px;}
+  .home-btn{display:block;margin:12px auto 0;background:none;border:none;
+    color:var(--sub);font-weight:700;font-size:14.5px;text-decoration:underline;
+    padding:8px 14px;}
+
+  /* report sheet */
+  .sheet-back{position:fixed;inset:0;background:rgba(10,12,20,.5);display:grid;
+    place-items:end center;z-index:50;}
+  .sheet{background:var(--panel);color:var(--ink);width:min(480px,100%);
+    border-radius:22px 22px 0 0;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  .sheet h3{margin:0 0 8px;font-size:17px;}
+  .sheet p{color:var(--sub);line-height:1.7;font-size:14px;margin:0 0 16px;}
+  .sheet button{width:100%;border-radius:14px;padding:14px;font-size:15.5px;font-weight:800;margin-top:9px;}
+  .sheet .danger{background:var(--warn);color:#fff;border:none;}
+  .sheet .plain{background:none;border:1.5px solid var(--chip-line);color:var(--ink);}
+</style>
+</head>
+<body>
+
+<!-- ===== start ===== -->
+<main id="screen-start" class="start">
+  <span class="badge">登録なし・写真なし・匿名</span>
+  <h1>どんな顔<span class="q">？</span></h1>
+  <p class="lead">知らない誰かとマッチングして、<b>チャットで顔を聞き出しながら</b>似顔絵を描き合うサイト。写真は一切なし。言葉と想像だけで描くから、ズレて当然。それが面白い。</p>
+  <ol class="steps">
+    <li><span class="n">1</span><p><b>匿名でマッチング</b>登録も名前もいらない。ボタンひとつで誰かとつながる。</p></li>
+    <li><span class="n">2</span><p><b>聞きながら描く（15分）</b>「どんな髪型？」「目は？」と聞きつつ、その場でキャンバスに描く。相手もあなたの顔を聞いてくる。</p></li>
+    <li><span class="n">3</span><p><b>せーので同時交換</b>描き終わったらお互いの絵を公開。本人だけが分かる「似てる度」を評価し合う。</p></li>
+  </ol>
+  <button class="match-btn" id="btn-match-real">本物のマッチングする</button>
+  <button class="practice-btn" id="btn-match">練習モード（自動応答の相手）</button>
+  <p class="note">本物のマッチングは、いま待っている知らない誰かとリアルタイムでつながります。<br>誰もいないときは、待機画面から練習モードで遊んで待てます。連絡先の交換はできません。</p>
+</main>
+
+<!-- ===== matching ===== -->
+<section id="screen-matching" class="matching hidden">
+  <div class="pulse"><div class="face">?</div></div>
+  <p id="match-title">相手を探しています…</p>
+  <p class="match-count hidden" id="match-count"></p>
+  <p class="sub" id="match-sub">匿名同士、顔も名前も知らないまま始まります</p>
+  <div class="waiting-actions">
+    <button class="practice-btn hidden" id="btn-practice-while" style="margin-top:0;width:auto;padding:13px 26px;">待ってる間に練習モードで遊ぶ</button>
+    <button class="ghost-btn" id="btn-cancel-match">やめる</button>
+  </div>
+</section>
+
+<!-- ===== play ===== -->
+<section id="screen-play" class="play hidden">
+  <div class="play-top">
+    <div class="who">
+      <div class="avatar">?</div>
+      <div>
+        <div class="name" id="partner-name">匿名さん</div>
+        <div class="status" id="partner-status">● 描き合い中</div>
+      </div>
+    </div>
+    <button class="report-btn" id="btn-report">通報</button>
+    <div class="timer" id="timer">15:00</div>
+    <button class="finish-btn" id="btn-finish">完成！</button>
+  </div>
+
+  <div class="play-main">
+    <div class="draw-side">
+      <div class="canvas-box"><canvas id="board" width="600" height="600" aria-label="似顔絵を描くキャンバス"></canvas></div>
+      <div class="toolbar">
+        <div class="colors" id="colors" role="group" aria-label="色"></div>
+        <div class="tool-group" role="group" aria-label="太さ">
+          <button class="tool-btn size-btn" data-size="0.006" aria-label="細いペン"><span class="size-dot" style="width:5px;height:5px"></span></button>
+          <button class="tool-btn size-btn sel" data-size="0.012" aria-label="ふつうのペン"><span class="size-dot" style="width:10px;height:10px"></span></button>
+          <button class="tool-btn size-btn" data-size="0.024" aria-label="太いペン"><span class="size-dot" style="width:16px;height:16px"></span></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-eraser">消しゴム</button>
+          <button class="tool-btn" id="btn-undo">戻す</button>
+          <button class="tool-btn" id="btn-clear">全部消す</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-side" id="chat-side">
+      <div class="chat-bar"><span>チャット</span><button class="chat-toggle" id="btn-chat-toggle" type="button">広げる ▲</button></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="quick" id="quick"></div>
+      <form class="chat-input" id="chat-form">
+        <input id="chat-text" type="text" placeholder="聞いてみよう（例：眉毛は太い？）" autocomplete="off" maxlength="120">
+        <button class="send-btn" type="submit">送信</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===== exchange ===== -->
+<section id="screen-exchange" class="exchange hidden">
+  <h2 id="exchange-title">描き終わり！</h2>
+  <p class="sub" id="exchange-sub">お互いの絵がそろいました。せーので開きましょう。</p>
+  <div class="pair" id="pair">
+    <div class="work">
+      <p class="cap">あなたが描いた相手<span id="cap-mine">言葉だけで描いた似顔絵</span></p>
+      <div class="frame"><img id="img-mine" alt="あなたが描いた相手の似顔絵"><div class="noimg hidden" id="noimg-mine"></div><div class="cover">?</div></div>
+    </div>
+    <div class="work">
+      <p class="cap">相手が描いたあなた<span id="cap-theirs">相手の想像のあなた</span></p>
+      <div class="frame"><img id="img-theirs" alt="相手が描いたあなたの似顔絵"><div class="noimg hidden" id="noimg-theirs"></div><div class="cover">?</div></div>
+    </div>
+  </div>
+  <button class="reveal-btn" id="btn-reveal">せーので開く！</button>
+
+  <div id="after-reveal" class="hidden">
+    <div class="verdict">
+      <h3>相手からの評価</h3>
+      <div class="partner-say">
+        <div class="avatar">?</div>
+        <div class="bubble" id="partner-verdict"></div>
+      </div>
+      <div class="rate" id="rate-box">
+        <h3>あなたの評価：相手の絵、似てる？</h3>
+        <div class="stamps" id="stamps"></div>
+        <div class="slider-row">
+          <span style="font-size:13px;color:var(--sub);font-weight:700;">似てる度</span>
+          <input type="range" id="rate-slider" min="0" max="100" value="50" aria-label="似てる度">
+          <span class="slider-val"><span id="rate-val">50</span>%</span>
+        </div>
+        <button class="rate-send" id="btn-rate-send">評価を送る</button>
+      </div>
+      <p class="thanks hidden" id="thanks"></p>
+    </div>
+
+    <details class="memo" id="memo-details">
+      <summary>相手の顔メモ（聞き出した情報）</summary>
+      <ul id="memo-list"></ul>
+    </details>
+
+    <button class="again-btn" id="btn-again">もう一度マッチング</button>
+    <button class="dl-btn" id="btn-download">自分の絵を画像で保存する</button>
+    <button class="home-btn" id="btn-home">トップに戻る</button>
+  </div>
+</section>
+
+<!-- ===== partner left ===== -->
+<section id="screen-left" class="left-screen hidden">
+  <h2>相手が退出しました</h2>
+  <p>残念…相手との接続が切れてしまいました。<br>あなたの絵はここに残っています。次の相手を探しましょう。</p>
+  <img id="img-left" alt="あなたが描いた似顔絵">
+  <p class="cap">あなたが描いていた絵</p>
+  <button class="match-btn" id="btn-left-again">もう一度マッチング</button>
+  <button class="practice-btn" id="btn-left-practice">練習モードで遊ぶ</button>
+  <button class="home-btn" id="btn-left-home">トップに戻る</button>
+</section>
+
+<!-- report sheet -->
+<div id="report-sheet" class="sheet-back hidden" role="dialog" aria-label="通報">
+  <div class="sheet">
+    <h3>この相手を通報しますか？</h3>
+    <p id="report-text">不快な発言や連絡先の聞き出しがあった場合は通報してください。通報するとこのマッチは終了します。</p>
+    <button class="danger" id="btn-report-do">通報して終了する</button>
+    <button class="plain" id="btn-report-close">キャンセル</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  function show(id){
+    ["screen-start","screen-matching","screen-play","screen-exchange","screen-left"].forEach(function(s){
+      $(s).classList.toggle("hidden", s !== id);
+    });
+    window.scrollTo(0,0);
+  }
+  function rand(a,b){ return a + Math.random()*(b-a); }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  /* ================= personas ================= */
+  var PERSONAS = [
+    { hair:"黒髪のショートボブで、前髪は眉の少し上くらい。耳は出てるよ",
+      eyes:"目は奥二重で、わりと細め。笑うとほぼ線になる",
+      brows:"眉は太めでまっすぐ。キリッとしてるって言われる",
+      mouth:"口は小さめ。笑うと左の口角だけ上がるクセがある",
+      shape:"顔は丸顔寄り。頬がぷっくりしてる",
+      vibe:"雰囲気は…よく「ほんわかしてる」って言われる。眠そうとも言われる",
+      celeb:"似てる有名人は特にいないけど、強いて言えば朝ドラの主人公っぽい顔らしい",
+      glasses:"メガネはかけてない。左の頬に小さいほくろがある",
+      age:"20代後半。実年齢より若く見られることが多い",
+      memo:["黒髪ショートボブ・前髪は眉上","奥二重で細めの目、笑うと線になる","太めのまっすぐ眉","小さい口、左口角だけ上がる","丸顔・ぷっくり頬","左頬に小さいほくろ"] },
+    { hair:"髪は茶色で肩くらいまで。ゆるく巻いてて、前髪は横に流してる",
+      eyes:"目は二重で大きめ。まつ毛は長めで、アイラインは引いてない",
+      brows:"眉は細めのアーチ型。色は髪より少し薄い茶色",
+      mouth:"唇は厚め。笑うと上の歯がしっかり見える",
+      shape:"卵型の顔。あごは少しシャープ",
+      vibe:"雰囲気は明るい系。初対面でもよく喋るタイプの顔",
+      celeb:"たまに「女優の誰かに似てる」って言われるけど、名前が出てこないらしい（笑）",
+      glasses:"メガネなし。ピアスは小さいのを両耳に",
+      age:"30代前半。落ち着いて見られる",
+      memo:["茶色い肩までの巻き髪・前髪は横流し","二重で大きめの目・長いまつ毛","細めのアーチ眉","厚めの唇、笑うと歯が見える","卵型・あごシャープ","両耳に小さいピアス"] },
+    { hair:"髪は短めのツーブロック。黒髪で、トップは少し立たせてる",
+      eyes:"目は一重で切れ長。目つきが悪いって言われがちだけど眠いだけ",
+      brows:"眉は濃くて太い。眉間にシワが寄りやすい",
+      mouth:"口は横に広め。無表情だとへの字口になる",
+      shape:"顔は四角寄り。エラが少し張ってる",
+      vibe:"雰囲気は無骨。でも笑うと急に子供っぽくなるらしい",
+      celeb:"似てるって言われるのは、スポーツ選手系の顔。野球選手っぽいって",
+      glasses:"メガネなし。あごに薄くヒゲを残してる",
+      age:"30代後半。老けて見られがち",
+      memo:["黒髪ツーブロック・トップ立たせ","一重で切れ長の目","濃くて太い眉","横に広い口・への字","四角い顔・エラ張り","あごに薄いヒゲ"] },
+    { hair:"髪は長めで黒、腰の少し上まで。いつも後ろでひとつに結んでる",
+      eyes:"目は丸くて二重。黒目が大きいってよく言われる",
+      brows:"眉は下がり眉。困ってるように見えるらしい",
+      mouth:"口は小さくて、笑うと口角が両方きゅっと上がる",
+      shape:"面長寄り。頬骨は目立たない",
+      vibe:"雰囲気は大人しい系。図書館にいそうって言われる",
+      celeb:"似てる有名人…アニメのキャラなら眼鏡っ子系。実在だと清楚系の女優さん",
+      glasses:"丸いメガネかけてる。フレームは細い金属",
+      age:"20代前半。学生に見られる",
+      memo:["黒いロング・後ろでひとつ結び","丸い二重・大きい黒目","下がり眉","小さい口・口角きゅっと上がる","面長","丸い細フレームのメガネ"] },
+    { hair:"髪は金髪に近い明るい茶色で、ベリーショート。前髪は短くておでこ全開",
+      eyes:"目は二重で、目尻が少し上がってる。カラコンはしてない",
+      brows:"眉は短めで、角度がついてる。ちょっと気が強そうに見える",
+      mouth:"口は大きめで、笑うと豪快。八重歯が片方だけある",
+      shape:"顔は小さい方で、丸と卵の中間くらい",
+      vibe:"雰囲気は元気系。声が大きそうって言われる（実際大きい）",
+      celeb:"似てるって言われるのはバラエティに出てるタレントさん。元気な感じの人",
+      glasses:"メガネなし。右耳にだけイヤーカフ",
+      age:"20代前半",
+      memo:["明るい茶色のベリーショート・おでこ全開","二重・目尻上がり","短く角度のある眉","大きい口・片方だけ八重歯","小顔・丸と卵の中間","右耳にイヤーカフ"] },
+    { hair:"髪は白髪まじりの短髪。生え際が少し後退してて、おでこが広い",
+      eyes:"目は細くて、目尻に笑いジワ。優しい目って言われる",
+      brows:"眉は白っぽくて太め。長く伸びた毛が数本ある",
+      mouth:"口元は穏やか。笑うと頬がぐっと上がる",
+      shape:"顔は丸めで、頬に厚みがある",
+      vibe:"雰囲気は好々爺（こうこうや）ってやつ。孫に好かれるタイプ",
+      celeb:"似てるのは、時代劇に出てくる村長さんみたいな顔",
+      glasses:"老眼鏡を首から下げてる。描くならそれも入れて",
+      age:"60代。でも気持ちは若いよ",
+      memo:["白髪まじり短髪・広いおでこ","細い目・目尻の笑いジワ","白っぽい太眉","穏やかな口元","丸顔・厚い頬","首から下げた老眼鏡"] },
+    { hair:"髪はくせ毛で、ミディアムの外ハネ。色は暗めの茶色",
+      eyes:"目は奥二重で、左右で少し大きさが違う。左がちょっと小さい",
+      brows:"眉は薄めで、描き足してる。形は平行眉",
+      mouth:"唇は薄め。リップの色はくすみピンクが多い",
+      shape:"顔はベース型。あごのラインがしっかりしてる",
+      vibe:"雰囲気はクール寄り。話すと印象が変わるって言われる",
+      celeb:"似てる有名人はモデル系の人。骨格が似てるらしい",
+      glasses:"メガネは家だけ。外ではコンタクト",
+      age:"30代前半",
+      memo:["くせ毛ミディアム外ハネ・暗い茶色","奥二重・左目が少し小さい","薄めの平行眉","薄い唇","ベース型・しっかりしたあご","メガネは家だけ"] },
+    { hair:"坊主に近い短さ。髪は黒で、頭の形がそのまま出てる",
+      eyes:"目は二重だけど細め。まぶたが少し重い",
+      brows:"眉は太くて短い。左右が少し離れてる",
+      mouth:"口はふつう。笑うと下の歯まで見える",
+      shape:"顔は丸顔。あごが二重になりかけてる（笑）",
+      vibe:"雰囲気は僧侶か、給食のおじさん。親しみやすさは満点",
+      celeb:"似てるって言われるのは、お笑い芸人さん。丸い感じの人",
+      glasses:"黒縁の四角いメガネ。存在感つよめ",
+      age:"40代",
+      memo:["坊主近い短髪・黒","細めの二重・重いまぶた","太くて短い眉","笑うと下の歯まで見える","丸顔","黒縁四角メガネ"] }
+  ];
+
+  var QUICK = [
+    {q:"どんな髪型？", key:"hair"},
+    {q:"目はどんな感じ？", key:"eyes"},
+    {q:"雰囲気は？", key:"vibe"},
+    {q:"似てる有名人は？", key:"celeb"},
+    {q:"顔の形は？", key:"shape"},
+    {q:"口元は？", key:"mouth"},
+    {q:"メガネとかある？", key:"glasses"},
+    {q:"眉毛は？", key:"brows"}
+  ];
+
+  var KEYWORDS = [
+    [/髪|ヘア|前髪|ロング|ショート|ボブ|坊主|くせ毛|色/, "hair"],
+    [/目|まつ毛|二重|一重|カラコン/, "eyes"],
+    [/眉/, "brows"],
+    [/口|唇|歯|笑/, "mouth"],
+    [/輪郭|顔の形|丸顔|面長|あご|頬|エラ/, "shape"],
+    [/雰囲気|印象|性格|タイプ/, "vibe"],
+    [/有名人|似てる|芸能人|誰に/, "celeb"],
+    [/メガネ|眼鏡|ピアス|ほくろ|ひげ|ヒゲ|アクセ/, "glasses"],
+    [/何歳|年齢|年代|若い|老け/, "age"],
+    [/鼻/, "nose"],
+    [/耳/, "ear"],
+    [/肌|色白|日焼け/, "skin"]
+  ];
+  var EXTRA = {
+    nose:["鼻はふつうの高さ。丸みがある方かな","鼻筋は通ってる方。でも横から見ると少し丸い"],
+    ear:["耳は小さめで、顔にぴったりついてる","耳は少し出てる。福耳って言われたことがある"],
+    skin:["肌は色白寄り。日焼けするとすぐ赤くなる","肌は健康的な色。夏はすぐ焼ける"]
+  };
+  var FALLBACK = [
+    "うーん、それは描きながら想像して（笑）他に聞きたいことある？",
+    "その質問は初めて。似顔絵に描ける特徴で言うと、さっきの感じかな",
+    "言葉にするの難しい…。髪型とか目とか、パーツで聞いてくれると答えやすい！",
+    "秘密（笑）。完成した絵を見て当てる楽しみにしとこう"
+  ];
+  var ASK_BACK = [
+    "ところで、あなたはどんな髪型？こっちも描いてるから教えて",
+    "あなたの目はどんな感じ？一重？二重？",
+    "あなた、メガネかけてる？特徴あったら教えて",
+    "あなたの雰囲気は？明るい系？大人しい系？",
+    "あなたは似てるって言われる有名人いる？"
+  ];
+
+  /* ================= state ================= */
+  var persona = null, partnerId = "", askedCount = 0, askedKeys = {};
+  var mode = "practice";
+  var timerSec = 900, timerInt = null, playing = false;
+  var userTraits = { glasses:false, longHair:false, shortHair:false, bald:false, beard:false, mole:false };
+  var fallbackIdx = 0, askBackIdx = 0, scheduled = [];
+
+  /* ================= chat ================= */
+  var msgsEl = $("msgs");
+  function addMsg(text, cls){
+    var d = document.createElement("div");
+    d.className = "msg " + cls;
+    d.textContent = text;
+    msgsEl.appendChild(d);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    return d;
+  }
+  function partnerSay(text, delay){
+    var typing = addMsg("…", "them typing");
+    setTimeout(function(){
+      typing.remove();
+      if(!playing && text !== null) { /* still show during play only */ }
+      addMsg(text, "them");
+    }, delay || rand(750, 1400));
+  }
+  function detectTraits(text){
+    if(/メガネ|眼鏡/.test(text) && !/かけてない|なし|ない/.test(text)) userTraits.glasses = true;
+    if(/ロング|長い|腰|肩まで|結ん/.test(text)) userTraits.longHair = true;
+    if(/ショート|短い|ボブ/.test(text)) userTraits.shortHair = true;
+    if(/坊主|スキンヘッド|はげ|ハゲ/.test(text)) userTraits.bald = true;
+    if(/ひげ|ヒゲ|髭/.test(text)) userTraits.beard = true;
+    if(/ほくろ/.test(text)) userTraits.mole = true;
+  }
+  function answerFor(text){
+    for(var i=0;i<KEYWORDS.length;i++){
+      if(KEYWORDS[i][0].test(text)){
+        var key = KEYWORDS[i][1];
+        if(EXTRA[key]) return pick(EXTRA[key]);
+        if(persona[key]){
+          if(askedKeys[key]) return "さっき言った通り、" + persona[key];
+          askedKeys[key] = true; askedCount++;
+          return persona[key];
+        }
+      }
+    }
+    if(/こんにちは|よろしく|はじめまして|やっほ/.test(text))
+      return pick(["よろしく！さっそく聞いて、描いてみて","よろしくね。どんな顔か聞き出してみて（笑）"]);
+    if(/ありがとう|なるほど|わかった|了解|オッケー|ok/i.test(text))
+      return pick(["いい感じに描けてる？期待してる","うんうん、その調子。こっちも描いてるよ"]);
+    if(/かわいい|イケメン|美人|かっこいい/.test(text))
+      return "ありがとう（笑）実物は想像にお任せします";
+    return FALLBACK[(fallbackIdx++) % FALLBACK.length];
+  }
+  function sendUser(text){
+    text = (text || "").trim();
+    if(!text || !playing) return;
+    if(mode === "real"){ sendRealMessage(text); return; }
+    if(/(@|https?:|www\.|LINE|ライン|電話|0\d{2,3}[- ]?\d{3,4}[- ]?\d{4})/i.test(text)){
+      addMsg("連絡先の交換はできません。顔の質問だけにしましょう。", "sys");
+      return;
+    }
+    addMsg(text, "me");
+    detectTraits(text);
+    var isQuestion = /？|\?|どんな|何|ある|いる|ですか|かな/.test(text);
+    var reply = answerFor(text);
+    partnerSay(reply);
+    // partner asks back sometimes, so their portrait of you gets material
+    if(askBackIdx < ASK_BACK.length && (askedCount === 2 || askedCount === 4 || (!isQuestion && Math.random() < .5))){
+      var q = ASK_BACK[askBackIdx++];
+      setTimeout(function(){ if(playing) partnerSay(q, 600); }, 2600);
+    }
+  }
+
+  var quickEl = $("quick");
+  QUICK.forEach(function(item){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = item.q; b.dataset.key = item.key;
+    b.addEventListener("click", function(){
+      b.classList.add("asked");
+      sendUser(item.q);
+    });
+    quickEl.appendChild(b);
+  });
+  $("btn-chat-toggle").addEventListener("click", function(){
+    var side = $("chat-side");
+    var open = side.classList.toggle("expanded");
+    this.textContent = open ? "閉じる ▼" : "広げる ▲";
+    setTimeout(function(){ msgsEl.scrollTop = msgsEl.scrollHeight; }, 280);
+  });
+  $("chat-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = $("chat-text").value;
+    $("chat-text").value = "";
+    sendUser(v);
+  });
+
+  /* ================= canvas ================= */
+  var board = $("board"), ctx = board.getContext("2d");
+  var strokes = [], current = null;
+  var penColor = "#23202b", penSize = 0.012, erasing = false;
+  var COLORS = ["#23202b","#7a4a2b","#f2c29b","#e4572e","#ef7aa0","#f2b705","#2e9e6b","#2b6cb0","#7b5ea7"];
+  var colorsEl = $("colors");
+  COLORS.forEach(function(c, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "swatch" + (i===0 ? " sel" : "");
+    b.style.background = c; b.setAttribute("aria-label", "色 " + c);
+    b.addEventListener("click", function(){
+      penColor = c; erasing = false; $("btn-eraser").classList.remove("sel");
+      colorsEl.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("sel"); });
+      b.classList.add("sel");
+    });
+    colorsEl.appendChild(b);
+  });
+  document.querySelectorAll(".size-btn").forEach(function(b){
+    b.addEventListener("click", function(){
+      penSize = parseFloat(b.dataset.size);
+      document.querySelectorAll(".size-btn").forEach(function(s){ s.classList.remove("sel"); });
+      b.classList.add("sel");
+    });
+  });
+  $("btn-eraser").addEventListener("click", function(){
+    erasing = !erasing;
+    this.classList.toggle("sel", erasing);
+  });
+  $("btn-undo").addEventListener("click", function(){ strokes.pop(); redraw(); });
+  var clearArm = null;
+  $("btn-clear").addEventListener("click", function(){
+    if(clearArm){
+      strokes = []; redraw();
+      this.textContent = "全部消す"; this.classList.remove("danger");
+      clearTimeout(clearArm); clearArm = null;
+    } else {
+      this.textContent = "本当に消す？"; this.classList.add("danger");
+      var btn = this;
+      clearArm = setTimeout(function(){
+        btn.textContent = "全部消す"; btn.classList.remove("danger"); clearArm = null;
+      }, 3000);
+    }
+  });
+
+  function fitCanvas(){
+    var r = board.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var size = Math.max(200, Math.round(r.width * dpr));
+    if(board.width !== size){ board.width = size; board.height = size; }
+    redraw();
+  }
+  function redraw(){
+    var W = board.width;
+    ctx.save();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#fffdf7";
+    ctx.fillRect(0,0,W,W);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    strokes.forEach(function(s){
+      ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
+      ctx.strokeStyle = s.color; ctx.fillStyle = s.color;
+      ctx.lineWidth = s.size * W;
+      if(s.pts.length === 1){
+        ctx.beginPath();
+        ctx.arc(s.pts[0].x*W, s.pts[0].y*W, s.size*W/2, 0, Math.PI*2);
+        ctx.fill();
+        return;
+      }
+      ctx.beginPath();
+      ctx.moveTo(s.pts[0].x*W, s.pts[0].y*W);
+      for(var i=1;i<s.pts.length;i++) ctx.lineTo(s.pts[i].x*W, s.pts[i].y*W);
+      ctx.stroke();
+    });
+    // eraser strokes cut through to transparency; repaint paper beneath
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.fillStyle = "#fffdf7";
+    ctx.fillRect(0,0,W,W);
+    ctx.restore();
+  }
+  function posOf(e){
+    var r = board.getBoundingClientRect();
+    return { x:(e.clientX - r.left)/r.width, y:(e.clientY - r.top)/r.height };
+  }
+  board.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    board.setPointerCapture(e.pointerId);
+    current = { color:penColor, size: erasing ? penSize*2.4 : penSize, erase:erasing, pts:[posOf(e)] };
+    strokes.push(current);
+    redraw();
+  });
+  board.addEventListener("pointermove", function(e){
+    if(!current) return;
+    e.preventDefault();
+    var p = posOf(e), last = current.pts[current.pts.length-1];
+    if(Math.hypot(p.x-last.x, p.y-last.y) > 0.002){ current.pts.push(p); redraw(); }
+  });
+  function endStroke(){ current = null; }
+  board.addEventListener("pointerup", endStroke);
+  board.addEventListener("pointercancel", endStroke);
+  window.addEventListener("resize", function(){ if(playing) fitCanvas(); });
+  if(window.ResizeObserver){
+    var roPending = false;
+    new ResizeObserver(function(){
+      if(!playing || roPending) return;
+      roPending = true;
+      requestAnimationFrame(function(){ roPending = false; if(playing) fitCanvas(); });
+    }).observe(board.parentElement);
+  }
+
+  /* ================= partner's portrait of you ================= */
+  function drawPartnerPortrait(){
+    var c = document.createElement("canvas"); c.width = 600; c.height = 600;
+    var g = c.getContext("2d");
+    g.fillStyle = "#fffdf7"; g.fillRect(0,0,600,600);
+    var seed = Math.random()*1000;
+    function rnd(){ seed = (seed*9301+49297)%233280; return seed/233280; }
+    function wob(x,y,amp){ return [x+(rnd()-.5)*amp, y+(rnd()-.5)*amp]; }
+    function sketchPath(pts, color, width, close){
+      for(var pass=0;pass<2;pass++){
+        g.beginPath();
+        g.strokeStyle = color; g.lineWidth = width;
+        g.globalAlpha = pass===0 ? .9 : .35;
+        g.lineCap = "round"; g.lineJoin = "round";
+        pts.forEach(function(p,i){
+          var q = wob(p[0], p[1], pass===0?3:7);
+          if(i===0) g.moveTo(q[0],q[1]); else g.lineTo(q[0],q[1]);
+        });
+        if(close) g.closePath();
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    function ellipsePts(cx,cy,rx,ry,a0,a1){
+      var pts=[]; var n=40;
+      for(var i=0;i<=n;i++){ var a=a0+(a1-a0)*i/n; pts.push([cx+Math.cos(a)*rx, cy+Math.sin(a)*ry]); }
+      return pts;
+    }
+    var ink = "#2b2b3a", hairC = pick(["#3a2a1e","#23202b","#6b4a2a","#8a6a3b"]);
+    var cx = 300, cy = 310, rx = 128+rnd()*22, ry = 150+rnd()*24;
+    var hairStyle = userTraits.bald ? "bald" : userTraits.longHair ? "long" :
+                    userTraits.shortHair ? "short" : pick(["short","bob","long","curly","bob"]);
+    // long hair behind face
+    if(hairStyle==="long" || hairStyle==="bob"){
+      var drop = hairStyle==="long" ? 250 : 150;
+      sketchPath([[cx-rx-16,cy-40],[cx-rx-26,cy+drop*.6],[cx-rx+6,cy+drop]], hairC, 13);
+      sketchPath([[cx+rx+16,cy-40],[cx+rx+26,cy+drop*.6],[cx+rx-6,cy+drop]], hairC, 13);
+      sketchPath([[cx-rx+6,cy+drop],[cx,cy+drop+16],[cx+rx-6,cy+drop]], hairC, 9);
+    }
+    // face
+    sketchPath(ellipsePts(cx,cy,rx,ry,0,Math.PI*2), ink, 5, true);
+    // ears
+    sketchPath(ellipsePts(cx-rx-4,cy+16,17,26,0,Math.PI*2), ink, 4, true);
+    sketchPath(ellipsePts(cx+rx+4,cy+16,17,26,0,Math.PI*2), ink, 4, true);
+    // hair top
+    if(hairStyle==="short"){
+      sketchPath(ellipsePts(cx,cy-26,rx+6,ry-18,Math.PI*1.02,Math.PI*1.98), hairC, 16);
+      for(var i=0;i<7;i++){
+        var hx = cx-rx+24+i*(rx*2-48)/6;
+        sketchPath([[hx,cy-ry+38],[hx+10,cy-ry+4]], hairC, 6);
+      }
+    } else if(hairStyle==="curly"){
+      for(var j=0;j<9;j++){
+        var a = Math.PI*(1.05+0.9*j/8);
+        sketchPath(ellipsePts(cx+Math.cos(a)*(rx-6), cy-24+Math.sin(a)*(ry-30), 30,30,0,Math.PI*2), hairC, 6, true);
+      }
+    } else if(hairStyle!=="bald"){
+      sketchPath(ellipsePts(cx,cy-30,rx+8,ry-14,Math.PI*1.0,Math.PI*2.0), hairC, 15);
+      sketchPath([[cx-rx+8,cy-ry+52],[cx,cy-ry+96],[cx+rx-8,cy-ry+52]], hairC, 7); // fringe line
+    } else {
+      sketchPath(ellipsePts(cx-40,cy-ry+34,36,12,Math.PI*1.1,Math.PI*1.7), "#b9c4d8", 5); // shine
+    }
+    // brows
+    var browY = cy-38, eyeY = cy-2, eyeDX = 52+rnd()*10;
+    sketchPath([[cx-eyeDX-30,browY+4],[cx-eyeDX,browY-6],[cx-eyeDX+30,browY+2]], ink, 7);
+    sketchPath([[cx+eyeDX-30,browY+2],[cx+eyeDX,browY-6],[cx+eyeDX+30,browY+4]], ink, 7);
+    // eyes
+    var happy = rnd() > .45;
+    [-1,1].forEach(function(s){
+      var ex = cx + s*eyeDX;
+      if(happy){
+        sketchPath(ellipsePts(ex,eyeY+8,26,20,Math.PI*1.08,Math.PI*1.92), ink, 6);
+      } else {
+        sketchPath(ellipsePts(ex,eyeY,27,19,0,Math.PI*2), ink, 4.5, true);
+        g.beginPath(); g.fillStyle = ink; g.arc(ex,eyeY,7.5,0,Math.PI*2); g.fill();
+        g.beginPath(); g.fillStyle = "#fff"; g.arc(ex+3,eyeY-3,2.6,0,Math.PI*2); g.fill();
+      }
+    });
+    // glasses
+    if(userTraits.glasses || rnd() > .72){
+      [-1,1].forEach(function(s){
+        sketchPath(ellipsePts(cx+s*eyeDX,eyeY,42,36,0,Math.PI*2), "#2b6cb0", 6, true);
+      });
+      sketchPath([[cx-eyeDX+42,eyeY-6],[cx+eyeDX-42,eyeY-6]], "#2b6cb0", 6);
+      sketchPath([[cx-eyeDX-42,eyeY-8],[cx-rx-6,eyeY-16]], "#2b6cb0", 5);
+      sketchPath([[cx+eyeDX+42,eyeY-8],[cx+rx+6,eyeY-16]], "#2b6cb0", 5);
+    }
+    // nose + mouth
+    sketchPath([[cx+4,cy+34],[cx-6,cy+66],[cx+10,cy+72]], ink, 4.5);
+    var mouthY = cy+102;
+    sketchPath(ellipsePts(cx,mouthY-16,44,34,Math.PI*.15,Math.PI*.85), "#c0392b", 6);
+    if(rnd() > .5) sketchPath([[cx-30,mouthY+8],[cx+30,mouthY+8]], "#c0392b", 3.5);
+    // cheeks
+    g.globalAlpha = .5; g.fillStyle = "#f4a7b9";
+    [-1,1].forEach(function(s){
+      g.beginPath(); g.ellipse(cx+s*(rx-38), cy+62, 24, 13, 0, 0, Math.PI*2); g.fill();
+    });
+    g.globalAlpha = 1;
+    if(userTraits.mole){ g.beginPath(); g.fillStyle = ink; g.arc(cx+rx*.55, cy+52, 5, 0, Math.PI*2); g.fill(); }
+    if(userTraits.beard){
+      for(var k=0;k<26;k++){
+        var ba = Math.PI*(.18+.64*k/25);
+        var bx = cx+Math.cos(ba)*(rx-8), by = cy+Math.sin(ba)*(ry-8);
+        sketchPath([[bx,by],[bx+(rnd()-.5)*10,by+20+rnd()*14]], hairC, 4);
+      }
+    }
+    // neck + shoulders
+    sketchPath([[cx-34,cy+ry-6],[cx-34,cy+ry+44]], ink, 5);
+    sketchPath([[cx+34,cy+ry-6],[cx+34,cy+ry+44]], ink, 5);
+    sketchPath([[cx-150,600],[cx-120,cy+ry+62],[cx-34,cy+ry+44],[cx+34,cy+ry+44],[cx+120,cy+ry+62],[cx+150,600]], pick(["#2b6cb0","#2e9e6b","#e4572e","#7b5ea7"]), 8);
+    g.fillStyle = "#8a8fa3"; g.font = "700 22px 'M PLUS Rounded 1c', sans-serif";
+    g.fillText("by 匿名さん", 428, 566);
+    return c.toDataURL("image/png");
+  }
+
+  /* ================= flow ================= */
+  var lastPersonaIdx = -1;
+  function startMatching(){
+    mode = "practice";
+    clearRealTimers();
+    $("match-title").textContent = "相手を探しています…";
+    $("match-sub").textContent = "匿名同士、顔も名前も知らないまま始まります";
+    $("match-count").classList.add("hidden");
+    $("btn-practice-while").classList.add("hidden");
+    show("screen-matching");
+    setTimeout(function(){
+      if($("screen-matching").classList.contains("hidden")) return;
+      startPlay();
+    }, 1700);
+  }
+  function startPlay(){
+    var idx;
+    do { idx = Math.floor(Math.random()*PERSONAS.length); } while(idx === lastPersonaIdx);
+    lastPersonaIdx = idx;
+    persona = PERSONAS[idx];
+    partnerId = "匿名さん #" + Math.floor(rand(1000,9999));
+    $("partner-name").textContent = partnerId;
+    askedCount = 0; askedKeys = {}; fallbackIdx = 0; askBackIdx = 0;
+    userTraits = { glasses:false, longHair:false, shortHair:false, bald:false, beard:false, mole:false };
+    strokes = []; current = null; erasing = false;
+    $("btn-eraser").classList.remove("sel");
+    msgsEl.innerHTML = "";
+    $("chat-side").classList.remove("expanded");
+    $("btn-chat-toggle").textContent = "広げる ▲";
+    quickEl.querySelectorAll("button").forEach(function(b){ b.classList.remove("asked"); });
+    timerSec = 900; updateTimer();
+    playing = true;
+    board.classList.remove("locked");
+    var fb = $("btn-finish"); fb.disabled = false; fb.textContent = "完成！";
+    $("partner-status").textContent = "● 描き合い中";
+    show("screen-play");
+    requestAnimationFrame(fitCanvas);
+    addMsg(partnerId + " とマッチしました。質問して顔を聞き出しながら描きましょう（15分）", "sys");
+    setTimeout(function(){
+      if(!playing) return;
+      partnerSay(pick([
+        "よろしく！写真なしで描き合うの、初めて。何でも聞いて",
+        "はじめまして。どんな顔か、質問で当ててみて（笑）",
+        "よろしくね。こっちもあなたの顔、聞きながら描くから"
+      ]), 500);
+    }, 450);
+    clearInterval(timerInt);
+    timerInt = setInterval(function(){
+      timerSec--;
+      updateTimer();
+      if(timerSec === 840 && playing) partnerSay("こっちも描き始めたよ。そっちは順調？", 600);
+      if(timerSec === 300 && playing) partnerSay("あと5分。こっちはだいぶ形になってきた", 600);
+      if(timerSec === 120 && playing) partnerSay("あと2分！仕上げに入ってる", 600);
+      if(timerSec === 30 && playing) partnerSay("あと30秒…！仕上げに入るね", 400);
+      if(timerSec <= 0) finish(true);
+    }, 1000);
+  }
+  function updateTimer(){ updateTimerDisplay(timerSec); }
+  function updateTimerDisplay(sec){
+    sec = Math.max(0, Math.ceil(sec));
+    var m = Math.floor(sec/60), s = sec%60;
+    var el = $("timer");
+    el.textContent = m + ":" + (s<10?"0":"") + s;
+    el.classList.toggle("low", sec <= 60);
+  }
+
+  function finish(timeUp){
+    if(!playing) return;
+    playing = false;
+    clearInterval(timerInt);
+    resetExchangeUI();
+    $("memo-details").classList.remove("hidden");
+    // export my drawing at fixed size
+    var out = document.createElement("canvas"); out.width = 600; out.height = 600;
+    var og = out.getContext("2d");
+    og.fillStyle = "#fffdf7"; og.fillRect(0,0,600,600);
+    og.drawImage(board, 0, 0, 600, 600);
+    $("img-mine").src = out.toDataURL("image/png");
+    $("img-theirs").src = drawPartnerPortrait();
+    $("cap-mine").textContent = partnerId + " を言葉だけで描いた絵";
+    $("cap-theirs").textContent = partnerId + " が想像したあなた";
+    $("exchange-title").textContent = timeUp ? "時間切れ！" : "描き終わり！";
+    $("exchange-sub").textContent = "お互いの絵がそろいました。せーので開きましょう。";
+    $("pair").classList.remove("revealed");
+    $("btn-reveal").classList.remove("hidden");
+    $("after-reveal").classList.add("hidden");
+    $("thanks").classList.add("hidden");
+    $("rate-box").classList.remove("hidden");
+    // memo
+    var memo = $("memo-list"); memo.innerHTML = "";
+    persona.memo.forEach(function(line){
+      var li = document.createElement("li"); li.textContent = line; memo.appendChild(li);
+    });
+    show("screen-exchange");
+  }
+
+  $("btn-reveal").addEventListener("click", function(){
+    $("pair").classList.add("revealed");
+    this.classList.add("hidden");
+    $("exchange-sub").textContent = "同時交換！本人にしか分からない、似てる度は…？";
+    if(mode === "real"){
+      $("partner-verdict").textContent = "相手の評価を待っています。あなたの評価を送ると、相手の似てる度も表示されます。";
+      setTimeout(function(){ $("after-reveal").classList.remove("hidden"); }, 500);
+      return;
+    }
+    var score = Math.min(96, Math.round(38 + askedCount*7 + rand(0,14)));
+    var comment = score >= 80 ? "え、めっちゃ似てる！質問の聞き方が上手かったね" :
+                  score >= 60 ? "おお、特徴つかんでる！特に雰囲気が近い" :
+                  score >= 45 ? "うーん、半分くらい合ってるかな（笑）でも味がある" :
+                                "全然ちがう（笑）でも、これはこれで好きかも";
+    $("partner-verdict").innerHTML = "";
+    var b = document.createElement("b"); b.textContent = "似てる度 " + score + "%";
+    $("partner-verdict").appendChild(b);
+    $("partner-verdict").appendChild(document.createElement("br"));
+    $("partner-verdict").appendChild(document.createTextNode(comment + "。そっちはどう？私の絵、似てる？"));
+    setTimeout(function(){ $("after-reveal").classList.remove("hidden"); }, 500);
+  });
+
+  /* rating */
+  var STAMPS = [
+    {label:"そっくり！", val:95}, {label:"似てる", val:75},
+    {label:"まあまあ", val:50}, {label:"全然ちがう（笑）", val:15}
+  ];
+  var stampsEl = $("stamps"), slider = $("rate-slider");
+  STAMPS.forEach(function(st){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "stamp"; b.textContent = st.label;
+    b.addEventListener("click", function(){
+      stampsEl.querySelectorAll(".stamp").forEach(function(s){ s.classList.remove("sel"); });
+      b.classList.add("sel");
+      selectedStamp = st.label;
+      slider.value = st.val; $("rate-val").textContent = st.val;
+    });
+    stampsEl.appendChild(b);
+  });
+  slider.addEventListener("input", function(){
+    selectedStamp = "";
+    $("rate-val").textContent = slider.value;
+    stampsEl.querySelectorAll(".stamp").forEach(function(s){ s.classList.remove("sel"); });
+  });
+  $("btn-rate-send").addEventListener("click", function(){
+    var v = parseInt(slider.value, 10);
+    if(mode === "real"){ rateReal(v); return; }
+    var reaction = v >= 80 ? "やった！想像だけでここまで当てられたの嬉しい" :
+                   v >= 55 ? "ありがとう！次はもっと似せにいく" :
+                   v >= 30 ? "そっか〜（笑）次はもっと質問攻めするね" :
+                             "全然か（笑）でも楽しかった！また描き合おう";
+    $("rate-box").classList.add("hidden");
+    var t = $("thanks");
+    t.textContent = partnerId + "「" + reaction + "」";
+    t.classList.remove("hidden");
+  });
+
+  $("btn-download").addEventListener("click", function(){
+    if(!$("img-mine").getAttribute("src")) return;
+    var a = document.createElement("a");
+    a.href = $("img-mine").src;
+    a.download = "nigaoe.png";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+
+  /* ================= real matching (Supabase) ================= */
+  var SB_URL = "https://edsoazfdouumamilidbk.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkc29hemZkb3V1bWFtaWxpZGJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODQ5MDEsImV4cCI6MjExMTg2MDkwMX0.AGqywBimWhQnZNpOWmcwmke1pv7g6vk_Oc33yPQxIjE";
+  var selectedStamp = "";
+  var R = { phase:"idle", session:null, room:null, endsAt:0, offset:0,
+    lastMsgId:0, seenIds:{}, pendingMine:[], submitted:false,
+    partnerSubmitted:false, partnerNoticed:false, submitting:false,
+    timeUp:false, roomStartedAt:0, waitStartedAt:0, lastSubmitTry:0,
+    lastDrawTry:0, lastErrNotice:0, joining:false, fetchingDrawings:false,
+    joinInt:null, stateInt:null, msgInt:null, timerInt:null,
+    elapsedInt:null, rateInt:null };
+
+  function rpc(name, body, keepalive){
+    return fetch(SB_URL + "/rest/v1/rpc/" + name, {
+      method:"POST", keepalive: !!keepalive,
+      headers:{ "apikey":SB_KEY, "Authorization":"Bearer " + SB_KEY,
+                "Content-Type":"application/json" },
+      body: JSON.stringify(body || {})
+    }).then(function(r){
+      return r.text().then(function(t){
+        var data = null;
+        try { data = t ? JSON.parse(t) : null; } catch(e){}
+        if(!r.ok){
+          var err = new Error("rpc " + name + " " + r.status);
+          err.data = data; throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function newUuid(){
+    if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16);
+    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(b)
+      : b.forEach(function(_,i){ b[i] = Math.floor(Math.random()*256); });
+    b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(b, function(x){
+      return ("0" + x.toString(16)).slice(-2); }).join("");
+    return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+
+           h.slice(16,20)+"-"+h.slice(20);
+  }
+  function clearRealTimers(){
+    ["joinInt","stateInt","msgInt","timerInt","elapsedInt","rateInt"].forEach(function(k){
+      if(R[k]){ clearInterval(R[k]); R[k] = null; }
+    });
+  }
+  function setStatus(t){ $("partner-status").textContent = t; }
+  function errNotice(){
+    var now = Date.now();
+    if(now - R.lastErrNotice < 15000) return;
+    R.lastErrNotice = now;
+    addMsg("通信が不安定です。再接続しています…（絵は消えません）", "sys");
+  }
+  function resetExchangeUI(){
+    $("pair").classList.remove("revealed");
+    $("btn-reveal").classList.remove("hidden");
+    $("after-reveal").classList.add("hidden");
+    $("thanks").classList.add("hidden");
+    $("rate-box").classList.remove("hidden");
+    var rb = $("btn-rate-send"); rb.disabled = false; rb.textContent = "評価を送る";
+    stampsEl.querySelectorAll(".stamp").forEach(function(s){ s.classList.remove("sel"); });
+    slider.value = 50; $("rate-val").textContent = "50"; selectedStamp = "";
+    $("noimg-mine").classList.add("hidden");
+    $("noimg-theirs").classList.add("hidden");
+    $("img-mine").style.display = ""; $("img-theirs").style.display = "";
+  }
+
+  function startRealMatching(){
+    clearRealTimers(); clearInterval(timerInt);
+    mode = "real";
+    R.phase = "waiting"; R.session = newUuid(); R.room = null;
+    R.submitted = false; R.partnerSubmitted = false; R.partnerNoticed = false;
+    R.submitting = false; R.timeUp = false; R.joining = false;
+    R.lastMsgId = 0; R.seenIds = {}; R.pendingMine = [];
+    R.waitStartedAt = Date.now();
+    $("match-title").textContent = "本物の相手を探しています…";
+    $("match-sub").textContent = "誰かが来たら自動で始まります。なかなか来ないときは、練習モードで遊んで待てます（練習に入ると待機列からは抜けます）。";
+    var mc = $("match-count");
+    mc.classList.remove("hidden"); mc.textContent = "待機列に入っています…";
+    $("btn-practice-while").classList.remove("hidden");
+    show("screen-matching");
+    joinPoll();
+    R.joinInt = setInterval(joinPoll, 2000);
+    R.elapsedInt = setInterval(updateWaitElapsed, 1000);
+  }
+  function updateWaitElapsed(){
+    if(R.phase !== "waiting") return;
+    var sec = Math.floor((Date.now() - R.waitStartedAt) / 1000);
+    var mc = $("match-count");
+    var base = mc.dataset.base || "待機列に入っています";
+    mc.textContent = base + " ・ " + sec + "秒待っています";
+  }
+  function joinPoll(){
+    if(R.phase !== "waiting" || R.joining) return;
+    R.joining = true;
+    var session = R.session;
+    rpc("portrait_join", { p_session: session }).then(function(d){
+      R.joining = false;
+      if(R.phase !== "waiting" || R.session !== session || !d) return;
+      if(d.status === "matched" && d.room_id){
+        startRealPlay(d.room_id, d.ends_at);
+      } else {
+        var mc = $("match-count");
+        mc.dataset.base = (typeof d.waiting_count === "number")
+          ? "待機列：" + d.waiting_count + "人" : "待機列に入っています";
+        updateWaitElapsed();
+      }
+    }).catch(function(){
+      R.joining = false;
+      if(R.phase !== "waiting") return;
+      $("match-count").dataset.base = "通信エラー…再接続しています";
+      updateWaitElapsed();
+    });
+  }
+  function cancelRealWaiting(toPractice){
+    var session = R.session;
+    R.phase = "idle"; clearRealTimers();
+    if(session) rpc("portrait_leave_queue", { p_session: session }).catch(function(){});
+    if(toPractice) startMatching(); else show("screen-start");
+  }
+
+  function startRealPlay(roomId, endsAt){
+    clearRealTimers();
+    R.phase = "playing"; R.room = roomId;
+    R.endsAt = endsAt ? Date.parse(endsAt) : Date.now() + 900000;
+    R.offset = 0; R.roomStartedAt = Date.now();
+    R.lastMsgId = 0; R.seenIds = {}; R.pendingMine = [];
+    R.submitted = false; R.partnerSubmitted = false; R.partnerNoticed = false;
+    partnerId = "匿名さん";
+    $("partner-name").textContent = "匿名さん";
+    setStatus("● 描き合い中");
+    strokes = []; current = null; erasing = false;
+    $("btn-eraser").classList.remove("sel");
+    board.classList.remove("locked");
+    msgsEl.innerHTML = "";
+    $("chat-side").classList.remove("expanded");
+    $("btn-chat-toggle").textContent = "広げる ▲";
+    quickEl.querySelectorAll("button").forEach(function(b){ b.classList.remove("asked"); });
+    var fb = $("btn-finish"); fb.disabled = false; fb.textContent = "完成！";
+    playing = true;
+    show("screen-play");
+    requestAnimationFrame(fitCanvas);
+    addMsg("本物の相手とマッチしました！質問して顔を聞き出しながら描きましょう（15分）", "sys");
+    updateTimerDisplay((R.endsAt - Date.now()) / 1000);
+    statePoll(); msgPoll();
+    R.stateInt = setInterval(statePoll, 3000);
+    R.msgInt = setInterval(msgPoll, 1500);
+    R.timerInt = setInterval(realTimerTick, 250);
+  }
+  function realRemaining(){ return (R.endsAt - (Date.now() + R.offset)) / 1000; }
+  function realTimerTick(){
+    if(R.phase !== "playing" && R.phase !== "submitted") return;
+    var remain = realRemaining();
+    updateTimerDisplay(remain);
+    if(remain <= 0){
+      R.timeUp = true;
+      if(R.phase === "playing" && !R.submitting &&
+         Date.now() - R.lastSubmitTry > 5000){
+        submitReal(true);
+      }
+      if(R.phase === "submitted" && remain < -5 &&
+         Date.now() - R.lastDrawTry > 5000){
+        fetchDrawings();
+      }
+    }
+  }
+  function statePoll(){
+    if(!R.room || (R.phase !== "playing" && R.phase !== "submitted")) return;
+    var room = R.room;
+    rpc("portrait_room_state", { p_room: room, p_session: R.session })
+    .then(function(d){
+      if(R.room !== room || !d || d.error) return;
+      if(d.now) R.offset = Date.parse(d.now) - Date.now();
+      if(d.ends_at) R.endsAt = Date.parse(d.ends_at);
+      if(d.revealed){ fetchDrawings(); return; }
+      if(d.my_submitted && !R.submitted) markSubmitted();
+      if(d.partner_submitted && !R.partnerNoticed){
+        R.partnerNoticed = true; R.partnerSubmitted = true;
+        addMsg("相手が描き終わりました！", "sys");
+        if(!R.submitted) setStatus("● 相手は提出済み！仕上げよう");
+      }
+      var gone = !!d.partner_left;
+      if(!gone && d.partner_seen_at && d.now &&
+         Date.now() - R.roomStartedAt > 20000 &&
+         Date.parse(d.now) - Date.parse(d.partner_seen_at) > 30000){
+        gone = true;
+      }
+      if(gone) showPartnerLeft();
+    }).catch(function(){ errNotice(); });
+  }
+  function msgPoll(){
+    if(!R.room || (R.phase !== "playing" && R.phase !== "submitted")) return;
+    var room = R.room;
+    rpc("portrait_get_messages",
+        { p_room: room, p_session: R.session, p_after: R.lastMsgId })
+    .then(function(list){
+      if(R.room !== room || !Array.isArray(list)) return;
+      list.forEach(function(m){
+        if(m.id > R.lastMsgId) R.lastMsgId = m.id;
+        if(R.seenIds[m.id]) return;
+        R.seenIds[m.id] = true;
+        if(m.mine){
+          for(var i = 0; i < R.pendingMine.length; i++){
+            if(R.pendingMine[i].body === m.body){
+              R.pendingMine.splice(i, 1); return;
+            }
+          }
+        }
+        addMsg(m.body, m.mine ? "me" : "them");
+      });
+    }).catch(function(){ /* statePoll側で通知 */ });
+  }
+  function sendRealMessage(text){
+    var room = R.room;
+    var el = addMsg(text, "me");
+    var pend = { body: text, el: el };
+    R.pendingMine.push(pend);
+    rpc("portrait_send_message",
+        { p_room: room, p_session: R.session, p_body: text })
+    .then(function(d){
+      var i = R.pendingMine.indexOf(pend);
+      if(i >= 0) R.pendingMine.splice(i, 1);
+      if(d && d.id) R.seenIds[d.id] = true;
+      if(d && d.error){
+        el.remove();
+        addMsg(d.error === "contact_info"
+          ? "連絡先らしき内容は送れません。顔の質問だけにしましょう。"
+          : "そのメッセージは送れませんでした。", "sys");
+      }
+    }).catch(function(){
+      var i = R.pendingMine.indexOf(pend);
+      if(i >= 0) R.pendingMine.splice(i, 1);
+      el.remove();
+      addMsg("送信できませんでした。通信を確認してもう一度送ってみて。", "sys");
+    });
+  }
+  function exportDrawing(){
+    var sizes = [800, 640, 480], quals = [0.85, 0.75, 0.65];
+    for(var i = 0; i < sizes.length; i++){
+      var c = document.createElement("canvas");
+      c.width = sizes[i]; c.height = sizes[i];
+      var g = c.getContext("2d");
+      g.fillStyle = "#ffffff"; g.fillRect(0, 0, sizes[i], sizes[i]);
+      g.drawImage(board, 0, 0, sizes[i], sizes[i]);
+      var url = c.toDataURL("image/jpeg", quals[i]);
+      if(url.length < 900000) return url;
+    }
+    return url;
+  }
+  function markSubmitted(){
+    R.submitted = true;
+    if(R.phase === "playing") R.phase = "submitted";
+    board.classList.add("locked");
+    var fb = $("btn-finish");
+    fb.disabled = true; fb.textContent = "提出済み";
+    setStatus(R.partnerSubmitted ? "● 両方提出済み！" : "● 提出済み・相手の提出待ち");
+  }
+  function submitReal(auto){
+    if(R.submitting || R.submitted || !R.room) return;
+    R.submitting = true; R.lastSubmitTry = Date.now();
+    var room = R.room;
+    var fb = $("btn-finish");
+    fb.disabled = true; fb.textContent = "提出中…";
+    rpc("portrait_submit_drawing",
+        { p_room: room, p_session: R.session, p_image: exportDrawing() })
+    .then(function(d){
+      R.submitting = false;
+      if(R.room !== room) return;
+      markSubmitted();
+      addMsg(auto ? "時間切れ！いまの絵を自動で提出しました。"
+                  : "提出しました！相手の提出を待っています。その間チャットできます。", "sys");
+      if(d && d.revealed) fetchDrawings();
+    }).catch(function(){
+      R.submitting = false;
+      if(R.room !== room) return;
+      fb.disabled = false; fb.textContent = "もう一度提出する";
+      addMsg("提出できませんでした。絵はそのまま残っています。もう一度「提出」してみて。", "sys");
+    });
+  }
+  function fetchDrawings(){
+    if(R.fetchingDrawings || !R.room) return;
+    R.fetchingDrawings = true; R.lastDrawTry = Date.now();
+    var room = R.room;
+    rpc("portrait_get_drawings", { p_room: room, p_session: R.session })
+    .then(function(d){
+      R.fetchingDrawings = false;
+      if(R.room !== room || !d) return;
+      if(d.error) return; // まだ公開前。statePollが続ける
+      R.phase = "revealed"; playing = false;
+      clearRealTimers();
+      resetExchangeUI();
+      $("memo-details").classList.add("hidden");
+      if(d.mine){ $("img-mine").src = d.mine; }
+      else {
+        $("img-mine").removeAttribute("src");
+        $("img-mine").style.display = "none";
+        var nm = $("noimg-mine");
+        nm.textContent = "あなたの絵は提出できませんでした";
+        nm.classList.remove("hidden");
+      }
+      if(d.partner){ $("img-theirs").src = d.partner; }
+      else {
+        $("img-theirs").removeAttribute("src");
+        $("img-theirs").style.display = "none";
+        var nt = $("noimg-theirs");
+        nt.textContent = "相手は提出しませんでした";
+        nt.classList.remove("hidden");
+      }
+      $("cap-mine").textContent = "匿名さんを言葉だけで描いた絵";
+      $("cap-theirs").textContent = "匿名さんが想像したあなた";
+      $("exchange-title").textContent = d.partner ? "描き終わり！" : "時間切れ！";
+      $("exchange-sub").textContent = "お互いの絵がそろいました。せーので開きましょう。";
+      show("screen-exchange");
+    }).catch(function(){
+      R.fetchingDrawings = false;
+      errNotice();
+    });
+  }
+  function showPartnerLeft(){
+    if(R.phase === "left" || R.phase === "revealed") return;
+    R.phase = "left"; playing = false;
+    clearRealTimers();
+    $("img-left").src = exportDrawing();
+    show("screen-left");
+  }
+  function leaveRealRoom(){
+    if(R.room && R.session){
+      rpc("portrait_leave_room", { p_room: R.room, p_session: R.session })
+        .catch(function(){});
+    }
+    R.room = null;
+    if(R.phase !== "waiting") R.phase = "idle";
+    clearRealTimers();
+  }
+  function showPartnerScore(score){
+    var comment = score >= 80 ? "めっちゃ似てる！って思ってくれたみたい" :
+                  score >= 60 ? "特徴つかんでる！って評価だよ" :
+                  score >= 45 ? "半分くらい合ってる、という評価" :
+                                "全然ちがう（笑）でも楽しんでくれたはず";
+    $("partner-verdict").innerHTML = "";
+    var b = document.createElement("b");
+    b.textContent = "似てる度 " + score + "%";
+    $("partner-verdict").appendChild(b);
+    $("partner-verdict").appendChild(document.createElement("br"));
+    $("partner-verdict").appendChild(document.createTextNode(comment));
+    var t = $("thanks");
+    t.textContent = "評価を送りました。ありがとう！";
+    t.classList.remove("hidden");
+  }
+  function rateReal(v){
+    var room = R.room, stamp = selectedStamp;
+    var rb = $("btn-rate-send");
+    rb.disabled = true; rb.textContent = "送信中…";
+    function attempt(){
+      return rpc("portrait_rate",
+        { p_room: room, p_session: R.session, p_score: v, p_stamp: stamp });
+    }
+    attempt().then(function(d){
+      if(R.room !== room) return;
+      $("rate-box").classList.add("hidden");
+      if(d && typeof d.partner_score === "number"){
+        showPartnerScore(d.partner_score); return;
+      }
+      var t = $("thanks");
+      t.textContent = "評価を送りました。相手の評価を待っています…";
+      t.classList.remove("hidden");
+      var tries = 0;
+      if(R.rateInt) clearInterval(R.rateInt);
+      R.rateInt = setInterval(function(){
+        if(R.room !== room || ++tries > 20){
+          clearInterval(R.rateInt); R.rateInt = null; return;
+        }
+        attempt().then(function(d2){
+          if(R.room === room && d2 && typeof d2.partner_score === "number"){
+            clearInterval(R.rateInt); R.rateInt = null;
+            showPartnerScore(d2.partner_score);
+          }
+        }).catch(function(){});
+      }, 6000);
+    }).catch(function(){
+      rb.disabled = false; rb.textContent = "評価を送る";
+      var t = $("thanks");
+      t.textContent = "送信できませんでした。もう一度押してみて。";
+      t.classList.remove("hidden");
+    });
+  }
+  window.addEventListener("pagehide", function(){
+    if(mode !== "real") return;
+    if(R.phase === "waiting" && R.session){
+      rpc("portrait_leave_queue", { p_session: R.session }, true).catch(function(){});
+    } else if((R.phase === "playing" || R.phase === "submitted") && R.room){
+      rpc("portrait_leave_room", { p_room: R.room, p_session: R.session }, true)
+        .catch(function(){});
+    }
+  });
+
+  /* buttons */
+  $("btn-match").addEventListener("click", startMatching);
+  $("btn-match-real").addEventListener("click", startRealMatching);
+  $("btn-practice-while").addEventListener("click", function(){ cancelRealWaiting(true); });
+  $("btn-again").addEventListener("click", function(){
+    if(mode === "real"){ leaveRealRoom(); startRealMatching(); }
+    else startMatching();
+  });
+  $("btn-home").addEventListener("click", function(){
+    if(mode === "real") leaveRealRoom();
+    show("screen-start");
+  });
+  $("btn-left-again").addEventListener("click", function(){
+    leaveRealRoom(); startRealMatching();
+  });
+  $("btn-left-practice").addEventListener("click", function(){
+    leaveRealRoom(); startMatching();
+  });
+  $("btn-left-home").addEventListener("click", function(){
+    leaveRealRoom(); show("screen-start");
+  });
+  $("btn-cancel-match").addEventListener("click", function(){
+    if(mode === "real" && R.phase === "waiting") cancelRealWaiting(false);
+    else show("screen-start");
+  });
+  $("btn-finish").addEventListener("click", function(){
+    if(mode === "real") submitReal(false); else finish(false);
+  });
+  $("btn-report").addEventListener("click", function(){
+    $("report-text").textContent = mode === "real"
+      ? "不快な発言や連絡先の聞き出しがあった場合は通報してください。通報内容は記録され、このマッチは終了します。"
+      : "不快な発言や連絡先の聞き出しがあった場合は通報してください。通報するとこのマッチは終了します。（練習モードでは記録されません）";
+    $("report-sheet").classList.remove("hidden");
+  });
+  $("btn-report-close").addEventListener("click", function(){ $("report-sheet").classList.add("hidden"); });
+  $("btn-report-do").addEventListener("click", function(){
+    $("report-sheet").classList.add("hidden");
+    playing = false; clearInterval(timerInt);
+    if(mode === "real" && R.room){
+      var room = R.room, session = R.session;
+      rpc("portrait_report",
+          { p_room: room, p_session: session, p_reason: "inappropriate" })
+        .catch(function(){})
+        .then(function(){
+          rpc("portrait_leave_room", { p_room: room, p_session: session })
+            .catch(function(){});
+          if(R.room === room) R.room = null;
+        });
+      R.phase = "idle"; clearRealTimers();
+    }
+    show("screen-start");
+  });
+})();
+</script>
+</body>
+</html>
