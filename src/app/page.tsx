@@ -99,14 +99,17 @@ export default function HomePage() {
         (s) => s.name.includes(q) || (s.tags ?? []).some((t) => t.includes(q))
       );
     }
-    // 文字カテゴリーは50音順、それ以外は名前順
+    // 文字カテゴリーは50音順、数字カテゴリーは数値順、それ以外は名前順
     return [...list].sort((a, b) => {
       const catA = categories.find((c) => c.id === a.category_id)?.name;
       const catB = categories.find((c) => c.id === b.category_id)?.name;
       if (catA === "文字" && catB === "文字") {
         return gojuonIndex(a.name) - gojuonIndex(b.name);
       }
-      return a.name.localeCompare(b.name, "ja");
+      if (catA === "数字" && catB === "数字") {
+        return Number(a.name) - Number(b.name);
+      }
+      return a.name.localeCompare(b.name, "ja", { numeric: true });
     });
   }, [subjects, categories, selectedCategory, selectedRow, isMoji, query]);
 

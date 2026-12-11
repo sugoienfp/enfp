@@ -1,5 +1,5 @@
-/** カテゴリーは「物」「動物」「文字」の3つのみ */
-export const CATEGORY_NAMES = ["物", "動物", "文字"] as const;
+/** カテゴリーは「物」「動物」「文字」「数字」の4つのみ */
+export const CATEGORY_NAMES = ["物", "動物", "文字", "数字"] as const;
 
 /** 管理者アカウントのユーザーID（表示の出し分け用。実際の権限はDB側で制御） */
 export const OWNER_USER_ID = "d614de3e-12b7-4a5e-89aa-27d24a552338";
@@ -60,13 +60,19 @@ export const GOJUON_ROWS: { label: string; kana: string[] }[] = [
   { label: "わ行", kana: ["わ", "を", "ん"] },
 ];
 
-/** 文字カテゴリーの1文字の対象は「あ（「あ」という文字そのもの）」と表示する */
+/**
+ * 文字カテゴリーの1文字の対象は「あ（「あ」という文字そのもの）」、
+ * 数字カテゴリーの対象は「1（「1」という数字そのもの）」と表示する
+ */
 export function displaySubjectName(
   name: string,
   categoryName?: string | null
 ): string {
   if (categoryName === "文字" && name.length === 1) {
     return `${name}（「${name}」という文字そのもの）`;
+  }
+  if (categoryName === "数字") {
+    return `${name}（「${name}」という数字そのもの）`;
   }
   return name;
 }
