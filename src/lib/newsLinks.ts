@@ -17,6 +17,12 @@ export interface NewsLink {
 
 export const NEWS_LINKS: NewsLink[] = [
   {
+    heading: "知らない人の似顔絵、描き合おう",
+    title: "似顔絵マッチング（登録なし・写真なし）",
+    url: "/nigaoe.html",
+    body: "匿名でマッチングして、チャットで「どんな顔？」と聞きながら似顔絵を描き合うサイト。15分で描いて同時交換！",
+  },
+  {
     heading: "性格分析バーの宣伝",
     title: "性格分析バーって知ってる❓",
     body: "X, insta ＠barcharact\n店長 X, insta ＠sugoienfp",
