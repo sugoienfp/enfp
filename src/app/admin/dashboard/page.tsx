@@ -56,6 +56,7 @@ export default function DashboardPage() {
   const [tab, setTab] = useState<TabKey>("subjects");
   const [categories, setCategories] = useState<Category[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [links, setLinks] = useState<Map<number, number[]>>(new Map());
   const [axisVotes, setAxisVotes] = useState<MbtiAxisVote[]>([]);
   const [wingVotes, setWingVotes] = useState<WingVote[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -74,9 +75,11 @@ export default function DashboardPage() {
         setState("denied");
         return;
       }
-      const [cat, sub, ax, wg, prof, req, sv] = await Promise.all([
+      const [cat, sub, ax, wg, prof, req, sv, linkRows] = await Promise.all([
         supabase.from("categories").select("*").order("sort_order"),
-        supabase.from("subjects").select("*").order("id"),
+        fetchAllRows<Subject>(() =>
+          supabase.from("subjects").select("*").order("id")
+        ),
         // 投票は1000行を超えるため全件ページング取得
         fetchAllRows<MbtiAxisVote>(() =>
           supabase.from("votes_mbti_axis").select("*").order("id")
@@ -90,9 +93,22 @@ export default function DashboardPage() {
           .select("*")
           .order("created_at", { ascending: false }),
         supabase.from("surveys").select("*").order("created_at"),
+        fetchAllRows<{ subject_id: number; category_id: number }>(() =>
+          supabase
+            .from("subject_categories")
+            .select("subject_id, category_id")
+            .order("subject_id")
+        ),
       ]);
       setCategories((cat.data ?? []) as Category[]);
-      setSubjects((sub.data ?? []) as Subject[]);
+      setSubjects(sub);
+      const linkMap = new Map<number, number[]>();
+      for (const l of linkRows) {
+        const arr = linkMap.get(l.subject_id) ?? [];
+        arr.push(l.category_id);
+        linkMap.set(l.subject_id, arr);
+      }
+      setLinks(linkMap);
       setAxisVotes(ax);
       setWingVotes(wg);
       setProfiles((prof.data ?? []) as Profile[]);
@@ -149,6 +165,15 @@ export default function DashboardPage() {
     const m = new Map(categories.map((c) => [c.id, c.name]));
     return (id: number) => m.get(id) ?? "";
   }, [categories]);
+
+  // 所属カテゴリー全部（多対多）を「、」区切りで
+  const catNames = useMemo(() => {
+    return (s: Subject) => {
+      const ids = links.get(s.id);
+      if (!ids || ids.length === 0) return catName(s.category_id);
+      return ids.map((id) => catName(id)).filter(Boolean).join("、");
+    };
+  }, [links, catName]);
 
   const subjectRows = useMemo(() => {
     return subjects.map((s) => {
@@ -247,7 +272,7 @@ export default function DashboardPage() {
               {subjectRows.map(({ s, counts, total, estimated, topWing }) => (
                 <tr key={s.id}>
                   <td>{displaySubjectName(s.name, catName(s.category_id))}</td>
-                  <td>{catName(s.category_id)}</td>
+                  <td>{catNames(s)}</td>
                   <td>
                     {s.provisional_mbti ?? "-"}
                     {s.provisional_wing ? ` / ${s.provisional_wing}` : ""}

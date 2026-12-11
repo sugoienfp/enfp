@@ -2,6 +2,7 @@ export interface Category {
   id: number;
   name: string;
   sort_order: number;
+  parent_id: number | null;
 }
 
 export interface Subject {

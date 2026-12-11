@@ -14,6 +14,7 @@ export default function SubjectDetailPage() {
 
   const [subject, setSubject] = useState<Subject | null>(null);
   const [categoryName, setCategoryName] = useState<string>("");
+  const [categoryNames, setCategoryNames] = useState<string[]>([]);
   const [axisVotes, setAxisVotes] = useState<MbtiAxisVote[]>([]);
   const [wingVotes, setWingVotes] = useState<WingVote[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,13 +37,26 @@ export default function SubjectDetailPage() {
     setSubject(subRes.data);
     setAxisVotes(axisRes.data ?? []);
     setWingVotes(wingRes.data ?? []);
-    if (subRes.data?.category_id) {
-      const { data: cat } = await supabase
+    // 所属カテゴリー（多対多）。主カテゴリー名は表示名の判定にも使う
+    const { data: links } = await supabase
+      .from("subject_categories")
+      .select("category_id")
+      .eq("subject_id", subjectId);
+    const catIds = (links ?? []).map((l) => l.category_id as number);
+    if (subRes.data?.category_id && !catIds.includes(subRes.data.category_id)) {
+      catIds.unshift(subRes.data.category_id);
+    }
+    if (catIds.length > 0) {
+      const { data: cats } = await supabase
         .from("categories")
-        .select("name")
-        .eq("id", subRes.data.category_id)
-        .single();
-      setCategoryName(cat?.name ?? "");
+        .select("id, name, sort_order, parent_id")
+        .in("id", catIds);
+      const sorted = (cats ?? []).sort(
+        (a, b) => a.sort_order - b.sort_order || a.id - b.id
+      );
+      setCategoryNames(sorted.map((c) => c.name as string));
+      const primary = sorted.find((c) => c.id === subRes.data?.category_id);
+      setCategoryName(primary?.name ?? sorted[0]?.name ?? "");
     }
     setLoading(false);
   }, [subjectId]);
@@ -88,7 +102,7 @@ export default function SubjectDetailPage() {
       </p>
       <h1>{displaySubjectName(subject.name, categoryName)}</h1>
       <p className="note">
-        カテゴリー：{categoryName}
+        カテゴリー：{categoryNames.join("、") || categoryName}
         {subject.tags && subject.tags.length > 0
           ? ` ／ タグ：${subject.tags.join("、")}`
           : ""}

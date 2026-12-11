@@ -31,6 +31,10 @@ export default function HomePage() {
   const [typeMap, setTypeMap] = useState<
     Map<number, { type: string; wing: string | null }>
   >(new Map());
+  // 対象ごとの所属カテゴリー（多対多）
+  const [memberships, setMemberships] = useState<Map<number, Set<number>>>(
+    new Map()
+  );
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -42,7 +46,7 @@ export default function HomePage() {
   useEffect(() => {
     (async () => {
       const supabase = getSupabase();
-      const [catRes, subRes, surveyRes, typeRes] = await Promise.all([
+      const [catRes, subRes, surveyRes, typeRes, linkRes] = await Promise.all([
         supabase.from("categories").select("*").order("sort_order"),
         // 対象が1000件を超えても欠けないよう全件ページング取得
         fetchAllRows<Subject>(() =>
@@ -51,6 +55,12 @@ export default function HomePage() {
         supabase.from("surveys").select("*").order("created_at", { ascending: true }),
         // 現在のタイプはサーバー側集計（全票取得は1000行上限で欠けるため）
         supabase.rpc("subject_current_types"),
+        fetchAllRows<{ subject_id: number; category_id: number }>(() =>
+          supabase
+            .from("subject_categories")
+            .select("subject_id, category_id")
+            .order("subject_id")
+        ),
       ]);
       setSurveys((surveyRes.data ?? []) as Survey[]);
       if (catRes.error) {
@@ -67,6 +77,13 @@ export default function HomePage() {
           map.set(r.subject_id, { type: r.mbti_type, wing: r.top_wing });
         }
         setTypeMap(map);
+        const mem = new Map<number, Set<number>>();
+        for (const l of linkRes) {
+          const set = mem.get(l.subject_id) ?? new Set<number>();
+          set.add(l.category_id);
+          mem.set(l.subject_id, set);
+        }
+        setMemberships(mem);
       }
       setLoading(false);
     })();
@@ -78,10 +95,48 @@ export default function HomePage() {
   );
   const isMoji = selectedCategoryName === "文字";
 
+  // 親子カテゴリー：トップ階層のチップと、選択中カテゴリーの子（または兄弟）チップ
+  const topCategories = useMemo(
+    () => categories.filter((c) => !c.parent_id),
+    [categories]
+  );
+  const childChips = useMemo(() => {
+    if (selectedCategory === null) return null;
+    const sel = categories.find((c) => c.id === selectedCategory);
+    if (!sel) return null;
+    const parentId =
+      sel.parent_id ??
+      (categories.some((c) => c.parent_id === sel.id) ? sel.id : null);
+    if (parentId === null) return null;
+    return {
+      parentId,
+      children: categories.filter((c) => c.parent_id === parentId),
+    };
+  }, [categories, selectedCategory]);
+
   const visible = useMemo(() => {
     let list = subjects;
     if (selectedCategory !== null) {
-      list = list.filter((s) => s.category_id === selectedCategory);
+      // 選択カテゴリー＋その子孫カテゴリーに属する対象（重複なし）
+      const targetIds = new Set<number>([selectedCategory]);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const c of categories) {
+          if (c.parent_id !== null && targetIds.has(c.parent_id) && !targetIds.has(c.id)) {
+            targetIds.add(c.id);
+            grew = true;
+          }
+        }
+      }
+      list = list.filter((s) => {
+        const mem = memberships.get(s.id);
+        if (mem) {
+          for (const id of mem) if (targetIds.has(id)) return true;
+          return false;
+        }
+        return s.category_id !== null && targetIds.has(s.category_id);
+      });
     }
     if (isMoji && selectedRow) {
       const row = GOJUON_ROWS.find((r) => r.label === selectedRow);
@@ -119,7 +174,7 @@ export default function HomePage() {
       }
       return a.name.localeCompare(b.name, "ja", { numeric: true });
     });
-  }, [subjects, categories, selectedCategory, selectedRow, isMoji, query, fMbti, fEnnea, typeMap]);
+  }, [subjects, categories, memberships, selectedCategory, selectedRow, isMoji, query, fMbti, fEnnea, typeMap]);
 
   return (
     <div>
@@ -221,10 +276,16 @@ export default function HomePage() {
         >
           すべて
         </button>
-        {categories.map((c) => (
+        {topCategories.map((c) => (
           <button
             key={c.id}
-            className={selectedCategory === c.id ? "chip selected" : "chip"}
+            className={
+              selectedCategory === c.id ||
+              categories.find((x) => x.id === selectedCategory)?.parent_id ===
+                c.id
+                ? "chip selected"
+                : "chip"
+            }
             onClick={() => {
               setSelectedCategory(c.id);
               setSelectedRow(null);
@@ -234,6 +295,30 @@ export default function HomePage() {
           </button>
         ))}
       </div>
+
+      {childChips && (
+        <div className="chip-row" aria-label="サブカテゴリー">
+          <button
+            className={
+              selectedCategory === childChips.parentId
+                ? "chip selected"
+                : "chip"
+            }
+            onClick={() => setSelectedCategory(childChips.parentId)}
+          >
+            すべて
+          </button>
+          {childChips.children.map((c) => (
+            <button
+              key={c.id}
+              className={selectedCategory === c.id ? "chip selected" : "chip"}
+              onClick={() => setSelectedCategory(c.id)}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       {isMoji && (
         <div className="chip-row" aria-label="50音で行で絞り込む">

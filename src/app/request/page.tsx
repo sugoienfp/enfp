@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
-import { CATEGORY_NAMES, MBTI_TYPES } from "@/lib/constants";
+import { MBTI_TYPES } from "@/lib/constants";
+import type { Category } from "@/lib/types";
 
 type Kind = "add" | "question_type" | "question_all";
 
@@ -16,11 +17,17 @@ export default function RequestPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
     getSupabase()
       .auth.getSession()
       .then(({ data }) => setUserId(data.session?.user.id ?? null));
+    getSupabase()
+      .from("categories")
+      .select("*")
+      .order("sort_order")
+      .then(({ data }) => setCategories((data ?? []) as Category[]));
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -95,11 +102,20 @@ export default function RequestPage() {
               onChange={(e) => setCategory(e.target.value)}
             >
               <option value="">未選択</option>
-              {CATEGORY_NAMES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
+              {categories
+                .filter((c) => !c.parent_id)
+                .map((c) => (
+                  <optgroup key={c.id} label={c.name}>
+                    <option value={c.name}>{c.name}</option>
+                    {categories
+                      .filter((x) => x.parent_id === c.id)
+                      .map((x) => (
+                        <option key={x.id} value={x.name}>
+                          {c.name} ＞ {x.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
             </select>
 
             <label htmlFor="note">備考</label>

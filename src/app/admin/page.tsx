@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { fetchAllRows, getSupabase } from "@/lib/supabase";
 import { OWNER_USER_ID } from "@/lib/constants";
 import type { Profile, RequestRow } from "@/lib/types";
+import CategoryEditor from "./CategoryEditor";
 
 interface Counts {
   subjects: number;
@@ -255,6 +256,8 @@ export default function AdminPage() {
           <div>登録プロフィール：{counts.profiles}件</div>
         </div>
       )}
+
+      {isOwner && <CategoryEditor />}
 
       <h2>リクエスト</h2>
       {requests === null ? (
