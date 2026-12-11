@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { getSupabase } from "@/lib/supabase";
+import { fetchAllRows, getSupabase } from "@/lib/supabase";
 import {
   displaySubjectName,
   ENNEAGRAM_NUMBERS,
@@ -10,6 +10,7 @@ import {
   gojuonIndex,
   MBTI_TYPES,
   timeIndex,
+  WINGS,
 } from "@/lib/constants";
 import { surveyDeadlineLabel, surveyIsOpen } from "@/lib/survey";
 import type { Category, Subject } from "@/lib/types";
@@ -43,19 +44,20 @@ export default function HomePage() {
       const supabase = getSupabase();
       const [catRes, subRes, surveyRes, typeRes] = await Promise.all([
         supabase.from("categories").select("*").order("sort_order"),
-        supabase.from("subjects").select("*").order("name"),
+        // 対象が1000件を超えても欠けないよう全件ページング取得
+        fetchAllRows<Subject>(() =>
+          supabase.from("subjects").select("*").order("id")
+        ),
         supabase.from("surveys").select("*").order("created_at", { ascending: true }),
         // 現在のタイプはサーバー側集計（全票取得は1000行上限で欠けるため）
         supabase.rpc("subject_current_types"),
       ]);
       setSurveys((surveyRes.data ?? []) as Survey[]);
-      if (catRes.error || subRes.error) {
-        setError(
-          catRes.error?.message ?? subRes.error?.message ?? "読み込みに失敗しました"
-        );
+      if (catRes.error) {
+        setError(catRes.error.message ?? "読み込みに失敗しました");
       } else {
         setCategories(catRes.data ?? []);
-        setSubjects(subRes.data ?? []);
+        setSubjects(subRes);
         const map = new Map<number, { type: string; wing: string | null }>();
         for (const r of (typeRes.data ?? []) as {
           subject_id: number;
@@ -173,7 +175,7 @@ export default function HomePage() {
           </select>
         </div>
         <div>
-          <label htmlFor="f-ennea">エニアグラムから逆引き</label>
+          <label htmlFor="f-ennea">エニアグラム・ウィングから逆引き</label>
           <select
             id="f-ennea"
             value={fEnnea}
@@ -181,16 +183,28 @@ export default function HomePage() {
           >
             <option value="">すべて</option>
             {ENNEAGRAM_NUMBERS.map((n) => (
-              <option key={n} value={String(n)}>
-                {n}
-              </option>
+              <optgroup key={n} label={`エニアグラム${n}`}>
+                <option value={String(n)}>{n}（全部）</option>
+                {WINGS.filter((w) => w.startsWith(String(n))).map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>
       </div>
       {(fMbti || fEnnea) && (
         <p className="note">
-          {[fMbti, fEnnea ? `エニアグラム${fEnnea}` : ""]
+          {[
+            fMbti,
+            fEnnea
+              ? fEnnea.length === 1
+                ? `エニアグラム${fEnnea}`
+                : fEnnea
+              : "",
+          ]
             .filter(Boolean)
             .join(" × ")}
           の対象：{visible.length}件（現在の最多タイプで絞り込み中）
