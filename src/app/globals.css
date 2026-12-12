@@ -719,3 +719,52 @@ table.sheet td.wrap {
 .mx-table-wrap {
   overflow-x: auto;
 }
+.mx-page-head {
+  font-size: 14px;
+  font-weight: 700;
+  color: #555;
+  margin: 18px 0 8px;
+}
+.mx-fixed-bar-inner {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.mx-fixed-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mx-nav-button {
+  flex: none;
+  min-height: 48px;
+  font-weight: 700;
+}
+.mx-nav-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.mx-progress {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.mx-progress-page {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #777;
+}
+.mx-submit-button {
+  flex: 1;
+  width: auto;
+  min-height: 48px;
+}
+.mx-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}

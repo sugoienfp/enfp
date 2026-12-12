@@ -48,6 +48,65 @@ export function matrixReliabilityLabel(value: string | null): string {
   );
 }
 
+/**
+ * ページ分割（意味のまとまりで14ページ、sort_order の範囲）。
+ * ページ見出し（カテゴリ名）は付けず「ページ n/14」と項目番号で表示する。
+ */
+export const MATRIX_PAGES: readonly (readonly [number, number])[] = [
+  [1, 12],
+  [13, 22],
+  [23, 30],
+  [31, 39],
+  [40, 46],
+  [47, 55],
+  [56, 64],
+  [65, 74],
+  [75, 84],
+  [85, 95],
+  [96, 106],
+  [107, 116],
+  [117, 125],
+  [126, 136],
+] as const;
+
+export interface MatrixPage {
+  /** 0始まりのページ番号 */
+  index: number;
+  /** 項目番号の範囲（sort_order） */
+  from: number;
+  to: number;
+  items: MatrixItem[];
+}
+
+/** 項目を MATRIX_PAGES の範囲でページに分ける（範囲外の項目は最終ページに寄せる） */
+export function groupMatrixItemsIntoPages(items: MatrixItem[]): MatrixPage[] {
+  const pages: MatrixPage[] = MATRIX_PAGES.map(([from, to], index) => ({
+    index,
+    from,
+    to,
+    items: items.filter((it) => it.sort_order >= from && it.sort_order <= to),
+  })).filter((p) => p.items.length > 0);
+  const covered = new Set(pages.flatMap((p) => p.items.map((it) => it.id)));
+  const leftover = items.filter((it) => !covered.has(it.id));
+  if (leftover.length > 0) {
+    if (pages.length === 0) {
+      pages.push({
+        index: 0,
+        from: leftover[0].sort_order,
+        to: leftover[leftover.length - 1].sort_order,
+        items: leftover,
+      });
+    } else {
+      const last = pages[pages.length - 1];
+      last.items = [...last.items, ...leftover].sort(
+        (a, b) => a.sort_order - b.sort_order || a.id - b.id
+      );
+      last.to = Math.max(last.to, ...leftover.map((it) => it.sort_order));
+    }
+  }
+  return pages.map((p, i) => ({ ...p, index: i }));
+}
+
 export interface MyMatrixResponse {
   mbti: string | null;
   enneagram: string | null;

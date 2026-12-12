@@ -70,17 +70,27 @@ export default function AdminMatrixPage() {
   const loadAggregate = useCallback(
     async (surveyId: number, gb: string) => {
       const supabase = getSupabase();
-      const { data, error: err } = await supabase.rpc("matrix_aggregate", {
-        p_survey_id: surveyId,
-        p_group_by: gb,
-      });
-      if (err) {
-        setError(err.message);
-        setAggregate([]);
-        return;
+      // 136項目×4択×グループ数でPostgRESTの1000行上限を超えるためページングして全件取得
+      const PAGE = 1000;
+      const rows: AggregateRow[] = [];
+      for (let from = 0; ; from += PAGE) {
+        const { data, error: err } = await supabase
+          .rpc("matrix_aggregate", {
+            p_survey_id: surveyId,
+            p_group_by: gb,
+          })
+          .range(from, from + PAGE - 1);
+        if (err) {
+          setError(err.message);
+          setAggregate([]);
+          return;
+        }
+        const batch = (data ?? []) as AggregateRow[];
+        rows.push(...batch);
+        if (batch.length < PAGE) break;
       }
       setAggregate(
-        ((data ?? []) as AggregateRow[]).map((r) => ({
+        rows.map((r) => ({
           ...r,
           item_id: Number(r.item_id),
           value: Number(r.value),
@@ -160,7 +170,7 @@ export default function AdminMatrixPage() {
       "MBTI",
       "エニアグラム",
       "自己分析の程度",
-      ...items.map((it) => it.label),
+      ...items.map((it) => `${it.sort_order}. ${it.label}`),
     ];
     const lines = [header.map(esc).join(",")];
     for (const r of responses) {
@@ -289,7 +299,9 @@ export default function AdminMatrixPage() {
                   <tbody>
                     {items.map((it) => (
                       <tr key={it.id}>
-                        <td>{it.label}</td>
+                        <td>
+                          {it.sort_order}. {it.label}
+                        </td>
                         {MATRIX_VALUES.map((v) => {
                           const row = g.rows.find(
                             (r) => r.item_id === it.id && r.value === v.value

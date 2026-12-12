@@ -15,6 +15,7 @@ import {
   ENNEAGRAM_TYPES,
   MATRIX_RELIABILITY_OPTIONS,
   MATRIX_VALUES,
+  groupMatrixItemsIntoPages,
   loadMatrixStructure,
   loadMyMatrixResponse,
   type MatrixItem,
@@ -24,7 +25,8 @@ import {
 
 /**
  * マトリクス型アンケート回答フォーム。
- * 全項目 × 4択（すごく嬉しい／嬉しい／あまり／むしろ嫌だ）。属性はすべて任意。
+ * 全136項目 × 4択（すごく嬉しい／嬉しい／あまり／むしろ嫌だ）を14ページに分割。
+ * 属性はすべて任意。未回答があってもページ移動は自由で、全項目回答で送信できる。
  */
 export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
   const router = useRouter();
@@ -33,6 +35,7 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
   const [loading, setLoading] = useState(true);
   const [question, setQuestion] = useState<MatrixQuestion | null>(null);
   const [items, setItems] = useState<MatrixItem[]>([]);
+  const [page, setPage] = useState(0);
 
   const [mbti, setMbti] = useState("");
   const [enneagram, setEnneagram] = useState("");
@@ -65,11 +68,29 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
     })();
   }, [survey.id]);
 
+  const pages = useMemo(() => groupMatrixItemsIntoPages(items), [items]);
+  const pageCount = pages.length;
+  const currentPage = pages[Math.min(page, Math.max(pageCount - 1, 0))];
+  const isLastPage = pageCount > 0 && page >= pageCount - 1;
+
   const answeredCount = useMemo(
     () => items.filter((it) => answers[it.id] != null).length,
     [items, answers]
   );
   const allAnswered = items.length > 0 && answeredCount === items.length;
+  const remaining = items.length - answeredCount;
+
+  /** 未回答項目がある最初のページ（無ければ -1） */
+  const firstIncompletePage = useMemo(
+    () =>
+      pages.findIndex((p) => p.items.some((it) => answers[it.id] == null)),
+    [pages, answers]
+  );
+
+  function goToPage(next: number) {
+    setPage(Math.max(0, Math.min(next, pageCount - 1)));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
 
   async function handleSubmit() {
     if (!allAnswered || busy) return;
@@ -102,9 +123,10 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
   if (loading) return <p>読み込み中…</p>;
 
   const open = surveyIsOpen(survey);
+  const showSubmit = isLastPage || allAnswered;
 
   return (
-    <div style={{ paddingBottom: 88 }}>
+    <div style={{ paddingBottom: 168 }}>
       <h1>{survey.title}</h1>
       {survey.description && <p className="note">{survey.description}</p>}
       {surveyDeadlineLabel(survey) && (
@@ -127,80 +149,93 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
             </p>
           )}
 
-          <h2>あなたのMBTIは？（任意）</h2>
-          <select value={mbti} onChange={(e) => setMbti(e.target.value)}>
-            <option value="">未選択（わからない場合は空欄でOK）</option>
-            {MBTI_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+          {page === 0 && (
+            <div>
+              <h2>あなたのMBTIは？（任意）</h2>
+              <select value={mbti} onChange={(e) => setMbti(e.target.value)}>
+                <option value="">未選択（わからない場合は空欄でOK）</option>
+                {MBTI_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
 
-          <h2>あなたのエニアグラムは？（任意）</h2>
-          <select
-            value={enneagram}
-            onChange={(e) => setEnneagram(e.target.value)}
-          >
-            <option value="">未選択（わからない場合は空欄でOK）</option>
-            {ENNEAGRAM_TYPES.map((t) => (
-              <option key={t} value={t}>
-                タイプ{t}
-              </option>
-            ))}
-          </select>
+              <h2>あなたのエニアグラムは？（任意）</h2>
+              <select
+                value={enneagram}
+                onChange={(e) => setEnneagram(e.target.value)}
+              >
+                <option value="">未選択（わからない場合は空欄でOK）</option>
+                {ENNEAGRAM_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    タイプ{t}
+                  </option>
+                ))}
+              </select>
 
-          <h2>自己分析の程度は？（任意）</h2>
-          <div className="mx-reliability">
-            {MATRIX_RELIABILITY_OPTIONS.map((o) => (
-              <label key={o.value} className="mx-reliability-opt">
-                <input
-                  type="radio"
-                  name="matrix-reliability"
-                  value={o.value}
-                  checked={reliability === o.value}
-                  onChange={() => setReliability(o.value)}
-                />
-                <span>{o.label}</span>
-              </label>
-            ))}
-          </div>
-
-          <h2>{question?.label ?? survey.title}</h2>
-          {items.map((it, idx) => (
-            <div key={it.id} className="mx-item">
-              <div className="mx-item-label">
-                {idx + 1}. {it.label}
+              <h2>自己分析の程度は？（任意）</h2>
+              <div className="mx-reliability">
+                {MATRIX_RELIABILITY_OPTIONS.map((o) => (
+                  <label key={o.value} className="mx-reliability-opt">
+                    <input
+                      type="radio"
+                      name="matrix-reliability"
+                      value={o.value}
+                      checked={reliability === o.value}
+                      onChange={() => setReliability(o.value)}
+                    />
+                    <span>{o.label}</span>
+                  </label>
+                ))}
               </div>
-              <div className="mx-choices">
-                {MATRIX_VALUES.map((v) => {
-                  const selected = answers[it.id] === v.value;
-                  return (
-                    <button
-                      key={v.value}
-                      type="button"
-                      className={selected ? "mx-choice selected" : "mx-choice"}
-                      style={
-                        selected
-                          ? {
-                              background: v.bg,
-                              color: v.fg,
-                              borderColor: v.border,
-                            }
-                          : undefined
-                      }
-                      aria-pressed={selected}
-                      onClick={() =>
-                        setAnswers((prev) => ({ ...prev, [it.id]: v.value }))
-                      }
-                    >
-                      {v.label}
-                    </button>
-                  );
-                })}
-              </div>
+
+              <h2>{question?.label ?? survey.title}</h2>
             </div>
-          ))}
+          )}
+
+          {currentPage && (
+            <div>
+              <p className="mx-page-head">
+                ページ {page + 1}/{pageCount}（項目{currentPage.from}〜
+                {currentPage.to}）
+              </p>
+              {currentPage.items.map((it) => (
+                <div key={it.id} className="mx-item">
+                  <div className="mx-item-label">
+                    {it.sort_order}. {it.label}
+                  </div>
+                  <div className="mx-choices">
+                    {MATRIX_VALUES.map((v) => {
+                      const selected = answers[it.id] === v.value;
+                      return (
+                        <button
+                          key={v.value}
+                          type="button"
+                          className={selected ? "mx-choice selected" : "mx-choice"}
+                          style={
+                            selected
+                              ? {
+                                  background: v.bg,
+                                  color: v.fg,
+                                  borderColor: v.border,
+                                }
+                              : undefined
+                          }
+                          aria-pressed={selected}
+                          onClick={() =>
+                            setAnswers((prev) => ({ ...prev, [it.id]: v.value }))
+                          }
+                        >
+                          {v.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
           <p className="note" style={{ marginTop: 16 }}>
             匿名化・集計した回答結果をサイトやSNS等で公開する場合があります。
@@ -208,24 +243,68 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
           <p className="note">{SURVEY_DISCLAIMER}</p>
 
           <div className="gs-fixed-bar">
-            <div className="gs-fixed-bar-inner">
-              <span className="gs-selected-count">
-                {answeredCount}/{items.length}
-              </span>
-              <button
-                type="button"
-                className="primary-button"
-                disabled={!allAnswered || busy}
-                onClick={handleSubmit}
-              >
-                {busy
-                  ? "送信中…"
-                  : allAnswered
-                    ? isEdit
-                      ? "回答を変更する"
-                      : "回答を送信する"
-                    : `あと${items.length - answeredCount}項目`}
-              </button>
+            <div className="gs-fixed-bar-inner mx-fixed-bar-inner">
+              <div className="mx-fixed-bar-row">
+                <button
+                  type="button"
+                  className="secondary-button mx-nav-button"
+                  disabled={page <= 0}
+                  onClick={() => goToPage(page - 1)}
+                >
+                  ← 前へ
+                </button>
+                <span className="mx-progress">
+                  {answeredCount}/{items.length}
+                  <span className="mx-progress-page">
+                    ページ {page + 1}/{pageCount}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className="secondary-button mx-nav-button"
+                  disabled={isLastPage}
+                  onClick={() => goToPage(page + 1)}
+                >
+                  次へ →
+                </button>
+              </div>
+              {showSubmit && (
+                <div className="mx-fixed-bar-row">
+                  {allAnswered ? (
+                    <button
+                      type="button"
+                      className="primary-button mx-submit-button"
+                      disabled={busy}
+                      onClick={handleSubmit}
+                    >
+                      {busy
+                        ? "送信中…"
+                        : isEdit
+                          ? "回答を変更する"
+                          : "回答を送信する"}
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="primary-button mx-submit-button"
+                        disabled
+                      >
+                        あと{remaining}項目
+                      </button>
+                      {firstIncompletePage >= 0 && (
+                        <button
+                          type="button"
+                          className="secondary-button mx-nav-button"
+                          onClick={() => goToPage(firstIncompletePage)}
+                        >
+                          未回答のページへ
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
