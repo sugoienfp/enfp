@@ -20,11 +20,11 @@ export interface MatrixItem {
   is_published: boolean;
 }
 
-/** 4択の値・ラベル・色（すごく嬉しい=濃いピンク / 嬉しい=薄いピンク / あまり=グレー / むしろ嫌だ=ブルー） */
+/** 4択の値・ラベル・色（すごく嬉しい=濃いピンク / 嬉しい=薄いピンク / ツボじゃない=グレー / むしろ嫌だ=ブルー） */
 export const MATRIX_VALUES = [
   { value: 4, label: "すごく嬉しい", bg: "#d81b60", fg: "#ffffff", border: "#d81b60" },
   { value: 3, label: "嬉しい", bg: "#f8bbd0", fg: "#880e4f", border: "#f48fb1" },
-  { value: 2, label: "あまり", bg: "#e0e0e0", fg: "#424242", border: "#bdbdbd" },
+  { value: 2, label: "ツボじゃない", bg: "#e0e0e0", fg: "#424242", border: "#bdbdbd" },
   { value: 1, label: "むしろ嫌だ", bg: "#bbdefb", fg: "#0d47a1", border: "#64b5f6" },
 ] as const;
 
