@@ -54,6 +54,8 @@ export interface RequestRow {
   name: string;
   category: string | null;
   target_type: string | null;
+  mbti_guess: string | null;
+  enneagram_guess: string | null;
   note: string | null;
   status: string;
   created_at: string;

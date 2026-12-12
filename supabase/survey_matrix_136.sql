@@ -313,3 +313,13 @@ join surveys s on s.id = q.survey_id and s.slug = 'ureshii-koto'
 where o.question_id = q.id
   and q.qkey = 'main'
   and v.label = o.label;
+
+-- 旧14項目のうち136項目に無いラベルは、回答が紐づいていて削除できない場合に備え非公開化する
+-- （公開項目が136件ちょうどになるように。旧回答データ自体は保持）
+update survey_options o set is_published = false
+from survey_questions q
+where q.id = o.question_id and q.survey_id = (select id from surveys where slug='ureshii-koto')
+  and o.label in ('一緒に時間を過ごしてもらえる','スキンシップをされる','自分のことを深く理解してもらえる',
+    '自分の自由やペースを尊重してもらえる','頼りにされる・相談される','知的な刺激を与えてもらえる',
+    '夢や目標を応援してもらえる','欠点や弱さを受け入れてもらえる','特別扱い・優先してもらえる',
+    '尊敬・憧れの対象にされる');

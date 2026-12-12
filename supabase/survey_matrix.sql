@@ -59,7 +59,7 @@ where q.qkey = 'main'
 
 -- 送信（検証つき・回答変更は上書き・security definer）
 -- p_answers は {"option_id": value} 形式。全公開項目への回答必須、value は 1〜4 のみ。
--- 属性は null か正規値のみ（enneagram は '1'〜'9'）。
+-- 属性は null か正規値のみ（enneagram はウィングまで18択。survey_matrix_wing.sql で変更）。
 -- deadlineトリガーは insert 時にしか発火しないため status / ends_at は関数内で確認する。
 drop function if exists submit_matrix_survey(bigint, text, text, text, jsonb, text);
 create function submit_matrix_survey(
@@ -88,7 +88,7 @@ begin
   if v_mbti is not null and v_mbti not in ('INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP') then
     raise exception 'MBTIの値が不正です';
   end if;
-  if v_enneagram is not null and v_enneagram not in ('1','2','3','4','5','6','7','8','9') then
+  if v_enneagram is not null and v_enneagram not in ('1w9','1w2','2w1','2w3','3w2','3w4','4w3','4w5','5w4','5w6','6w5','6w7','7w6','7w8','8w7','8w9','9w8','9w1') then
     raise exception 'エニアグラムの値が不正です';
   end if;
   if v_reliability is not null and v_reliability not in ('casual','self','official') then

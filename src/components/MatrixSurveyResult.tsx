@@ -67,7 +67,7 @@ function drawListImage(
   // 属性（回答している場合のみ。自己分析の程度は載せない）
   const attrs: string[] = [];
   if (mine.mbti) attrs.push(mine.mbti);
-  if (mine.enneagram) attrs.push(`エニアグラム タイプ${mine.enneagram}`);
+  if (mine.enneagram) attrs.push(`エニアグラム ${mine.enneagram}`);
   if (attrs.length > 0) {
     ctx.fillStyle = "#555555";
     ctx.font = font(34, 600);
@@ -238,7 +238,7 @@ export default function MatrixSurveyResult({
       <h1>私の嬉しいことリスト</h1>
       {(mine.mbti || mine.enneagram) && (
         <p className="note">
-          {[mine.mbti, mine.enneagram ? `エニアグラム タイプ${mine.enneagram}` : null]
+          {[mine.mbti, mine.enneagram ? `エニアグラム ${mine.enneagram}` : null]
             .filter(Boolean)
             .join("　／　")}
         </p>

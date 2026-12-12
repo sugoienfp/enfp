@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { MBTI_TYPES } from "@/lib/constants";
+import { ENNEAGRAM_WINGS } from "@/lib/genericSurvey";
 import type { Category } from "@/lib/types";
 
 type Kind = "add" | "question_type" | "question_all";
@@ -11,6 +12,8 @@ export default function RequestPage() {
   const [kind, setKind] = useState<Kind>("add");
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string>("");
+  const [mbtiGuess, setMbtiGuess] = useState<string>("");
+  const [enneagramGuess, setEnneagramGuess] = useState<string>("");
   const [targetType, setTargetType] = useState<string>("INFJ");
   const [note, setNote] = useState("");
   const [userId, setUserId] = useState<string | null>(null);
@@ -46,6 +49,8 @@ export default function RequestPage() {
             : "みんな",
       category: kind === "add" ? category || null : null,
       target_type: kind === "question_type" ? targetType : null,
+      mbti_guess: kind === "add" ? mbtiGuess || null : null,
+      enneagram_guess: kind === "add" ? enneagramGuess || null : null,
       note: note.trim() || null,
       status: "open",
       user_id: userId,
@@ -57,6 +62,8 @@ export default function RequestPage() {
       setMessage("送信しました。ありがとうございます。");
       setName("");
       setCategory("");
+      setMbtiGuess("");
+      setEnneagramGuess("");
       setNote("");
     }
     setBusy(false);
@@ -66,7 +73,7 @@ export default function RequestPage() {
     <div>
       <h1>リクエスト</h1>
       <p className="note">
-        新しい対象の追加リクエストと、聞いてみたい質問のリクエストを送れます。
+        「これはこのタイプだろ！」ってのがあったら教えてください。物や概念の名前と、あなたのタイプ予想を送れます。聞いてみたい質問のリクエストも送れます。
       </p>
 
       {message && <p className="message ok">{message}</p>}
@@ -86,7 +93,10 @@ export default function RequestPage() {
 
         {kind === "add" ? (
           <>
-            <label htmlFor="name">対象の名前</label>
+            <p className="note">
+              これはこのタイプだろ！ってのがあったら教えてください。タイプ予想は任意です。
+            </p>
+            <label htmlFor="name">物や概念の名前</label>
             <input
               id="name"
               type="text"
@@ -120,6 +130,34 @@ export default function RequestPage() {
                   </option>
                 ));
               })()}
+            </select>
+
+            <label htmlFor="mbtiGuess">MBTI予想（任意）</label>
+            <select
+              id="mbtiGuess"
+              value={mbtiGuess}
+              onChange={(e) => setMbtiGuess(e.target.value)}
+            >
+              <option value="">未選択</option>
+              {MBTI_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+
+            <label htmlFor="enneagramGuess">エニアグラム予想（任意）</label>
+            <select
+              id="enneagramGuess"
+              value={enneagramGuess}
+              onChange={(e) => setEnneagramGuess(e.target.value)}
+            >
+              <option value="">未選択</option>
+              {ENNEAGRAM_WINGS.map((w) => (
+                <option key={w} value={w}>
+                  {w}
+                </option>
+              ))}
             </select>
 
             <label htmlFor="note">備考</label>

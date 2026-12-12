@@ -24,8 +24,19 @@ import {
 
 /**
  * 汎用アンケート回答フォーム。
- * 大カテゴリ→小カテゴリ→選択肢の3階層アコーディオン（階層なし・2階層にも対応）。
+ * 大カテゴリごとにページを分け、ジャンルごとに当てはまるものへ
+ * チェックしていく方式（小カテゴリは見出し、選択肢は開閉なしで全表示）。
+ * カテゴリなし選択肢は最後のページにまとめる。
  */
+
+interface FormPage {
+  key: string;
+  title: string;
+  big: GenericCategory | null;
+  smalls: GenericCategory[];
+  directOpts: GenericOption[];
+}
+
 export default function GenericSurveyForm({
   survey,
 }: {
@@ -46,8 +57,7 @@ export default function GenericSurveyForm({
   const [freeText, setFreeText] = useState("");
   const [isEdit, setIsEdit] = useState(false);
 
-  const [openBig, setOpenBig] = useState<Set<number>>(new Set());
-  const [openSmall, setOpenSmall] = useState<Set<number>>(new Set());
+  const [page, setPage] = useState(0);
   const [keyword, setKeyword] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -110,6 +120,33 @@ export default function GenericSurveyForm({
     [options]
   );
 
+  /** 大カテゴリごとに1ページ。カテゴリなし選択肢は最後のページへ */
+  const pages = useMemo<FormPage[]>(() => {
+    const list: FormPage[] = bigCats.map((big) => ({
+      key: `big-${big.id}`,
+      title: big.label,
+      big,
+      smalls: publishedCats.filter((c) => c.parent_id === big.id),
+      directOpts: publishedOptions.filter((o) => o.category_id === big.id),
+    }));
+    const noCatOpts = publishedOptions.filter((o) => o.category_id == null);
+    if (noCatOpts.length > 0) {
+      list.push({
+        key: "no-category",
+        title: list.length > 0 ? "その他" : "選択肢",
+        big: null,
+        smalls: [],
+        directOpts: noCatOpts,
+      });
+    }
+    return list;
+  }, [bigCats, publishedCats, publishedOptions]);
+
+  const pageCount = Math.max(pages.length, 1);
+  const currentPage = Math.min(page, pageCount - 1);
+  const pageData = pages[currentPage] ?? null;
+  const isLastPage = currentPage >= pageCount - 1;
+
   /** カテゴリ配下（小カテゴリ含む）の選択済み数 */
   function selectedCountIn(cat: GenericCategory): number {
     const ids = new Set<number>([cat.id]);
@@ -122,6 +159,12 @@ export default function GenericSurveyForm({
       if (o && o.category_id != null && ids.has(o.category_id)) n++;
     }
     return n;
+  }
+
+  /** ページ内の選択済み数 */
+  function selectedCountInPage(p: FormPage): number {
+    if (p.big) return selectedCountIn(p.big);
+    return p.directOpts.filter((o) => selected.has(o.id)).length;
   }
 
   function toggleOption(opt: GenericOption) {
@@ -152,15 +195,9 @@ export default function GenericSurveyForm({
     });
   }
 
-  function toggleOpen(
-    set: Set<number>,
-    setSet: (s: Set<number>) => void,
-    id: number
-  ) {
-    const next = new Set(set);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setSet(next);
+  function goPage(next: number) {
+    setPage(Math.min(Math.max(next, 0), pageCount - 1));
+    window.scrollTo({ top: 0 });
   }
 
   const searchResults = useMemo(() => {
@@ -184,11 +221,15 @@ export default function GenericSurveyForm({
     if (!mbti) {
       setError("あなたのMBTIを選択してください");
       setConfirming(false);
+      setKeyword("");
+      setPage(0);
       return;
     }
     if (!reliability) {
       setError("MBTIの信頼度を選択してください");
       setConfirming(false);
+      setKeyword("");
+      setPage(0);
       return;
     }
     if (selected.size === 0) {
@@ -222,6 +263,28 @@ export default function GenericSurveyForm({
     router.push(`/survey/${slug}/results`);
   }
 
+  function handleConfirm() {
+    if (!mbti) {
+      setError("あなたのMBTIを選択してください（1ページ目）");
+      setKeyword("");
+      goPage(0);
+      return;
+    }
+    if (!reliability) {
+      setError("MBTIの信頼度を選択してください（1ページ目）");
+      setKeyword("");
+      goPage(0);
+      return;
+    }
+    if (selected.size === 0) {
+      setError("1つ以上選択してください");
+      return;
+    }
+    setError(null);
+    setConfirming(true);
+    window.scrollTo({ top: 0 });
+  }
+
   // 確認画面用: 選択内容をカテゴリ別にまとめる
   const confirmGroups = useMemo(() => {
     const groups: { title: string; items: GenericOption[] }[] = [];
@@ -252,7 +315,6 @@ export default function GenericSurveyForm({
     return groups;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, bigCats, categories, options]);
-
 
   if (loading) return <p>読み込み中…</p>;
 
@@ -366,65 +428,73 @@ export default function GenericSurveyForm({
             </p>
           )}
 
-          <h2>あなたのMBTIは？（必須）</h2>
-          <select
-            value={mbti}
-            onChange={(e) => setMbti(e.target.value)}
-            required
-          >
-            <option value="">選択してください</option>
-            {MBTI_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-            <option value="不明・未診断">不明・未診断</option>
-          </select>
-
-          <h2>あなたのエニアグラムは？（任意・ウィングまで）</h2>
-          <select
-            value={enneagram}
-            onChange={(e) => setEnneagram(e.target.value)}
-            aria-label="エニアグラム（任意）"
-          >
-            <option value="">未選択（空欄OK）</option>
-            {ENNEAGRAM_WINGS.map((w) => (
-              <option key={w} value={w}>
-                {w}
-              </option>
-            ))}
-          </select>
-
-          <h2>MBTIの信頼度は？（必須）</h2>
-          <div className="gs-cat">
-            {RELIABILITY_OPTIONS.map((o) => (
-              <label
-                key={o.value}
-                className={
-                  reliability === o.value ? "gs-opt checked" : "gs-opt"
-                }
+          {!searchResults && currentPage === 0 && (
+            <>
+              <h2>あなたのMBTIは？（必須）</h2>
+              <select
+                value={mbti}
+                onChange={(e) => setMbti(e.target.value)}
+                required
               >
-                <input
-                  type="radio"
-                  name="reliability"
-                  value={o.value}
-                  checked={reliability === o.value}
-                  onChange={() => {
-                    setReliability(o.value);
-                    setError(null);
-                  }}
-                />
-                <span>{o.label}</span>
-              </label>
-            ))}
-          </div>
+                <option value="">選択してください</option>
+                {MBTI_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+                <option value="不明・未診断">不明・未診断</option>
+              </select>
 
-          <h2>
-            {question?.label ?? survey.title}
-            {maxChoices != null
-              ? `（最大${maxChoices}つ）`
-              : "（複数選択可・上限なし）"}
-          </h2>
+              <h2>あなたのエニアグラムは？（任意・ウィングまで）</h2>
+              <select
+                value={enneagram}
+                onChange={(e) => setEnneagram(e.target.value)}
+                aria-label="エニアグラム（任意）"
+              >
+                <option value="">未選択（空欄OK）</option>
+                {ENNEAGRAM_WINGS.map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </select>
+
+              <h2>MBTIの信頼度は？（必須）</h2>
+              <div className="gs-cat">
+                {RELIABILITY_OPTIONS.map((o) => (
+                  <label
+                    key={o.value}
+                    className={
+                      reliability === o.value ? "gs-opt checked" : "gs-opt"
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="reliability"
+                      value={o.value}
+                      checked={reliability === o.value}
+                      onChange={() => {
+                        setReliability(o.value);
+                        setError(null);
+                      }}
+                    />
+                    <span>{o.label}</span>
+                  </label>
+                ))}
+              </div>
+
+              <h2>
+                {question?.label ?? survey.title}
+                {maxChoices != null
+                  ? `（最大${maxChoices}つ）`
+                  : "（複数選択可・上限なし）"}
+              </h2>
+              <p className="note">
+                ジャンルごとにページが分かれています。当てはまるものにチェックしていってください（全
+                {pageCount}ページ）。
+              </p>
+            </>
+          )}
 
           <input
             className="gs-search"
@@ -444,98 +514,67 @@ export default function GenericSurveyForm({
               )}
               {searchResults.map((o) => renderOption(o, true))}
             </div>
-          ) : (
-            <>
-              {bigCats.map((big) => {
-                const smalls = smallCatsOf(big.id);
-                const directOpts = optionsOf(big.id);
-                const count = selectedCountIn(big);
-                const isOpen = openBig.has(big.id);
+          ) : pageData ? (
+            <div className="gs-cat">
+              <div className="gs-page-head">
+                <span>{pageData.title}</span>
+                {selectedCountInPage(pageData) > 0 && (
+                  <span className="gs-count">
+                    {selectedCountInPage(pageData)}件選択中
+                  </span>
+                )}
+              </div>
+              {pageData.smalls.map((small) => {
+                const sCount = selectedCountIn(small);
                 return (
-                  <div key={big.id} className="gs-cat">
-                    <button
-                      type="button"
-                      className="gs-cat-head"
-                      onClick={() => toggleOpen(openBig, setOpenBig, big.id)}
-                      aria-expanded={isOpen}
-                    >
-                      <span>
-                        {isOpen ? "▾" : "▸"} {big.label}
-                      </span>
-                      {count > 0 && (
-                        <span className="gs-count">{count}件選択中</span>
+                  <div key={small.id}>
+                    <div className="gs-sub-head gs-sub-head-static">
+                      <span>{small.label}</span>
+                      {sCount > 0 && (
+                        <span className="gs-count">{sCount}件選択中</span>
                       )}
-                    </button>
-                    {isOpen &&
-                      smalls.map((small) => {
-                        const sCount = selectedCountIn(small);
-                        const sOpen = openSmall.has(small.id);
-                        return (
-                          <div key={small.id}>
-                            <button
-                              type="button"
-                              className="gs-sub-head"
-                              onClick={() =>
-                                toggleOpen(openSmall, setOpenSmall, small.id)
-                              }
-                              aria-expanded={sOpen}
-                            >
-                              <span>
-                                {sOpen ? "▾" : "▸"} {small.label}
-                              </span>
-                              {sCount > 0 && (
-                                <span className="gs-count">
-                                  {sCount}件選択中
-                                </span>
-                              )}
-                            </button>
-                            {sOpen &&
-                              optionsOf(small.id).map((o) => renderOption(o))}
-                          </div>
-                        );
-                      })}
-                    {isOpen && directOpts.map((o) => renderOption(o))}
+                    </div>
+                    {optionsOf(small.id).map((o) => renderOption(o))}
                   </div>
                 );
               })}
-              {optionsOf(null).length > 0 && (
-                <div className="gs-cat">
-                  {optionsOf(null).map((o) => renderOption(o))}
-                </div>
-              )}
-            </>
-          )}
+              {pageData.directOpts.map((o) => renderOption(o))}
+            </div>
+          ) : null}
 
           <div className="gs-fixed-bar">
             <div className="gs-fixed-bar-inner">
               <span className="gs-selected-count">
                 選択中 {selected.size}件
               </span>
+              <span className="gs-page-indicator">
+                ページ {currentPage + 1}/{pageCount}
+              </span>
               <button
-                className="primary-button"
+                className="secondary-button"
                 type="button"
-                onClick={() => {
-                  if (!mbti) {
-                    setError("あなたのMBTIを選択してください");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                    return;
-                  }
-                  if (!reliability) {
-                    setError("MBTIの信頼度を選択してください");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                    return;
-                  }
-                  if (selected.size === 0) {
-                    setError("1つ以上選択してください");
-                    return;
-                  }
-                  setError(null);
-                  setConfirming(true);
-                  window.scrollTo({ top: 0 });
-                }}
+                disabled={currentPage === 0}
+                onClick={() => goPage(currentPage - 1)}
               >
-                確認する
+                前へ
               </button>
+              {isLastPage ? (
+                <button
+                  className="primary-button"
+                  type="button"
+                  onClick={handleConfirm}
+                >
+                  確認する
+                </button>
+              ) : (
+                <button
+                  className="primary-button"
+                  type="button"
+                  onClick={() => goPage(currentPage + 1)}
+                >
+                  次へ
+                </button>
+              )}
             </div>
           </div>
         </div>

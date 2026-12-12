@@ -12,7 +12,7 @@ import {
   surveyIsOpen,
 } from "@/lib/survey";
 import {
-  ENNEAGRAM_TYPES,
+  MATRIX_ENNEAGRAM_WINGS,
   MATRIX_RELIABILITY_OPTIONS,
   MATRIX_VALUES,
   groupMatrixItemsIntoPages,
@@ -161,15 +161,15 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
                 ))}
               </select>
 
-              <h2>あなたのエニアグラムは？（任意）</h2>
+              <h2>エニアグラム（任意・ウィングまで）</h2>
               <select
                 value={enneagram}
                 onChange={(e) => setEnneagram(e.target.value)}
               >
                 <option value="">未選択（わからない場合は空欄でOK）</option>
-                {ENNEAGRAM_TYPES.map((t) => (
+                {MATRIX_ENNEAGRAM_WINGS.map((t) => (
                   <option key={t} value={t}>
-                    タイプ{t}
+                    {t}
                   </option>
                 ))}
               </select>

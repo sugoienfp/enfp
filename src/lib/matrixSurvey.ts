@@ -32,8 +32,11 @@ export function matrixValueMeta(value: number) {
   return MATRIX_VALUES.find((v) => v.value === value) ?? MATRIX_VALUES[1];
 }
 
-/** エニアグラム（タイプのみ、ウィングなし） */
-export const ENNEAGRAM_TYPES = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
+/** エニアグラム（ウィングまで18択、任意） */
+export const MATRIX_ENNEAGRAM_WINGS = [
+  "1w9", "1w2", "2w1", "2w3", "3w2", "3w4", "4w3", "4w5", "5w4",
+  "5w6", "6w5", "6w7", "7w6", "7w8", "8w7", "8w9", "9w8", "9w1",
+] as const;
 
 /** 自己分析の程度（任意・3択） */
 export const MATRIX_RELIABILITY_OPTIONS = [

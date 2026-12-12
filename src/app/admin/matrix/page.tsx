@@ -41,11 +41,11 @@ const GROUP_OPTIONS = [
 
 function groupLabel(groupBy: string, key: string): string {
   if (groupBy === "all") return "回答者全体";
-  if (groupBy === "enneagram") return `タイプ${key}`;
+  if (groupBy === "enneagram") return key;
   if (groupBy === "reliability") return matrixReliabilityLabel(key) || key;
   if (groupBy === "mbti_enneagram") {
     const [mbti, ennea] = key.split("×");
-    return `${mbti} × タイプ${ennea}`;
+    return `${mbti} × ${ennea}`;
   }
   return key;
 }
@@ -181,7 +181,7 @@ export default function AdminMatrixPage() {
             timeZone: "Asia/Tokyo",
           }),
           r.mbti ?? "",
-          r.enneagram ? `タイプ${r.enneagram}` : "",
+          r.enneagram ?? "",
           matrixReliabilityLabel(r.reliability),
           ...items.map((it) => {
             const v = r.answers[String(it.id)];
@@ -358,7 +358,7 @@ export default function AdminMatrixPage() {
                         })}
                       </td>
                       <td>{r.mbti ?? "—"}</td>
-                      <td>{r.enneagram ? `タイプ${r.enneagram}` : "—"}</td>
+                      <td>{r.enneagram ?? "—"}</td>
                       <td>{matrixReliabilityLabel(r.reliability) || "—"}</td>
                     </tr>
                   ))}

@@ -462,7 +462,7 @@ table.sheet td.wrap {
   background: transparent;
 }
 
-/* 汎用アンケート（階層アコーディオン＋下部固定バー） */
+/* 汎用アンケート（ジャンル別ページ分割＋下部固定バー） */
 .gs-cat {
   border: 1px solid #e5e5e5;
   border-radius: 10px;
@@ -559,6 +559,32 @@ table.sheet td.wrap {
 .gs-fixed-bar .primary-button {
   flex: 1;
   width: auto;
+}
+.gs-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #222;
+}
+.gs-sub-head-static {
+  cursor: default;
+}
+.gs-page-indicator {
+  flex: none;
+  font-size: 13px;
+  color: #555;
+  white-space: nowrap;
+}
+.gs-fixed-bar .secondary-button {
+  flex: none;
+  width: auto;
+}
+.gs-fixed-bar .secondary-button:disabled {
+  opacity: 0.4;
 }
 .gs-search {
   width: 100%;

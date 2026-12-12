@@ -285,6 +285,10 @@ export default function AdminPage() {
               <div>
                 対象：{r.name}
                 {r.category ? `／カテゴリー：${r.category}` : ""}
+                {r.mbti_guess ? `／MBTI予想：${r.mbti_guess}` : ""}
+                {r.enneagram_guess
+                  ? `／エニアグラム予想：${r.enneagram_guess}`
+                  : ""}
               </div>
             ) : r.kind === "question_type" ? (
               <div>タイプ：{r.target_type ?? r.name}</div>
