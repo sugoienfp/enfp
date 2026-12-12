@@ -209,6 +209,38 @@ export default function GenericSurveyForm({
     router.push(`/survey/${slug}/results`);
   }
 
+  // 確認画面用: 選択内容をカテゴリ別にまとめる
+  const confirmGroups = useMemo(() => {
+    const groups: { title: string; items: GenericOption[] }[] = [];
+    const used = new Set<number>();
+    for (const big of bigCats) {
+      const items: GenericOption[] = [];
+      for (const small of smallCatsOf(big.id)) {
+        for (const o of optionsOf(small.id)) {
+          if (selected.has(o.id)) {
+            items.push(o);
+            used.add(o.id);
+          }
+        }
+      }
+      for (const o of optionsOf(big.id)) {
+        if (selected.has(o.id)) {
+          items.push(o);
+          used.add(o.id);
+        }
+      }
+      if (items.length > 0) groups.push({ title: big.label, items });
+    }
+    const rest = [...selected]
+      .filter((id) => !used.has(id))
+      .map((id) => optById.get(id))
+      .filter((o): o is GenericOption => !!o);
+    if (rest.length > 0) groups.push({ title: "その他", items: rest });
+    return groups;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, bigCats, categories, options]);
+
+
   if (loading) return <p>読み込み中…</p>;
 
   const open = surveyIsOpen(survey);
@@ -246,37 +278,6 @@ export default function GenericSurveyForm({
       </div>
     );
   };
-
-  // 確認画面用: 選択内容をカテゴリ別にまとめる
-  const confirmGroups = useMemo(() => {
-    const groups: { title: string; items: GenericOption[] }[] = [];
-    const used = new Set<number>();
-    for (const big of bigCats) {
-      const items: GenericOption[] = [];
-      for (const small of smallCatsOf(big.id)) {
-        for (const o of optionsOf(small.id)) {
-          if (selected.has(o.id)) {
-            items.push(o);
-            used.add(o.id);
-          }
-        }
-      }
-      for (const o of optionsOf(big.id)) {
-        if (selected.has(o.id)) {
-          items.push(o);
-          used.add(o.id);
-        }
-      }
-      if (items.length > 0) groups.push({ title: big.label, items });
-    }
-    const rest = [...selected]
-      .filter((id) => !used.has(id))
-      .map((id) => optById.get(id))
-      .filter((o): o is GenericOption => !!o);
-    if (rest.length > 0) groups.push({ title: "その他", items: rest });
-    return groups;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, bigCats, categories, options]);
 
   return (
     <div style={{ paddingBottom: 88 }}>
