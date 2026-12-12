@@ -7,6 +7,7 @@ import { getSupabase } from "@/lib/supabase";
 import { MBTI_TYPES } from "@/lib/constants";
 import { SURVEY_DISCLAIMER } from "@/lib/survey";
 import GenericSurveyResults from "@/components/GenericSurveyResults";
+import MatrixSurveyResult from "@/components/MatrixSurveyResult";
 import type { GenericSurvey } from "@/lib/genericSurvey";
 
 interface RankRow {
@@ -79,6 +80,7 @@ export default function SurveyResultsPage() {
 
   const [surveyId, setSurveyId] = useState<number | null>(null);
   const [genericSurvey, setGenericSurvey] = useState<GenericSurvey | null>(null);
+  const [matrixSurvey, setMatrixSurvey] = useState<GenericSurvey | null>(null);
   const [title, setTitle] = useState("");
   const [total, setTotal] = useState(0);
   const [q3All, setQ3All] = useState<RankRow[]>([]);
@@ -112,6 +114,12 @@ export default function SurveyResultsPage() {
       if ((s as GenericSurvey).kind === "generic") {
         // 汎用アンケートは専用コンポーネント側で集計する
         setGenericSurvey(s as GenericSurvey);
+        setLoading(false);
+        return;
+      }
+      if ((s as GenericSurvey).kind === "matrix") {
+        // マトリクス型は専用コンポーネント側で本人のリストを表示する
+        setMatrixSurvey(s as GenericSurvey);
         setLoading(false);
         return;
       }
@@ -201,6 +209,7 @@ export default function SurveyResultsPage() {
 
   if (loading) return <p>読み込み中…</p>;
   if (genericSurvey) return <GenericSurveyResults survey={genericSurvey} />;
+  if (matrixSurvey) return <MatrixSurveyResult survey={matrixSurvey} />;
   if (surveyId == null)
     return <p className="message error">アンケートが見つかりませんでした</p>;
 

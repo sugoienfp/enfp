@@ -603,3 +603,119 @@ table.sheet td.wrap {
 .gs-admin-row button:disabled {
   opacity: 0.4;
 }
+
+/* マトリクス型アンケート（項目×4択） */
+.mx-reliability {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mx-reliability-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  min-height: 48px;
+}
+.mx-reliability-opt input[type="radio"] {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: #d81b60;
+}
+.mx-item {
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  background: #fff;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+}
+.mx-item-label {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.mx-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.mx-choice {
+  padding: 12px 2px;
+  min-height: 52px;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  background: #fff;
+  color: #555;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mx-choice.selected {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08) inset;
+}
+.mx-result-list {
+  padding: 6px 14px;
+}
+.mx-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #f3f4f6;
+}
+.mx-result-row:first-child {
+  border-top: none;
+}
+.mx-result-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.mx-badge {
+  flex: none;
+  min-width: 104px;
+  text-align: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.mx-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+.mx-action-button {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.mx-admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 8px 0 20px;
+}
+.mx-admin-table th,
+.mx-admin-table td {
+  border: 1px solid #e5e5e5;
+  padding: 6px 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+.mx-admin-table th:first-child,
+.mx-admin-table td:first-child {
+  text-align: left;
+  white-space: normal;
+}
+.mx-table-wrap {
+  overflow-x: auto;
+}

@@ -1,0 +1,100 @@
+import { getSupabase } from "@/lib/supabase";
+import type { GenericSurvey } from "@/lib/genericSurvey";
+
+/** マトリクス型アンケート（kind='matrix'）の型・定数・読み込みヘルパー */
+
+export type MatrixSurvey = GenericSurvey;
+
+export interface MatrixQuestion {
+  id: number;
+  survey_id: number;
+  qkey: string;
+  label: string;
+}
+
+export interface MatrixItem {
+  id: number;
+  question_id: number;
+  label: string;
+  sort_order: number;
+  is_published: boolean;
+}
+
+/** 4択の値・ラベル・色（すごく嬉しい=濃いピンク / 嬉しい=薄いピンク / あまり=グレー / むしろ嫌だ=ブルー） */
+export const MATRIX_VALUES = [
+  { value: 4, label: "すごく嬉しい", bg: "#d81b60", fg: "#ffffff", border: "#d81b60" },
+  { value: 3, label: "嬉しい", bg: "#f8bbd0", fg: "#880e4f", border: "#f48fb1" },
+  { value: 2, label: "あまり", bg: "#e0e0e0", fg: "#424242", border: "#bdbdbd" },
+  { value: 1, label: "むしろ嫌だ", bg: "#bbdefb", fg: "#0d47a1", border: "#64b5f6" },
+] as const;
+
+export function matrixValueMeta(value: number) {
+  return MATRIX_VALUES.find((v) => v.value === value) ?? MATRIX_VALUES[1];
+}
+
+/** エニアグラム（タイプのみ、ウィングなし） */
+export const ENNEAGRAM_TYPES = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
+
+/** 自己分析の程度（任意・3択） */
+export const MATRIX_RELIABILITY_OPTIONS = [
+  { value: "casual", label: "① とりあえずネットで診断を受けた程度" },
+  { value: "self", label: "② 自己分析が進んでいる（あくまで自己認識でOK）" },
+  { value: "official", label: "③ 公式（MBTI®のセッションとフィードバック）を受けた" },
+] as const;
+
+export function matrixReliabilityLabel(value: string | null): string {
+  return (
+    MATRIX_RELIABILITY_OPTIONS.find((o) => o.value === value)?.label ?? ""
+  );
+}
+
+export interface MyMatrixResponse {
+  mbti: string | null;
+  enneagram: string | null;
+  reliability: string | null;
+  /** option_id（文字列キー）→ value(1〜4) */
+  answers: Record<string, number>;
+}
+
+/** 質問（qkey='main'）と公開中項目を読み込む */
+export async function loadMatrixStructure(
+  surveyId: number
+): Promise<{ question: MatrixQuestion | null; items: MatrixItem[] }> {
+  const supabase = getSupabase();
+  const { data: qs } = await supabase
+    .from("survey_questions")
+    .select("id, survey_id, qkey, label")
+    .eq("survey_id", surveyId)
+    .eq("qkey", "main")
+    .maybeSingle();
+  const question = (qs ?? null) as MatrixQuestion | null;
+  if (!question) return { question: null, items: [] };
+  const { data: os } = await supabase
+    .from("survey_options")
+    .select("id, question_id, label, sort_order, is_published")
+    .eq("question_id", question.id)
+    .eq("is_published", true)
+    .order("sort_order")
+    .order("id");
+  return { question, items: (os ?? []) as MatrixItem[] };
+}
+
+/** 自分の既存回答（無ければ null） */
+export async function loadMyMatrixResponse(
+  surveyId: number,
+  anonId: string
+): Promise<MyMatrixResponse | null> {
+  const supabase = getSupabase();
+  const { data } = await supabase.rpc("get_my_matrix_response", {
+    p_survey_id: surveyId,
+    p_anon_id: anonId,
+  });
+  const row = Array.isArray(data) ? data[0] : null;
+  if (!row) return null;
+  return {
+    mbti: row.mbti ?? null,
+    enneagram: row.enneagram ?? null,
+    reliability: row.reliability ?? null,
+    answers: (row.answers ?? {}) as Record<string, number>,
+  };
+}

@@ -12,6 +12,7 @@ import {
   surveyIsOpen,
 } from "@/lib/survey";
 import GenericSurveyForm from "@/components/GenericSurveyForm";
+import MatrixSurveyForm from "@/components/MatrixSurveyForm";
 
 interface Survey {
   id: number;
@@ -72,8 +73,8 @@ export default function SurveyAnswerPage() {
         return;
       }
       setSurvey(s as Survey);
-      if ((s as Survey).kind === "generic") {
-        // 汎用アンケートは専用コンポーネント側で読み込む
+      if ((s as Survey).kind === "generic" || (s as Survey).kind === "matrix") {
+        // 汎用・マトリクス型アンケートは専用コンポーネント側で読み込む
         setLoading(false);
         return;
       }
@@ -142,6 +143,7 @@ export default function SurveyAnswerPage() {
   if (notFound || !survey)
     return <p className="message error">アンケートが見つかりませんでした</p>;
   if (survey.kind === "generic") return <GenericSurveyForm survey={survey} />;
+  if (survey.kind === "matrix") return <MatrixSurveyForm survey={survey} />;
 
   const optsFor = (qkey: string) => {
     const q = questions.find((x) => x.qkey === qkey);

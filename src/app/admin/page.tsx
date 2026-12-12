@@ -242,6 +242,8 @@ export default function AdminPage() {
         <Link href="/admin/dashboard">ダッシュボード（表形式）</Link>
         {"　"}
         <Link href="/admin/surveys">アンケート管理（汎用）</Link>
+        {"　"}
+        <Link href="/admin/matrix">アンケート管理（マトリクス型）</Link>
       </p>
       {!isOwner && (
         <p className="message error">
