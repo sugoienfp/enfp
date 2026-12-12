@@ -794,3 +794,48 @@ table.sheet td.wrap {
   gap: 8px;
   margin: 12px 0 4px;
 }
+
+/* みんなの集計（公開集計の積み上げバー） */
+.mx-agg-list {
+  padding: 4px 14px;
+}
+.mx-agg-row {
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.mx-agg-row:last-child {
+  border-bottom: none;
+}
+.mx-agg-label {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.mx-agg-bar {
+  display: flex;
+  height: 18px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+.mx-agg-bar > span {
+  display: block;
+  height: 100%;
+}
+.mx-agg-pcts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #555;
+  font-variant-numeric: tabular-nums;
+}
+.mx-agg-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid;
+  margin-right: 4px;
+  vertical-align: -1px;
+}

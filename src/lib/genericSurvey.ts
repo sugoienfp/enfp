@@ -149,7 +149,7 @@ export function normalizeRankRows<T extends RankRow>(rows: T[] | null): T[] {
 }
 
 export const FREE_TEXT_NOTICE =
-  "SNS等で集計結果を公開することがあります。個人情報や公開されたくない内容は記載しないでください。";
+  "集計結果や自由記述を、匿名化したうえでサイトやSNS等で公開する可能性があります。見られても良いことだけ書いてください。個人情報や公開されたくない内容は書かないでください。";
 
 /** タイプ別内訳を表示する最低回答者数（個人の回答推測防止） */
 export const GENERIC_MIN_TYPE_RESPONDENTS = 5;

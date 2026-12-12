@@ -14,6 +14,7 @@ import {
   type MatrixSurvey,
   type MyMatrixResponse,
 } from "@/lib/matrixSurvey";
+import MatrixPublicAggregate from "@/components/MatrixPublicAggregate";
 
 const SITE_URL = "https://enfp-puce.vercel.app/survey/ureshii-koto";
 /** 画像1枚に入れる項目数の上限 */
@@ -134,8 +135,10 @@ function drawListImage(
 
 /**
  * マトリクス型アンケート結果画面。
- * 本人の136項目の回答を「私の嬉しいことリスト」として色分け表示し、
- * 「すごく嬉しい」項目の画像保存・Xシェアができる。点数化・診断コメントは行わない。
+ * 「私の嬉しいことリスト」（本人の136項目の回答を色分け表示し、
+ * 「すごく嬉しい」項目の画像保存・Xシェアができる）と
+ * 「みんなの集計」（全体／MBTI別／エニアグラム別の公開集計）の2タブ。
+ * 点数化・診断コメントは行わない。未回答でも集計タブは見られる。
  */
 export default function MatrixSurveyResult({
   survey,
@@ -147,6 +150,8 @@ export default function MatrixSurveyResult({
   const [items, setItems] = useState<MatrixItem[]>([]);
   const [mine, setMine] = useState<MyMatrixResponse | null>(null);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
+  /** null の間は回答有無で初期タブを決める（未回答なら「みんなの集計」） */
+  const [tab, setTab] = useState<"mine" | "public" | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -216,10 +221,47 @@ export default function MatrixSurveyResult({
 
   if (loading) return <p>読み込み中…</p>;
 
+  const activeTab = tab ?? (mine && answeredAll ? "mine" : "public");
+
+  const tabs = (
+    <div className="chip-row" role="tablist" aria-label="結果の切り替え">
+      <button
+        type="button"
+        className={activeTab === "mine" ? "chip selected" : "chip"}
+        onClick={() => setTab("mine")}
+      >
+        私の嬉しいことリスト
+      </button>
+      <button
+        type="button"
+        className={activeTab === "public" ? "chip selected" : "chip"}
+        onClick={() => setTab("public")}
+      >
+        みんなの集計
+      </button>
+    </div>
+  );
+
+  if (activeTab === "public") {
+    return (
+      <div>
+        <h1>人から何をされると嬉しい？：みんなの集計</h1>
+        {tabs}
+        <MatrixPublicAggregate surveyId={survey.id} />
+        <p style={{ marginTop: 16 }}>
+          <Link href={`/survey/${slug}`}>
+            {mine && answeredAll ? "回答を変更する" : "アンケートに回答する"}
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
   if (!mine || !answeredAll) {
     return (
       <div>
         <h1>私の嬉しいことリスト</h1>
+        {tabs}
         <div className="card">
           <p>まだ回答がありません。まずはアンケートに答えてみてください。</p>
           <Link href={`/survey/${slug}`}>アンケートに回答する</Link>
@@ -236,6 +278,7 @@ export default function MatrixSurveyResult({
   return (
     <div>
       <h1>私の嬉しいことリスト</h1>
+      {tabs}
       {(mine.mbti || mine.enneagram) && (
         <p className="note">
           {[mine.mbti, mine.enneagram ? `エニアグラム ${mine.enneagram}` : null]

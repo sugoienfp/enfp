@@ -160,3 +160,62 @@ export async function loadMyMatrixResponse(
     answers: (row.answers ?? {}) as Record<string, number>,
   };
 }
+
+/** 公開集計（matrix_public_aggregate）の1行: 項目×4択の票数 */
+export interface MatrixPublicAggRow {
+  group_key: string;
+  item_id: number;
+  label: string;
+  sort_order: number;
+  value: number;
+  votes: number;
+  respondents: number;
+}
+
+export type MatrixGroupBy = "all" | "mbti" | "enneagram";
+
+/** タイプ別内訳を表示する最低回答者数（個人の回答推測防止。RPC側でも強制） */
+export const MATRIX_MIN_GROUP_RESPONDENTS = 5;
+
+/** 公開集計を取得する（mbti/enneagram は groupKey 指定で1グループ分） */
+export async function loadMatrixPublicAggregate(
+  surveyId: number,
+  groupBy: MatrixGroupBy,
+  groupKey: string | null,
+  reliabilityScope: string
+): Promise<MatrixPublicAggRow[]> {
+  const supabase = getSupabase();
+  const { data } = await supabase.rpc("matrix_public_aggregate", {
+    p_survey_id: surveyId,
+    p_group_by: groupBy,
+    p_group_key: groupKey,
+    p_reliability_scope: reliabilityScope,
+  });
+  return ((data ?? []) as MatrixPublicAggRow[]).map((r) => ({
+    ...r,
+    item_id: Number(r.item_id),
+    sort_order: Number(r.sort_order),
+    value: Number(r.value),
+    votes: Number(r.votes),
+    respondents: Number(r.respondents),
+  }));
+}
+
+/** 公開用グループ別回答者数（group_key → 人数） */
+export async function loadMatrixPublicGroupCounts(
+  surveyId: number,
+  groupBy: MatrixGroupBy,
+  reliabilityScope: string
+): Promise<Map<string, number>> {
+  const supabase = getSupabase();
+  const { data } = await supabase.rpc("matrix_public_group_counts", {
+    p_survey_id: surveyId,
+    p_group_by: groupBy,
+    p_reliability_scope: reliabilityScope,
+  });
+  const map = new Map<string, number>();
+  for (const r of (data ?? []) as { group_key: string; respondents: number }[]) {
+    map.set(r.group_key, Number(r.respondents));
+  }
+  return map;
+}
