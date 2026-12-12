@@ -461,3 +461,145 @@ table.sheet td.wrap {
   border-radius: 0;
   background: transparent;
 }
+
+/* 汎用アンケート（階層アコーディオン＋下部固定バー） */
+.gs-cat {
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  background: #fff;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.gs-cat-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  background: #fff;
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  color: #222;
+}
+.gs-sub-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #f9fafb;
+  border: none;
+  border-top: 1px solid #eee;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  color: #222;
+}
+.gs-count {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #2563eb;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.gs-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid #f3f4f6;
+  font-size: 15px;
+  cursor: pointer;
+  min-height: 48px;
+}
+.gs-opt input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: #2563eb;
+}
+.gs-opt.checked {
+  background: #eff6ff;
+}
+.gs-opt .gs-opt-cat {
+  display: block;
+  font-size: 11px;
+  color: #888;
+}
+.gs-fixed-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 52px;
+  z-index: 9;
+  background: rgba(255, 255, 255, 0.97);
+  border-top: 1px solid #e5e5e5;
+}
+.gs-fixed-bar-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gs-fixed-bar .gs-selected-count {
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.gs-fixed-bar .primary-button {
+  flex: 1;
+  width: auto;
+}
+.gs-search {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  margin: 8px 0 12px;
+}
+.gs-free-text {
+  width: 100%;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+.gs-admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-top: 1px solid #f3f4f6;
+  font-size: 14px;
+}
+.gs-admin-row input[type="text"] {
+  flex: 1;
+  min-width: 140px;
+  padding: 6px 8px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+.gs-admin-row button {
+  padding: 5px 10px;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.gs-admin-row button:disabled {
+  opacity: 0.4;
+}

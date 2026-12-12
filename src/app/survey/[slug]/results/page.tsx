@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { MBTI_TYPES } from "@/lib/constants";
 import { SURVEY_DISCLAIMER } from "@/lib/survey";
+import GenericSurveyResults from "@/components/GenericSurveyResults";
+import type { GenericSurvey } from "@/lib/genericSurvey";
 
 interface RankRow {
   option_label: string;
@@ -76,6 +78,7 @@ export default function SurveyResultsPage() {
   const slug = String(params.slug);
 
   const [surveyId, setSurveyId] = useState<number | null>(null);
+  const [genericSurvey, setGenericSurvey] = useState<GenericSurvey | null>(null);
   const [title, setTitle] = useState("");
   const [total, setTotal] = useState(0);
   const [q3All, setQ3All] = useState<RankRow[]>([]);
@@ -103,6 +106,12 @@ export default function SurveyResultsPage() {
         .eq("slug", slug)
         .maybeSingle();
       if (!s) {
+        setLoading(false);
+        return;
+      }
+      if ((s as GenericSurvey).kind === "generic") {
+        // 汎用アンケートは専用コンポーネント側で集計する
+        setGenericSurvey(s as GenericSurvey);
         setLoading(false);
         return;
       }
@@ -191,6 +200,7 @@ export default function SurveyResultsPage() {
   }, [groupRows]);
 
   if (loading) return <p>読み込み中…</p>;
+  if (genericSurvey) return <GenericSurveyResults survey={genericSurvey} />;
   if (surveyId == null)
     return <p className="message error">アンケートが見つかりませんでした</p>;
 

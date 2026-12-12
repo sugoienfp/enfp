@@ -11,6 +11,7 @@ import {
   surveyDeadlineLabel,
   surveyIsOpen,
 } from "@/lib/survey";
+import GenericSurveyForm from "@/components/GenericSurveyForm";
 
 interface Survey {
   id: number;
@@ -19,6 +20,7 @@ interface Survey {
   description: string | null;
   status: string;
   ends_at: string | null;
+  kind?: string;
 }
 interface Question {
   id: number;
@@ -70,6 +72,11 @@ export default function SurveyAnswerPage() {
         return;
       }
       setSurvey(s as Survey);
+      if ((s as Survey).kind === "generic") {
+        // 汎用アンケートは専用コンポーネント側で読み込む
+        setLoading(false);
+        return;
+      }
       const [{ data: qs }, { data: os }] = await Promise.all([
         supabase
           .from("survey_questions")
@@ -134,6 +141,7 @@ export default function SurveyAnswerPage() {
   if (loading) return <p>読み込み中…</p>;
   if (notFound || !survey)
     return <p className="message error">アンケートが見つかりませんでした</p>;
+  if (survey.kind === "generic") return <GenericSurveyForm survey={survey} />;
 
   const optsFor = (qkey: string) => {
     const q = questions.find((x) => x.qkey === qkey);

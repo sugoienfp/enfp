@@ -240,6 +240,8 @@ export default function AdminPage() {
       <p className="note">ログイン中：{email}</p>
       <p>
         <Link href="/admin/dashboard">ダッシュボード（表形式）</Link>
+        {"　"}
+        <Link href="/admin/surveys">アンケート管理（汎用）</Link>
       </p>
       {!isOwner && (
         <p className="message error">
