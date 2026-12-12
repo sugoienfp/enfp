@@ -12,7 +12,9 @@ import {
   surveyIsOpen,
 } from "@/lib/survey";
 import {
+  ENNEAGRAM_WINGS,
   FREE_TEXT_NOTICE,
+  RELIABILITY_OPTIONS,
   loadGenericStructure,
   type GenericCategory,
   type GenericOption,
@@ -38,6 +40,8 @@ export default function GenericSurveyForm({
   const [options, setOptions] = useState<GenericOption[]>([]);
 
   const [mbti, setMbti] = useState("");
+  const [enneagram, setEnneagram] = useState("");
+  const [reliability, setReliability] = useState("");
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [freeText, setFreeText] = useState("");
   const [isEdit, setIsEdit] = useState(false);
@@ -66,6 +70,8 @@ export default function GenericSurveyForm({
       if (mine) {
         setIsEdit(true);
         setMbti(mine.mbti ?? "");
+        setEnneagram(mine.enneagram ?? "");
+        setReliability(mine.reliability ?? "");
         setSelected(
           new Set((mine.option_ids ?? []).map((x: number) => Number(x)))
         );
@@ -180,6 +186,11 @@ export default function GenericSurveyForm({
       setConfirming(false);
       return;
     }
+    if (!reliability) {
+      setError("MBTIの信頼度を選択してください");
+      setConfirming(false);
+      return;
+    }
     if (selected.size === 0) {
       setError("1つ以上選択してください");
       setConfirming(false);
@@ -195,6 +206,8 @@ export default function GenericSurveyForm({
       p_free_text:
         freeTextOption && selected.has(freeTextOption.id) ? freeText : null,
       p_anon_id: getAnonId(),
+      p_enneagram: enneagram || null,
+      p_reliability: reliability || null,
     });
     if (err) {
       setError(err.message);
@@ -297,7 +310,11 @@ export default function GenericSurveyForm({
           <h2>選択内容の確認</h2>
           {error && <p className="message error">{error}</p>}
           <p className="note">
-            MBTI：{mbti || "未選択"} ／ 選択中 {selected.size}件
+            MBTI：{mbti || "未選択"} ／ エニアグラム：
+            {enneagram || "未選択"} ／ 信頼度：
+            {RELIABILITY_OPTIONS.find((o) => o.value === reliability)
+              ?.label ?? "未選択"}{" "}
+            ／ 選択中 {selected.size}件
           </p>
           {confirmGroups.length === 0 && (
             <p className="note">まだ何も選択されていません。</p>
@@ -363,6 +380,44 @@ export default function GenericSurveyForm({
             ))}
             <option value="不明・未診断">不明・未診断</option>
           </select>
+
+          <h2>あなたのエニアグラムは？（任意・ウィングまで）</h2>
+          <select
+            value={enneagram}
+            onChange={(e) => setEnneagram(e.target.value)}
+            aria-label="エニアグラム（任意）"
+          >
+            <option value="">未選択（空欄OK）</option>
+            {ENNEAGRAM_WINGS.map((w) => (
+              <option key={w} value={w}>
+                {w}
+              </option>
+            ))}
+          </select>
+
+          <h2>MBTIの信頼度は？（必須）</h2>
+          <div className="gs-cat">
+            {RELIABILITY_OPTIONS.map((o) => (
+              <label
+                key={o.value}
+                className={
+                  reliability === o.value ? "gs-opt checked" : "gs-opt"
+                }
+              >
+                <input
+                  type="radio"
+                  name="reliability"
+                  value={o.value}
+                  checked={reliability === o.value}
+                  onChange={() => {
+                    setReliability(o.value);
+                    setError(null);
+                  }}
+                />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </div>
 
           <h2>
             {question?.label ?? survey.title}
@@ -462,6 +517,11 @@ export default function GenericSurveyForm({
                 onClick={() => {
                   if (!mbti) {
                     setError("あなたのMBTIを選択してください");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    return;
+                  }
+                  if (!reliability) {
+                    setError("MBTIの信頼度を選択してください");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                     return;
                   }

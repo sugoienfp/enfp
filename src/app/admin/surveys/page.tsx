@@ -5,8 +5,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchAllRows, getSupabase } from "@/lib/supabase";
 import { MBTI_TYPES, OWNER_USER_ID } from "@/lib/constants";
 import {
+  ENNEAGRAM_WINGS,
   loadGenericStructure,
   normalizeRankRows,
+  type ByEnneagramRow,
   type ByMbtiRow,
   type GenericCategory,
   type GenericOption,
@@ -336,9 +338,47 @@ export default function AdminSurveysPage() {
         })
       )
     );
+    // ウィング別も同様にウィングごとに取得する
+    const enneaResults = await Promise.all(
+      ENNEAGRAM_WINGS.map((w) =>
+        supabase.rpc("generic_by_enneagram", {
+          p_survey_id: survey.id,
+          p_level: "option",
+          p_enneagram: w,
+        })
+      )
+    );
+    // 信頼度別はスコープ集計の差分から casual / self / official を出す
+    const [selfOfficialRes, officialRes] = await Promise.all([
+      supabase.rpc("generic_ranking", {
+        p_survey_id: survey.id,
+        p_level: "option",
+        p_reliability_scope: "self_official",
+      }),
+      supabase.rpc("generic_ranking", {
+        p_survey_id: survey.id,
+        p_level: "option",
+        p_reliability_scope: "official",
+      }),
+    ]);
     const rankRows = normalizeRankRows(rankRes.data as RankRow[] | null);
     const byRows = byResults.flatMap((r) =>
       normalizeRankRows(r.data as ByMbtiRow[] | null)
+    );
+    const enneaRows = enneaResults.flatMap((r) =>
+      normalizeRankRows(r.data as ByEnneagramRow[] | null)
+    );
+    const selfOfficialById = new Map(
+      normalizeRankRows(selfOfficialRes.data as RankRow[] | null).map((r) => [
+        r.item_id,
+        r,
+      ])
+    );
+    const officialById = new Map(
+      normalizeRankRows(officialRes.data as RankRow[] | null).map((r) => [
+        r.item_id,
+        r,
+      ])
     );
     const catById = new Map(categories.map((c) => [c.id, c]));
     const optById = new Map(options.map((o) => [o.id, o]));
@@ -348,6 +388,8 @@ export default function AdminSurveysPage() {
         : "0.0";
     const byKey = new Map<string, ByMbtiRow>();
     for (const r of byRows) byKey.set(`${r.mbti}:${r.item_id}`, r);
+    const enneaKey = new Map<string, ByEnneagramRow>();
+    for (const r of enneaRows) enneaKey.set(`${r.enneagram}:${r.item_id}`, r);
 
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const header = [
@@ -357,6 +399,10 @@ export default function AdminSurveysPage() {
       "選択人数",
       "選択率(%)",
       ...MBTI_TYPES.map((t) => `${t}選択率(%)`),
+      ...ENNEAGRAM_WINGS.map((w) => `${w}選択率(%)`),
+      "信頼度:ネットで診断したことある程度 選択率(%)",
+      "信頼度:自己理解が進んでる 選択率(%)",
+      "信頼度:公式セッション受検 選択率(%)",
     ];
     const lines = [header.map(esc).join(",")];
     for (const r of rankRows) {
@@ -365,6 +411,14 @@ export default function AdminSurveysPage() {
       const big =
         cat && cat.parent_id != null ? catById.get(cat.parent_id) : cat;
       const small = cat && cat.parent_id != null ? cat : null;
+      // 信頼度別: official はそのまま、self = (self+official) - official、
+      // casual = 全体 - (self+official)（信頼度未回答の既存回答は casual に含まれる）
+      const so = selfOfficialById.get(r.item_id);
+      const off = officialById.get(r.item_id);
+      const soVotes = so?.votes ?? 0;
+      const soResp = so?.respondents ?? 0;
+      const offVotes = off?.votes ?? 0;
+      const offResp = off?.respondents ?? 0;
       lines.push(
         [
           big?.label ?? "",
@@ -376,6 +430,13 @@ export default function AdminSurveysPage() {
             const br = byKey.get(`${t}:${r.item_id}`);
             return br ? pctStr(br.votes, br.respondents) : "";
           }),
+          ...ENNEAGRAM_WINGS.map((w) => {
+            const br = enneaKey.get(`${w}:${r.item_id}`);
+            return br ? pctStr(br.votes, br.respondents) : "";
+          }),
+          pctStr(r.votes - soVotes, r.respondents - soResp),
+          pctStr(soVotes - offVotes, soResp - offResp),
+          pctStr(offVotes, offResp),
         ]
           .map(esc)
           .join(",")

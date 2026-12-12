@@ -96,10 +96,47 @@ export interface ByMbtiRow extends RankRow {
   mbti: string;
 }
 
+export interface ByEnneagramRow extends RankRow {
+  enneagram: string;
+}
+
 export interface TypeCount {
   mbti: string;
   respondents: number;
 }
+
+export interface EnneagramCount {
+  enneagram: string;
+  respondents: number;
+}
+
+/** エニアグラムのウィング（18種、任意回答・空欄可） */
+export const ENNEAGRAM_WINGS = [
+  "1w9", "1w2", "2w1", "2w3", "3w2", "3w4",
+  "4w3", "4w5", "5w4", "5w6", "6w5", "6w7",
+  "7w6", "7w8", "8w7", "8w9", "9w8", "9w1",
+] as const;
+
+/** MBTIの信頼度（必須・3択） */
+export const RELIABILITY_OPTIONS = [
+  { value: "casual", label: "ネットで診断したことある程度" },
+  { value: "self", label: "自己理解が進んでる（あくまで自己認識でok）" },
+  {
+    value: "official",
+    label: "MBTI公式協会のセッションを受検しベストフィットタイプを決めた",
+  },
+] as const;
+
+export type Reliability = (typeof RELIABILITY_OPTIONS)[number]["value"];
+
+/** 結果画面の信頼度スコープ切替 */
+export const RELIABILITY_SCOPES = [
+  { value: "all", label: "全て" },
+  { value: "self_official", label: "自己理解が進んでる＋公式" },
+  { value: "official", label: "公式のみ" },
+] as const;
+
+export type ReliabilityScope = (typeof RELIABILITY_SCOPES)[number]["value"];
 
 /** RPC結果の数値を number に寄せる（bigintは文字列で返る場合がある） */
 export function normalizeRankRows<T extends RankRow>(rows: T[] | null): T[] {
