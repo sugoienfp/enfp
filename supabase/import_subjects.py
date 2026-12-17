@@ -19,8 +19,18 @@ def main() -> None:
         parts = line.split(",")
         assert len(parts) == 4, f"bad line: {line}"
         rows.append(parts)
-    names = [r[0] for r in rows]
-    assert len(names) == len(set(names)), "duplicate names in csv"
+    # 同名の行はカテゴリを統合する（タイプが一致していることが前提）
+    merged: dict[str, list[str]] = {}
+    for name, mbti, wing, cats in rows:
+        if name in merged:
+            prev = merged[name]
+            assert prev[1] == mbti and prev[2] == wing, f"type mismatch: {name}"
+            for c in cats.split("|"):
+                if c not in prev[3].split("|"):
+                    prev[3] += "|" + c
+        else:
+            merged[name] = [name, mbti, wing, cats]
+    rows = list(merged.values())
     # カテゴリは出現順
     cats: list[str] = []
     for r in rows:
