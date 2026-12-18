@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { getAnonId } from "@/lib/anon";
 import { MBTI_TYPES } from "@/lib/constants";
@@ -11,6 +11,11 @@ import {
   surveyDeadlineLabel,
   surveyIsOpen,
 } from "@/lib/survey";
+import {
+  clearSurveyDraft,
+  loadSurveyDraft,
+  saveSurveyDraft,
+} from "@/lib/surveyDraft";
 import GenericSurveyForm from "@/components/GenericSurveyForm";
 import MatrixSurveyForm from "@/components/MatrixSurveyForm";
 
@@ -31,6 +36,13 @@ interface Question {
   required: boolean;
   max_choices: number | null;
   sort_order: number;
+}
+interface ClassicDraft {
+  mbti: string;
+  q2: number | null;
+  q3: number[];
+  q4: number[];
+  q5: string;
 }
 interface Option {
   id: number;
@@ -58,6 +70,8 @@ export default function SurveyAnswerPage() {
   const [alreadyDone, setAlreadyDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [restoredDraft, setRestoredDraft] = useState(false);
+  const draftBaseRef = useRef<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -91,15 +105,95 @@ export default function SurveyAnswerPage() {
       const qIds = new Set(qList.map((q) => q.id));
       setOptions(((os ?? []) as Option[]).filter((o) => qIds.has(o.question_id)));
 
-      if (
+      const done =
         typeof window !== "undefined" &&
-        window.localStorage.getItem(`survey_done_${s.id}`)
-      ) {
+        !!window.localStorage.getItem(`survey_done_${s.id}`);
+      if (done) {
         setAlreadyDone(true);
+        draftBaseRef.current = JSON.stringify({
+          mbti: "",
+          q2: null,
+          q3: [],
+          q4: [],
+          q5: "",
+        } satisfies ClassicDraft);
+      } else {
+        // 途中保存があれば復元する（選択肢が消えていたらその分は除く）
+        const draft = loadSurveyDraft<ClassicDraft>(s.id);
+        const validIds = new Set(
+          ((os ?? []) as Option[]).map((o) => o.id)
+        );
+        const initial: ClassicDraft = draft
+          ? {
+              mbti:
+                draft.mbti === "不明・未診断" ||
+                (MBTI_TYPES as readonly string[]).includes(draft.mbti)
+                  ? draft.mbti
+                  : "",
+              q2:
+                draft.q2 != null && validIds.has(draft.q2)
+                  ? draft.q2
+                  : null,
+              q3: (draft.q3 ?? []).filter((id) => validIds.has(id)),
+              q4: (draft.q4 ?? []).filter((id) => validIds.has(id)),
+              q5: typeof draft.q5 === "string" ? draft.q5 : "",
+            }
+          : { mbti: "", q2: null, q3: [], q4: [], q5: "" };
+        setMbti(initial.mbti);
+        setQ2(initial.q2);
+        setQ3(initial.q3);
+        setQ4(initial.q4);
+        setQ5(initial.q5);
+        if (
+          draft &&
+          (initial.mbti ||
+            initial.q2 != null ||
+            initial.q3.length > 0 ||
+            initial.q4.length > 0 ||
+            initial.q5)
+        ) {
+          setRestoredDraft(true);
+        }
+        draftBaseRef.current = JSON.stringify(initial);
       }
       setLoading(false);
     })();
   }, [slug]);
+
+  // 答えたところまでをこの端末に自動保存する（送信するまで集計には入らない）
+  useEffect(() => {
+    if (!survey || loading || alreadyDone || draftBaseRef.current == null)
+      return;
+    const current: ClassicDraft = { mbti, q2, q3, q4, q5 };
+    const snapshot = JSON.stringify(current);
+    if (snapshot === draftBaseRef.current) return;
+    draftBaseRef.current = snapshot;
+    if (mbti || q2 != null || q3.length > 0 || q4.length > 0 || q5) {
+      saveSurveyDraft(survey.id, current);
+    } else {
+      clearSurveyDraft(survey.id);
+      setRestoredDraft(false);
+    }
+  }, [survey, loading, alreadyDone, mbti, q2, q3, q4, q5]);
+
+  function clearDraftAndReset() {
+    if (!survey) return;
+    clearSurveyDraft(survey.id);
+    draftBaseRef.current = JSON.stringify({
+      mbti: "",
+      q2: null,
+      q3: [],
+      q4: [],
+      q5: "",
+    } satisfies ClassicDraft);
+    setMbti("");
+    setQ2(null);
+    setQ3([]);
+    setQ4([]);
+    setQ5("");
+    setRestoredDraft(false);
+    setError(null);
+  }
 
   function toggle(list: number[], setList: (v: number[]) => void, id: number, max: number) {
     if (list.includes(id)) {
@@ -136,6 +230,7 @@ export default function SurveyAnswerPage() {
     } catch {
       /* ignore */
     }
+    clearSurveyDraft(survey.id);
     router.push(`/survey/${slug}/results`);
   }
 
@@ -170,6 +265,23 @@ export default function SurveyAnswerPage() {
       ) : (
         <form onSubmit={handleSubmit}>
           {error && <p className="message error">{error}</p>}
+          {restoredDraft ? (
+            <p className="message info">
+              前回途中まで答えた内容を復元しました。答えたところまではこの端末に自動保存されます（送信するまで集計には入りません）。
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={clearDraftAndReset}
+                style={{ marginLeft: 8 }}
+              >
+                途中保存を消して最初から
+              </button>
+            </p>
+          ) : (
+            <p className="note">
+              答えたところまではこの端末に自動保存されます。途中で閉じても、開き直せば続きから答えられます（送信するまで集計には入りません）。
+            </p>
+          )}
 
           <h2>Q1. {labelFor("q1")}（必須）</h2>
           <select value={mbti} onChange={(e) => setMbti(e.target.value)} required>

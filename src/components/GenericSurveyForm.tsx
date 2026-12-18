@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { getAnonId } from "@/lib/anon";
 import { MBTI_TYPES } from "@/lib/constants";
@@ -21,6 +21,20 @@ import {
   type GenericQuestion,
   type GenericSurvey,
 } from "@/lib/genericSurvey";
+import {
+  clearSurveyDraft,
+  loadSurveyDraft,
+  saveSurveyDraft,
+} from "@/lib/surveyDraft";
+
+interface GenericDraft {
+  mbti: string;
+  enneagram: string;
+  reliability: string;
+  selected: number[];
+  freeText: string;
+  page: number;
+}
 
 /**
  * 汎用アンケート回答フォーム。
@@ -62,6 +76,16 @@ export default function GenericSurveyForm({
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [restoredDraft, setRestoredDraft] = useState(false);
+  const draftBaseRef = useRef<string | null>(null);
+  const baseStateRef = useRef<GenericDraft>({
+    mbti: "",
+    enneagram: "",
+    reliability: "",
+    selected: [],
+    freeText: "",
+    page: 0,
+  });
 
   useEffect(() => {
     (async () => {
@@ -77,16 +101,69 @@ export default function GenericSurveyForm({
         p_anon_id: getAnonId(),
       });
       const mine = Array.isArray(data) ? data[0] : null;
-      if (mine) {
-        setIsEdit(true);
-        setMbti(mine.mbti ?? "");
-        setEnneagram(mine.enneagram ?? "");
-        setReliability(mine.reliability ?? "");
-        setSelected(
-          new Set((mine.option_ids ?? []).map((x: number) => Number(x)))
-        );
-        setFreeText(mine.free_text ?? "");
-      }
+      const base: GenericDraft = mine
+        ? {
+            mbti: mine.mbti ?? "",
+            enneagram: mine.enneagram ?? "",
+            reliability: mine.reliability ?? "",
+            selected: (mine.option_ids ?? []).map((x: number) =>
+              Number(x)
+            ),
+            freeText: mine.free_text ?? "",
+            page: 0,
+          }
+        : {
+            mbti: "",
+            enneagram: "",
+            reliability: "",
+            selected: [],
+            freeText: "",
+            page: 0,
+          };
+      if (mine) setIsEdit(true);
+      baseStateRef.current = base;
+
+      // 途中保存があれば、送信済みの内容より優先して復元する
+      const draft = loadSurveyDraft<GenericDraft>(survey.id);
+      const validIds = new Set(
+        structure.options.filter((o) => o.is_published).map((o) => o.id)
+      );
+      const draftSelected = draft
+        ? (draft.selected ?? []).filter((id) => validIds.has(id))
+        : [];
+      const hasDraft = !!(
+        draft &&
+        (draft.mbti ||
+          draft.enneagram ||
+          draft.reliability ||
+          draftSelected.length > 0 ||
+          draft.freeText)
+      );
+      const initial: GenericDraft = hasDraft
+        ? {
+            mbti: draft!.mbti ?? "",
+            enneagram: draft!.enneagram ?? "",
+            reliability: draft!.reliability ?? "",
+            selected: draftSelected,
+            freeText:
+              typeof draft!.freeText === "string" ? draft!.freeText : "",
+            page:
+              typeof draft!.page === "number" && draft!.page >= 0
+                ? Math.floor(draft!.page)
+                : 0,
+          }
+        : base;
+      setMbti(initial.mbti);
+      setEnneagram(initial.enneagram);
+      setReliability(initial.reliability);
+      setSelected(new Set(initial.selected));
+      setFreeText(initial.freeText);
+      setPage(initial.page);
+      if (hasDraft) setRestoredDraft(true);
+      draftBaseRef.current = JSON.stringify({
+        ...initial,
+        selected: [...initial.selected].sort((a, b) => a - b),
+      });
       setLoading(false);
     })();
   }, [survey.id]);
@@ -165,6 +242,48 @@ export default function GenericSurveyForm({
   function selectedCountInPage(p: FormPage): number {
     if (p.big) return selectedCountIn(p.big);
     return p.directOpts.filter((o) => selected.has(o.id)).length;
+  }
+
+  // 答えたところまでをこの端末に自動保存する（送信するまで集計には入らない）
+  useEffect(() => {
+    if (loading || draftBaseRef.current == null) return;
+    const current: GenericDraft = {
+      mbti,
+      enneagram,
+      reliability,
+      selected: [...selected].sort((a, b) => a - b),
+      freeText,
+      page,
+    };
+    const snapshot = JSON.stringify(current);
+    if (snapshot === draftBaseRef.current) return;
+    draftBaseRef.current = snapshot;
+    if (mbti || enneagram || reliability || selected.size > 0 || freeText) {
+      saveSurveyDraft(survey.id, current);
+    } else {
+      clearSurveyDraft(survey.id);
+      setRestoredDraft(false);
+    }
+  }, [loading, survey.id, mbti, enneagram, reliability, selected, freeText, page]);
+
+  function clearDraftAndReset() {
+    clearSurveyDraft(survey.id);
+    const base = baseStateRef.current;
+    draftBaseRef.current = JSON.stringify({
+      ...base,
+      selected: [...base.selected].sort((a, b) => a - b),
+      page: 0,
+    });
+    setMbti(base.mbti);
+    setEnneagram(base.enneagram);
+    setReliability(base.reliability);
+    setSelected(new Set(base.selected));
+    setFreeText(base.freeText);
+    setPage(0);
+    setKeyword("");
+    setConfirming(false);
+    setRestoredDraft(false);
+    setError(null);
   }
 
   function toggleOption(opt: GenericOption) {
@@ -260,6 +379,7 @@ export default function GenericSurveyForm({
     } catch {
       /* ignore */
     }
+    clearSurveyDraft(survey.id);
     router.push(`/survey/${slug}/results`);
   }
 
@@ -425,6 +545,23 @@ export default function GenericSurveyForm({
           {isEdit && (
             <p className="message info">
               回答済みです。内容を変更して再送信できます。
+            </p>
+          )}
+          {restoredDraft ? (
+            <p className="message info">
+              前回途中まで答えた内容を復元しました。答えたところまではこの端末に自動保存されます（送信するまで集計には入りません）。
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={clearDraftAndReset}
+                style={{ marginLeft: 8 }}
+              >
+                途中保存を消して最初から
+              </button>
+            </p>
+          ) : (
+            <p className="note">
+              答えたところまではこの端末に自動保存されます。途中で閉じても、開き直せば続きから答えられます（送信するまで集計には入りません）。
             </p>
           )}
 

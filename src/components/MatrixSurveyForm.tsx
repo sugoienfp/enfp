@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { getAnonId } from "@/lib/anon";
 import { MBTI_TYPES } from "@/lib/constants";
@@ -22,6 +22,19 @@ import {
   type MatrixQuestion,
   type MatrixSurvey,
 } from "@/lib/matrixSurvey";
+import {
+  clearSurveyDraft,
+  loadSurveyDraft,
+  saveSurveyDraft,
+} from "@/lib/surveyDraft";
+
+interface MatrixDraft {
+  mbti: string;
+  enneagram: string;
+  reliability: string;
+  answers: Record<string, number>;
+  page: number;
+}
 
 /**
  * マトリクス型アンケート回答フォーム。
@@ -44,6 +57,15 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
   const [isEdit, setIsEdit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [restoredDraft, setRestoredDraft] = useState(false);
+  const draftBaseRef = useRef<string | null>(null);
+  const baseStateRef = useRef<MatrixDraft>({
+    mbti: "",
+    enneagram: "",
+    reliability: "",
+    answers: {},
+    page: 0,
+  });
 
   useEffect(() => {
     (async () => {
@@ -53,17 +75,65 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
 
       // 既存回答があれば初期値として読み込む（回答変更モード）
       const mine = await loadMyMatrixResponse(survey.id, getAnonId());
+      const baseAnswers: Record<string, number> = {};
       if (mine) {
-        setIsEdit(true);
-        setMbti(mine.mbti ?? "");
-        setEnneagram(mine.enneagram ?? "");
-        setReliability(mine.reliability ?? "");
-        const restored: Record<number, number> = {};
         for (const [k, v] of Object.entries(mine.answers)) {
-          restored[Number(k)] = Number(v);
+          baseAnswers[String(Number(k))] = Number(v);
         }
-        setAnswers(restored);
       }
+      const base: MatrixDraft = {
+        mbti: mine?.mbti ?? "",
+        enneagram: mine?.enneagram ?? "",
+        reliability: mine?.reliability ?? "",
+        answers: baseAnswers,
+        page: 0,
+      };
+      if (mine) setIsEdit(true);
+      baseStateRef.current = base;
+
+      // 途中保存があれば、送信済みの内容より優先して復元する
+      const draft = loadSurveyDraft<MatrixDraft>(survey.id);
+      const validIds = new Set(structure.items.map((it) => it.id));
+      const draftAnswers: Record<string, number> = {};
+      if (draft?.answers) {
+        for (const [k, v] of Object.entries(draft.answers)) {
+          const id = Number(k);
+          const value = Number(v);
+          if (validIds.has(id) && value >= 1 && value <= 4) {
+            draftAnswers[String(id)] = value;
+          }
+        }
+      }
+      const hasDraft = !!(
+        draft &&
+        (draft.mbti ||
+          draft.enneagram ||
+          draft.reliability ||
+          Object.keys(draftAnswers).length > 0)
+      );
+      const initial: MatrixDraft = hasDraft
+        ? {
+            mbti: draft!.mbti ?? "",
+            enneagram: draft!.enneagram ?? "",
+            reliability: draft!.reliability ?? "",
+            answers: draftAnswers,
+            page:
+              typeof draft!.page === "number" && draft!.page >= 0
+                ? Math.floor(draft!.page)
+                : 0,
+          }
+        : base;
+      setMbti(initial.mbti);
+      setEnneagram(initial.enneagram);
+      setReliability(initial.reliability);
+      const restored: Record<number, number> = {};
+      for (const [k, v] of Object.entries(initial.answers)) {
+        restored[Number(k)] = Number(v);
+      }
+      setAnswers(restored);
+      setPage(initial.page);
+      if (hasDraft) setRestoredDraft(true);
+      draftBaseRef.current = JSON.stringify(initial);
       setLoading(false);
     })();
   }, [survey.id]);
@@ -86,6 +156,54 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
       pages.findIndex((p) => p.items.some((it) => answers[it.id] == null)),
     [pages, answers]
   );
+
+  // 答えたところまでをこの端末に自動保存する（送信するまで集計には入らない）
+  useEffect(() => {
+    if (loading || draftBaseRef.current == null) return;
+    const currentAnswers: Record<string, number> = {};
+    for (const [k, v] of Object.entries(answers)) {
+      currentAnswers[String(Number(k))] = Number(v);
+    }
+    const current: MatrixDraft = {
+      mbti,
+      enneagram,
+      reliability,
+      answers: currentAnswers,
+      page,
+    };
+    const snapshot = JSON.stringify(current);
+    if (snapshot === draftBaseRef.current) return;
+    draftBaseRef.current = snapshot;
+    if (
+      mbti ||
+      enneagram ||
+      reliability ||
+      Object.keys(currentAnswers).length > 0
+    ) {
+      saveSurveyDraft(survey.id, current);
+    } else {
+      clearSurveyDraft(survey.id);
+      setRestoredDraft(false);
+    }
+  }, [loading, survey.id, mbti, enneagram, reliability, answers, page]);
+
+  function clearDraftAndReset() {
+    clearSurveyDraft(survey.id);
+    const base = baseStateRef.current;
+    draftBaseRef.current = JSON.stringify({ ...base, page: 0 });
+    setMbti(base.mbti);
+    setEnneagram(base.enneagram);
+    setReliability(base.reliability);
+    const restored: Record<number, number> = {};
+    for (const [k, v] of Object.entries(base.answers)) {
+      restored[Number(k)] = Number(v);
+    }
+    setAnswers(restored);
+    setPage(0);
+    setRestoredDraft(false);
+    setError(null);
+    window.scrollTo({ top: 0 });
+  }
 
   function goToPage(next: number) {
     setPage(Math.max(0, Math.min(next, pageCount - 1)));
@@ -117,6 +235,7 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
     } catch {
       /* ignore */
     }
+    clearSurveyDraft(survey.id);
     router.push(`/survey/${slug}/results`);
   }
 
@@ -146,6 +265,23 @@ export default function MatrixSurveyForm({ survey }: { survey: MatrixSurvey }) {
           {isEdit && (
             <p className="note">
               回答済みです。内容を変更して送信すると上書きされます。
+            </p>
+          )}
+          {restoredDraft ? (
+            <p className="message info">
+              前回途中まで答えた内容を復元しました。答えたところまではこの端末に自動保存されます（送信するまで集計には入りません）。
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={clearDraftAndReset}
+                style={{ marginLeft: 8 }}
+              >
+                途中保存を消して最初から
+              </button>
+            </p>
+          ) : (
+            <p className="note">
+              答えたところまではこの端末に自動保存されます。途中で閉じても、開き直せば続きから答えられます（送信するまで集計には入りません）。
             </p>
           )}
 
