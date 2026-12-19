@@ -91,8 +91,8 @@ export default function SurveyResultsPage() {
   const [q4F, setQ4F] = useState<RankRow[]>([]);
   const [fCount, setFCount] = useState(0);
   const [groupBy, setGroupBy] = useState<string>("mbti");
-  const [groupQ, setGroupQ] = useState<string>("q3");
-  const [groupRows, setGroupRows] = useState<GroupRow[]>([]);
+  const [groupRowsQ3, setGroupRowsQ3] = useState<GroupRow[]>([]);
+  const [groupRowsQ4, setGroupRowsQ4] = useState<GroupRow[]>([]);
   const [q2Scope, setQ2Scope] = useState<string>("official");
   const [q3Scope, setQ3Scope] = useState<RankRow[]>([]);
   const [q4Scope, setQ4Scope] = useState<RankRow[]>([]);
@@ -188,24 +188,37 @@ export default function SurveyResultsPage() {
     if (surveyId == null) return;
     (async () => {
       const supabase = getSupabase();
-      const { data } = await supabase.rpc("survey_group_ranking", {
-        p_survey_id: surveyId,
-        p_qkey: groupQ,
-        p_group_by: groupBy,
-      });
-      setGroupRows((data ?? []) as GroupRow[]);
+      const [r3, r4] = await Promise.all([
+        supabase.rpc("survey_group_ranking", {
+          p_survey_id: surveyId,
+          p_qkey: "q3",
+          p_group_by: groupBy,
+        }),
+        supabase.rpc("survey_group_ranking", {
+          p_survey_id: surveyId,
+          p_qkey: "q4",
+          p_group_by: groupBy,
+        }),
+      ]);
+      setGroupRowsQ3((r3.data ?? []) as GroupRow[]);
+      setGroupRowsQ4((r4.data ?? []) as GroupRow[]);
     })();
-  }, [surveyId, groupBy, groupQ]);
+  }, [surveyId, groupBy]);
 
   const groups = useMemo(() => {
-    const map = new Map<string, GroupRow[]>();
-    for (const r of groupRows) {
-      const arr = map.get(r.group_label) ?? [];
-      arr.push(r);
-      map.set(r.group_label, arr);
+    const map = new Map<string, { q3: GroupRow[]; q4: GroupRow[] }>();
+    for (const r of groupRowsQ3) {
+      const entry = map.get(r.group_label) ?? { q3: [], q4: [] };
+      entry.q3.push(r);
+      map.set(r.group_label, entry);
+    }
+    for (const r of groupRowsQ4) {
+      const entry = map.get(r.group_label) ?? { q3: [], q4: [] };
+      entry.q4.push(r);
+      map.set(r.group_label, entry);
     }
     return [...map.entries()];
-  }, [groupRows]);
+  }, [groupRowsQ3, groupRowsQ4]);
 
   if (loading) return <p>読み込み中…</p>;
   if (genericSurvey) return <GenericSurveyResults survey={genericSurvey} />;
@@ -302,21 +315,6 @@ export default function SurveyResultsPage() {
           </button>
         ))}
       </div>
-      <div className="chip-row">
-        {[
-          ["q3", "ジャンル"],
-          ["q4", "価値観"],
-        ].map(([k, label]) => (
-          <button
-            key={k}
-            type="button"
-            className={groupQ === k ? "chip selected" : "chip"}
-            onClick={() => setGroupQ(k)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
       {groups.length === 0 ? (
         <p className="note">
           まだ回答がありません。
@@ -325,9 +323,12 @@ export default function SurveyResultsPage() {
         groups.map(([g, rows]) => (
           <div key={g} className="card">
             <strong>
-              {g}（{rows[0].respondents}人）
+              {g}（{(rows.q3[0] ?? rows.q4[0])?.respondents ?? 0}人）
             </strong>
-            <Bars rows={rows.slice(0, 5)} />
+            <h3>ジャンル（物理的なカテゴリ）</h3>
+            <Bars rows={rows.q3.slice(0, 5)} />
+            <h3>価値観</h3>
+            <Bars rows={rows.q4.slice(0, 5)} />
           </div>
         ))
       )}
