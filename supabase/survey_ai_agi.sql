@@ -68,22 +68,22 @@ insert into survey_questions (survey_id, qkey, label, qtype, required, max_choic
 select id, 'c3', 'C3. 前問で想定した程度の代替が、今後何年以内に起こると思いますか？', 'single', true, null, 12, false, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'c4_job', 'C4（職業）. 現在、自分の業界でAIは活用されていますか？', 'single', true, null, 13, false, null from surveys where slug = 'ai-agi'
+select id, 'c4_student', 'C4. 現在、学生時代の専攻分野でAIは活用されていますか？', 'single', true, null, 13, false, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'c5_job', 'C5（職業）. 自分の業界におけるAI活用について、どのように感じていますか？', 'single', true, null, 14, false, null from surveys where slug = 'ai-agi'
+select id, 'c5_student', 'C5. 学生時代の専攻分野におけるAI活用について、どのように感じていますか？', 'single', true, null, 14, false, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'c6_job', 'C6（職業）. 自分の業界全体が、今後AIによって大幅に代替される（ギュられる）と思いますか？', 'single', true, null, 15, false, null from surveys where slug = 'ai-agi'
+select id, 'c6_student', 'C6. 学生時代の専攻分野全体が、今後AIによって大幅に代替される（ギュられる）と思いますか？', 'single', true, null, 15, false, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'c4_student', 'C4（学生）. 現在、自分の専攻分野でAIは活用されていますか？', 'single', true, null, 16, false, null from surveys where slug = 'ai-agi'
+select id, 'c4_job', 'C4''. 現在、自分の職業の業界でAIは活用されていますか？', 'single', true, null, 16, false, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'c5_student', 'C5（学生）. 自分の専攻分野におけるAI活用について、どのように感じていますか？', 'single', true, null, 17, false, null from surveys where slug = 'ai-agi'
+select id, 'c5_job', 'C5''. 自分の職業の業界におけるAI活用について、どのように感じていますか？', 'single', true, null, 17, false, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'c6_student', 'C6（学生）. 自分の専攻分野全体が、今後AIによって大幅に代替される（ギュられる）と思いますか？', 'single', true, null, 18, false, null from surveys where slug = 'ai-agi'
+select id, 'c6_job', 'C6''. 自分の職業の業界全体が、今後AIによって大幅に代替される（ギュられる）と思いますか？', 'single', true, null, 18, false, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
 select id, 'q1', 'Q1. AGIはいつ実現すると思いますか？', 'single', true, null, 19, false, '用語説明：幅広い知的活動において、人間に匹敵する能力を持つ人工知能。
@@ -819,203 +819,203 @@ from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'a
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '広く活用されており、欠かせない存在になっている', 1, 'essential', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '多くの場面で活用されている', 2, 'many', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '一部で活用されている', 3, 'some', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'ほとんど活用されていない', 4, 'little', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '全く活用されていない', 5, 'none', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '分からない', 6, 'unknown', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '該当しない', 7, 'not_applicable', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '選択肢にない（自由記述）', 8, 'not_in_options', false, true, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '非常に肯定的', 1, 'very_positive', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'やや肯定的', 2, 'somewhat_positive', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '肯定的な面と否定的な面の両方がある', 3, 'both', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '特に何も感じない', 4, 'neutral', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'やや否定的', 5, 'somewhat_negative', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '非常に否定的', 6, 'very_negative', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '分からない', 7, 'unknown', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '選択肢にない（自由記述）', 8, 'not_in_options', false, true, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '強くそう思う', 1, 'strongly_agree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'ややそう思う', 2, 'somewhat_agree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'どちらともいえない', 3, 'neither', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'あまりそう思わない', 4, 'somewhat_disagree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '全くそう思わない', 5, 'strongly_disagree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '分からない', 6, 'unknown', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '該当しない', 7, 'not_applicable', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '回答したくない', 8, 'decline', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '選択肢にない（自由記述）', 9, 'not_in_options', false, true, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '広く活用されており、欠かせない存在になっている', 1, 'essential', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '多くの場面で活用されている', 2, 'many', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '一部で活用されている', 3, 'some', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'ほとんど活用されていない', 4, 'little', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '全く活用されていない', 5, 'none', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '分からない', 6, 'unknown', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '該当しない', 7, 'not_applicable', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '選択肢にない（自由記述）', 8, 'not_in_options', false, true, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c4_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '非常に肯定的', 1, 'very_positive', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'やや肯定的', 2, 'somewhat_positive', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '肯定的な面と否定的な面の両方がある', 3, 'both', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '特に何も感じない', 4, 'neutral', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'やや否定的', 5, 'somewhat_negative', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '非常に否定的', 6, 'very_negative', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '分からない', 7, 'unknown', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '選択肢にない（自由記述）', 8, 'not_in_options', false, true, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '強くそう思う', 1, 'strongly_agree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'ややそう思う', 2, 'somewhat_agree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'どちらともいえない', 3, 'neither', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, 'あまりそう思わない', 4, 'somewhat_disagree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '全くそう思わない', 5, 'strongly_disagree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '分からない', 6, 'unknown', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '該当しない', 7, 'not_applicable', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '回答したくない', 8, 'decline', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '選択肢にない（自由記述）', 9, 'not_in_options', false, true, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_student'
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '既に実現している', 1, 'already', false, false, true
@@ -1511,7 +1511,7 @@ where s.id = q.survey_id and s.slug = 'ai-agi'
   and q.qkey in ('c4', 'c5', 'c6')
   and not exists (select 1 from survey_answers a where a.question_id = q.id);
 
--- 働いている人かどうか（C4〜C6職業編の対象判定）。
+-- 働いている人かどうか（C4'〜C6'職業編の対象判定）。
 -- 職業が未回答/非公開のみなら判定できないため対象に含める
 create or replace function form_is_worker(p_sel jsonb)
 returns boolean
@@ -1527,17 +1527,15 @@ language sql immutable as $$
   end;
 $$;
 
--- 学生かどうか（C4〜C6学生編の対象判定）。職業が未回答/非公開のみなら対象に含める
-create or replace function form_is_student(p_sel jsonb)
+-- 学生時代の専攻があるかどうか（C4〜C6の対象判定）。
+-- 大学・大学院の在籍経験（現在・卒業・中退）がある人だけが対象
+create or replace function form_has_major(p_sel jsonb)
 returns boolean
 language sql immutable as $$
-  select case
-    when p_sel -> 'a2' is null
-      or jsonb_array_length(p_sel -> 'a2') = 0 then true
-    when p_sel -> 'a2' @> '["private"]'::jsonb then true
-    else p_sel -> 'a2' @> '["student"]'::jsonb
-  end;
+  select coalesce(p_sel -> 'a5_gate' ->> 0, '')
+    in ('enrolled', 'graduated', 'dropped_out');
 $$;
+drop function if exists form_is_student(jsonb);
 
 
 drop function if exists form_is_worker_or_student(jsonb);
@@ -1556,9 +1554,9 @@ language sql immutable as $$
     when 'c6_job' then form_is_worker(p_sel)
     when 'c5_job' then form_is_worker(p_sel)
       and coalesce(p_sel -> 'c4_job' ->> 0, '') in ('essential', 'many', 'some')
-    when 'c4_student' then form_is_student(p_sel)
-    when 'c6_student' then form_is_student(p_sel)
-    when 'c5_student' then form_is_student(p_sel)
+    when 'c4_student' then form_has_major(p_sel)
+    when 'c6_student' then form_has_major(p_sel)
+    when 'c5_student' then form_has_major(p_sel)
       and coalesce(p_sel -> 'c4_student' ->> 0, '') in ('essential', 'many', 'some')
     when 'q18_1' then coalesce(p_sel -> 'q18' ->> 0, '')
       in ('changed_greatly', 'changed_somewhat')

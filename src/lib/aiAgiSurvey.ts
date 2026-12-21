@@ -51,7 +51,7 @@ export function selectedKeys(answers: FormAnswers, qkey: string): string[] {
   return a && "options" in a ? a.options : [];
 }
 
-/** 働いている人かどうか（C4〜C6職業編の対象判定）。
+/** 働いている人かどうか（C4'〜C6'職業編の対象判定）。
  *  職業が未回答/非公開のみの場合は判定できないので対象に含め、「該当しない」で答えられるようにする。 */
 const NON_WORK_KEYS = new Set(["homemaker", "unemployed", "student", "private"]);
 export function isWorker(answers: FormAnswers): boolean {
@@ -60,11 +60,11 @@ export function isWorker(answers: FormAnswers): boolean {
   return jobs.some((k) => !NON_WORK_KEYS.has(k));
 }
 
-/** 学生かどうか（C4〜C6学生編の対象判定）。職業が未回答/非公開のみなら対象に含める。 */
-export function isStudent(answers: FormAnswers): boolean {
-  const jobs = selectedKeys(answers, "a2");
-  if (jobs.length === 0 || jobs.includes("private")) return true;
-  return jobs.includes("student");
+/** 学生時代の専攻があるかどうか（C4〜C6の対象判定）。
+ *  大学・大学院の在籍経験（現在・卒業・中退）がある人だけが対象。 */
+export function hasMajor(answers: FormAnswers): boolean {
+  const gate = selectedKeys(answers, "a5_gate")[0];
+  return gate === "enrolled" || gate === "graduated" || gate === "dropped_out";
 }
 
 /** 条件分岐: その設問が現在の回答で表示対象かどうか */
@@ -91,11 +91,11 @@ export function isApplicable(qkey: string, answers: FormAnswers): boolean {
     }
     case "c4_student":
     case "c6_student":
-      return isStudent(answers);
+      return hasMajor(answers);
     case "c5_student": {
       const c4 = selectedKeys(answers, "c4_student")[0];
       return (
-        isStudent(answers) &&
+        hasMajor(answers) &&
         (c4 === "essential" || c4 === "many" || c4 === "some")
       );
     }
