@@ -1919,6 +1919,7 @@ declare
   v_answered bigint;
   v_suppress boolean;
   v_has_filters boolean;
+  v_hide_job boolean;
 begin
   if not exists (select 1 from surveys where id = p_survey_id and kind = 'form') then
     raise exception 'アンケートが見つかりません';
@@ -1984,6 +1985,27 @@ begin
     where r.sel -> 'a3' @> jsonb_build_array(o.okey)
   ) c on true
   where q.survey_id = p_survey_id and q.qkey = 'a3';
+
+  -- 職業の内訳は、回答が30件集まるまで非公開（MBTI別は1人から表示）
+  v_hide_job := v_total_all < 30;
+  if v_hide_job and (
+    p_group_by = 'a2'
+    or (jsonb_typeof(p_filters -> 'a2') = 'array'
+        and jsonb_array_length(p_filters -> 'a2') > 0)
+  ) then
+    return jsonb_build_object(
+      'total_all', v_total_all,
+      'total', v_total_all,
+      'mbti_counts', v_mbti_counts,
+      'job_hidden', true,
+      'groups', jsonb_build_array(jsonb_build_object(
+        'key', '__hidden_job__',
+        'respondents', v_total_all,
+        'suppressed', true,
+        'questions', '[]'::jsonb
+      ))
+    );
+  end if;
 
   -- 絞り込み適用
   delete from _form_resp r
@@ -2085,8 +2107,18 @@ begin
           ) t;
         end if;
 
+        if v_hide_job and v_q.qkey = 'a2' then
+          select coalesce(jsonb_agg(
+            jsonb_build_object('key', o.okey, 'label', o.label, 'count', 0)
+            order by o.sort_order), '[]'::jsonb)
+          into v_options
+          from survey_options o
+          where o.question_id = v_q.id and o.is_published;
+        end if;
+
         v_questions := v_questions || jsonb_build_object(
           'qkey', v_q.qkey,
+          'suppressed', v_hide_job and v_q.qkey = 'a2',
           'applicable', v_applicable,
           'answered', v_answered,
           'unanswered', v_applicable - v_answered,
@@ -2109,6 +2141,7 @@ begin
     'total_all', v_total_all,
     'total', v_total,
     'mbti_counts', v_mbti_counts,
+    'job_hidden', v_hide_job,
     'groups', v_groups
   );
 end;

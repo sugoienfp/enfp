@@ -29,6 +29,7 @@ interface AggSlider {
 }
 interface AggQuestion {
   qkey: string;
+  suppressed?: boolean;
   applicable: number;
   answered: number;
   unanswered: number;
@@ -46,6 +47,7 @@ interface AggResult {
   total_all: number;
   total: number;
   mbti_counts: { key: string; count: number }[];
+  job_hidden?: boolean;
   groups: AggGroup[];
 }
 
@@ -75,6 +77,13 @@ function QuestionAggregate({
   agg: AggQuestion;
   compact?: boolean;
 }) {
+  if (agg.suppressed) {
+    return (
+      <p className="note">
+        職業の内訳は、回答が30件集まるまで非公開です。
+      </p>
+    );
+  }
   const denom = agg.answered;
   return (
     <div>
@@ -238,6 +247,7 @@ export default function AiAgiSurveyResults({
 
   function groupLabel(key: string): string {
     if (key === "__none__") return "対象外・未回答";
+    if (key === "__hidden_job__") return "職業別（非公開中）";
     if (view === "mbti") {
       return key === "unknown" ? "不明・未診断" : key;
     }
@@ -293,7 +303,7 @@ export default function AiAgiSurveyResults({
       <details className="card">
         <summary>属性で絞り込む</summary>
         <div className="form-filter-grid">
-          {FILTER_QUESTIONS.map((qk) => {
+          {FILTER_QUESTIONS.filter((qk) => !(qk === "a2" && result?.job_hidden)).map((qk) => {
             const q = questionByKey.get(qk)!;
             return (
               <label key={qk}>
@@ -357,7 +367,7 @@ export default function AiAgiSurveyResults({
                 value={groupBy}
                 onChange={(e) => setGroupBy(e.target.value)}
               >
-                {Object.entries(GROUP_LABELS).map(([k, label]) => (
+                {Object.entries(GROUP_LABELS).filter(([k]) => !(k === "a2" && result?.job_hidden)).map(([k, label]) => (
                   <option key={k} value={k}>
                     {label}
                   </option>
@@ -448,7 +458,9 @@ export default function AiAgiSurveyResults({
               </strong>
               {g.suppressed ? (
                 <p className="note">
-                  回答者がいないため、内訳を表示していません。
+                  {g.key === "__hidden_job__"
+                    ? "職業別集計は、回答が30件集まるまで非公開です。"
+                    : "回答者がいないため、内訳を表示していません。"}
                 </p>
               ) : g.questions[0] ? (
                 <>
