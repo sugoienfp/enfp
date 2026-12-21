@@ -1988,20 +1988,26 @@ begin
   ) c on true
   where q.survey_id = p_survey_id and q.qkey = 'a3';
 
-  -- 職業の内訳は、回答が30件集まるまで非公開（MBTI別は1人から表示）
+  -- 職業と大学の専攻の内訳は、回答が30件集まるまで非公開（MBTI別は1人から表示）
   v_hide_job := v_total_all < 30;
   if v_hide_job and (
-    p_group_by = 'a2'
+    p_group_by in ('a2', 'a5')
     or (jsonb_typeof(p_filters -> 'a2') = 'array'
         and jsonb_array_length(p_filters -> 'a2') > 0)
+    or (jsonb_typeof(p_filters -> 'a5') = 'array'
+        and jsonb_array_length(p_filters -> 'a5') > 0)
   ) then
     return jsonb_build_object(
       'total_all', v_total_all,
       'total', v_total_all,
       'mbti_counts', v_mbti_counts,
       'job_hidden', true,
+      'major_hidden', true,
       'groups', jsonb_build_array(jsonb_build_object(
-        'key', '__hidden_job__',
+        'key', case when p_group_by = 'a5'
+          or (jsonb_typeof(p_filters -> 'a5') = 'array'
+              and jsonb_array_length(p_filters -> 'a5') > 0)
+          then '__hidden_major__' else '__hidden_job__' end,
         'respondents', v_total_all,
         'suppressed', true,
         'questions', '[]'::jsonb
@@ -2025,6 +2031,7 @@ begin
       'total', v_total_all,
       'mbti_counts', v_mbti_counts,
       'job_hidden', v_hide_job,
+      'major_hidden', v_hide_job,
       'groups', jsonb_build_array(jsonb_build_object(
         'key', '__blocked_cross__',
         'respondents', v_total_all,
@@ -2134,7 +2141,7 @@ begin
           ) t;
         end if;
 
-        v_q_suppressed := (v_hide_job and v_q.qkey = 'a2')
+        v_q_suppressed := (v_hide_job and v_q.qkey in ('a2', 'a5'))
           or (p_group_by = 'a3' and v_q.qkey in ('a1', 'a2'))
           or (p_group_by in ('a1', 'a2') and v_q.qkey = 'a3');
         if v_q_suppressed then
@@ -2151,6 +2158,7 @@ begin
           'suppressed', v_q_suppressed,
           'suppressed_reason', case
             when v_hide_job and v_q.qkey = 'a2' then 'job_hidden'
+            when v_hide_job and v_q.qkey = 'a5' then 'major_hidden'
             when v_q_suppressed then 'cross'
             else null end,
           'applicable', v_applicable,
@@ -2176,6 +2184,7 @@ begin
     'total', v_total,
     'mbti_counts', v_mbti_counts,
     'job_hidden', v_hide_job,
+    'major_hidden', v_hide_job,
     'groups', v_groups
   );
 end;

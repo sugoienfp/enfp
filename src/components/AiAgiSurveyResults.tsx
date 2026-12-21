@@ -49,6 +49,7 @@ interface AggResult {
   total: number;
   mbti_counts: { key: string; count: number }[];
   job_hidden?: boolean;
+  major_hidden?: boolean;
   groups: AggGroup[];
 }
 
@@ -83,7 +84,9 @@ function QuestionAggregate({
       <p className="note">
         {agg.suppressed_reason === "cross"
           ? "MBTIと年齢・職業は結び付けて表示しません。"
-          : "職業の内訳は、回答が30件集まるまで非公開です。"}
+          : agg.suppressed_reason === "major_hidden"
+            ? "大学の専攻の内訳は、回答が30件集まるまで非公開です。"
+            : "職業の内訳は、回答が30件集まるまで非公開です。"}
       </p>
     );
   }
@@ -220,7 +223,7 @@ export default function AiAgiSurveyResults({
           setOverall(await fetchAgg(null, null));
         } else {
           setGroupResult(
-            await fetchAgg(view === "mbti" ? "a3" : groupBy, focusQkey)
+            await fetchAgg(view === "mbti" ? "a3" : groupBy, null)
           );
         }
       } catch (e) {
@@ -228,7 +231,7 @@ export default function AiAgiSurveyResults({
       }
       setLoading(false);
     })();
-  }, [view, groupBy, focusQkey, fetchAgg]);
+  }, [view, groupBy, fetchAgg]);
 
   const result = view === "overall" ? overall : groupResult;
   const focusQuestion = questionByKey.get(focusQkey)!;
@@ -251,6 +254,7 @@ export default function AiAgiSurveyResults({
   function groupLabel(key: string): string {
     if (key === "__none__") return "対象外・未回答";
     if (key === "__hidden_job__") return "職業別（非公開中）";
+    if (key === "__hidden_major__") return "専攻別（非公開中）";
     if (key === "__blocked_cross__") return "表示できません";
     if (view === "mbti") {
       return key === "unknown" ? "不明・未診断" : key;
@@ -310,6 +314,7 @@ export default function AiAgiSurveyResults({
           {FILTER_QUESTIONS.filter(
             (qk) =>
               !(qk === "a2" && result?.job_hidden) &&
+              !(qk === "a5" && result?.major_hidden) &&
               !(view === "mbti" && (qk === "a1" || qk === "a2")) &&
               !(filters.a3 && (qk === "a1" || qk === "a2")) &&
               !((filters.a1 || filters.a2) && qk === "a3")
@@ -377,7 +382,7 @@ export default function AiAgiSurveyResults({
                 value={groupBy}
                 onChange={(e) => setGroupBy(e.target.value)}
               >
-                {Object.entries(GROUP_LABELS).filter(([k]) => !(k === "a2" && result?.job_hidden)).map(([k, label]) => (
+                {Object.entries(GROUP_LABELS).filter(([k]) => !(k === "a2" && result?.job_hidden) && !(k === "a5" && result?.major_hidden)).map(([k, label]) => (
                   <option key={k} value={k}>
                     {label}
                   </option>
@@ -386,10 +391,15 @@ export default function AiAgiSurveyResults({
             </label>
           )}
           <label>
-            設問
+            設問へジャンプ
             <select
               value={focusQkey}
-              onChange={(e) => setFocusQkey(e.target.value)}
+              onChange={(e) => {
+                setFocusQkey(e.target.value);
+                document
+                  .querySelector(`[id$="-${e.target.value}"]`)
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
             >
               {AI_AGI_QUESTIONS.map((q) => (
                 <option key={q.key} value={q.key}>
@@ -450,10 +460,9 @@ export default function AiAgiSurveyResults({
       {!loading && view !== "overall" && groupResult && groupResult.total_all > 0 && (
         <>
           <h2>
-            {focusQuestion.code}. {focusQuestion.title}
-            {view === "mbti" ? "（MBTIタイプ別）" : `（${GROUP_LABELS[groupBy]}）`}
+            {view === "mbti" ? "MBTIタイプ別" : GROUP_LABELS[groupBy]}
+            （スクロールで全設問が見えます）
           </h2>
-          <p className="note">{focusQuestion.label}</p>
           {(groupBy === "a2" || groupBy === "a5" || groupBy === "b1" || groupBy === "b2") &&
             view === "attribute" && (
               <p className="note">
@@ -463,39 +472,56 @@ export default function AiAgiSurveyResults({
           {orderedGroups.length === 0 && <p>まだ回答がありません。</p>}
           {orderedGroups.map((g) => (
             <div key={g.key} className="card">
-              <strong>
+              <h3 style={{ marginTop: 0 }}>
                 {groupLabel(g.key)}（{g.respondents}人）
-              </strong>
+              </h3>
               {g.suppressed ? (
                 <p className="note">
                   {g.key === "__hidden_job__"
                     ? "職業別集計は、回答が30件集まるまで非公開です。"
-                    : g.key === "__blocked_cross__"
-                      ? "MBTIと年齢・職業は結び付けて表示しません。"
-                      : "回答者がいないため、内訳を表示していません。"}
+                    : g.key === "__hidden_major__"
+                      ? "専攻別集計は、回答が30件集まるまで非公開です。"
+                      : g.key === "__blocked_cross__"
+                        ? "MBTIと年齢・職業は結び付けて表示しません。"
+                        : "回答者がいないため、内訳を表示していません。"}
                 </p>
-              ) : g.questions[0] ? (
+              ) : (
                 <>
                   {g.respondents < 30 && (
                     <p className="note">
                       サンプル数が少ない（{g.respondents}人）ため参考程度に。
                     </p>
                   )}
-                  <QuestionAggregate
-                    question={focusQuestion}
-                    agg={g.questions[0]}
-                  />
+                  {AI_AGI_SECTIONS.map((section) => (
+                    <div key={section.id}>
+                      <h4>{section.title}</h4>
+                      {AI_AGI_QUESTIONS.filter(
+                        (q) => q.section === section.id
+                      ).map((q) => {
+                        const agg = g.questions.find((x) => x.qkey === q.key);
+                        if (!agg) return null;
+                        return (
+                          <div
+                            key={q.key}
+                            id={`agg-${g.key}-${q.key}`}
+                            style={{ marginBottom: 16 }}
+                          >
+                            <strong>
+                              {q.code}. {q.title}
+                            </strong>
+                            <p className="note">{q.label}</p>
+                            <QuestionAggregate question={q} agg={agg} />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
                 </>
-              ) : null}
+              )}
             </div>
           ))}
         </>
       )}
-
-      <p className="note" style={{ marginTop: 16 }}>
-        {SURVEY_DISCLAIMER}
-        タイプや属性と回答の間に因果関係があることを示すものではありません。AGIピルに関する総合スコアは設けず、実現時期の予測・リスク認識・人生設計への影響などを個別に比較できるようにしています。
-      </p>
     </div>
   );
 }
