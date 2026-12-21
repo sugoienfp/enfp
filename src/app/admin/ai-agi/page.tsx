@@ -9,7 +9,17 @@ import { AI_AGI_SLUG, questionByKey } from "@/lib/aiAgiSurvey";
 interface FreeTextRow {
   qkey: string;
   mbti: string | null;
+  job: string;
+  age: string;
   text: string;
+  createdAt: string;
+}
+
+interface RespondentRow {
+  id: number;
+  mbti: string | null;
+  job: string;
+  age: string;
   createdAt: string;
 }
 
@@ -23,6 +33,7 @@ export default function AdminAiAgiPage() {
   const [loading, setLoading] = useState(true);
   const [respondents, setRespondents] = useState(0);
   const [freeTexts, setFreeTexts] = useState<FreeTextRow[]>([]);
+  const [respondentRows, setRespondentRows] = useState<RespondentRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -70,6 +81,54 @@ export default function AdminAiAgiPage() {
       );
       const respById = new Map(responses.map((r) => [r.id, r]));
       const questionIds = [...qkeyById.keys()];
+      // 管理画面ではMBTI・職業・年齢を結び付けて表示する（公開集計では結び付けない）
+      const attrQids = (questions ?? [])
+        .filter((q) => q.qkey === "a1" || q.qkey === "a2")
+        .map((q) => q.id);
+      const attrByResp = new Map<number, { job: string[]; age: string }>();
+      if (attrQids.length > 0) {
+        const [{ data: attrOptions }, attrAnswers] = await Promise.all([
+          supabase
+            .from("survey_options")
+            .select("id, label")
+            .in("question_id", attrQids),
+          fetchAllRows<{
+            response_id: number;
+            question_id: number;
+            option_id: number | null;
+          }>(() =>
+            supabase
+              .from("survey_answers")
+              .select("response_id, question_id, option_id")
+              .in("question_id", attrQids)
+              .not("option_id", "is", null)
+              .order("id")
+          ),
+        ]);
+        const labelByOption = new Map(
+          ((attrOptions ?? []) as { id: number; label: string }[]).map(
+            (o) => [o.id, o.label]
+          )
+        );
+        for (const a of attrAnswers) {
+          const entry = attrByResp.get(a.response_id) ?? { job: [], age: "" };
+          const label = a.option_id ? labelByOption.get(a.option_id) : null;
+          if (label) {
+            if (qkeyById.get(a.question_id) === "a2") entry.job.push(label);
+            else entry.age = label;
+          }
+          attrByResp.set(a.response_id, entry);
+        }
+      }
+      setRespondentRows(
+        responses.map((r) => ({
+          id: r.id,
+          mbti: r.mbti,
+          job: attrByResp.get(r.id)?.job.join("、") || "（未回答）",
+          age: attrByResp.get(r.id)?.age || "（未回答）",
+          createdAt: r.created_at,
+        }))
+      );
       if (questionIds.length > 0) {
         const answers = await fetchAllRows<{
           response_id: number;
@@ -89,6 +148,8 @@ export default function AdminAiAgiPage() {
             .map((a) => ({
               qkey: qkeyById.get(a.question_id) ?? "",
               mbti: respById.get(a.response_id)?.mbti ?? null,
+              job: attrByResp.get(a.response_id)?.job.join("、") || "（未回答）",
+              age: attrByResp.get(a.response_id)?.age || "（未回答）",
               text: a.text_value as string,
               createdAt: respById.get(a.response_id)?.created_at ?? "",
             }))
@@ -138,6 +199,20 @@ export default function AdminAiAgiPage() {
         <Link href={`/survey/${AI_AGI_SLUG}/results`}>集計ページ</Link>
       </p>
 
+      <h2>回答者一覧（管理者のみ・MBTIと職業・年齢を結び付けて表示）</h2>
+      {respondentRows.length === 0 && <p className="note">まだいません。</p>}
+      {respondentRows.map((r) => (
+        <div key={r.id} className="card">
+          <strong>{r.mbti ?? "MBTI不明"}</strong>／職業：{r.job}／年齢：{r.age}
+          <span className="note">
+            {"　"}
+            {new Date(r.createdAt).toLocaleString("ja-JP", {
+              timeZone: "Asia/Tokyo",
+            })}
+          </span>
+        </div>
+      ))}
+
       <h2>自由記述（管理者のみ・{freeTexts.length}件）</h2>
       {freeTexts.length === 0 && <p className="note">まだありません。</p>}
       {[...grouped.entries()].map(([qkey, rows]) => {
@@ -150,7 +225,7 @@ export default function AdminAiAgiPage() {
             {rows.map((f, i) => (
               <div key={i} className="card">
                 <p className="note">
-                  {f.mbti ?? "MBTI不明"}
+                  {f.mbti ?? "MBTI不明"}／職業：{f.job}／年齢：{f.age}
                   {f.createdAt &&
                     `／${new Date(f.createdAt).toLocaleString("ja-JP", {
                       timeZone: "Asia/Tokyo",

@@ -78,6 +78,7 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
   const [currentKey, setCurrentKey] = useState<string>(AI_AGI_QUESTIONS[0].key);
   const [confirming, setConfirming] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [missingOnly, setMissingOnly] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [restoredDraft, setRestoredDraft] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -178,9 +179,25 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
       return;
     }
     setError(null);
+    if (missingOnly) {
+      // 未回答の必須設問だけを順に巡回し、全部埋まったら確認画面へ
+      const rest = missing.filter((q) => q.key !== current.key);
+      if (rest.length > 0) {
+        setCurrentKey(rest[0].key);
+      } else {
+        setMissingOnly(false);
+        setConfirming(true);
+      }
+      window.scrollTo({ top: 0 });
+      return;
+    }
     const next = applicable[currentIndex + 1];
     if (next) {
       setCurrentKey(next.key);
+    } else if (missing.length > 0) {
+      // 最後まで来て未回答が残っていたら、未回答の設問だけに戻る
+      setMissingOnly(true);
+      setCurrentKey(missing[0].key);
     } else {
       setConfirming(true);
     }
@@ -189,7 +206,10 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
 
   function goBack() {
     setError(null);
-    if (confirming) {
+    if (missingOnly) {
+      setMissingOnly(false);
+      setConfirming(true);
+    } else if (confirming) {
       setConfirming(false);
       setCurrentKey(applicable[applicable.length - 1].key);
     } else if (currentIndex > 0) {
@@ -200,6 +220,7 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
 
   function jumpTo(qkey: string) {
     setConfirming(false);
+    setMissingOnly(true);
     setCurrentKey(qkey);
     setError(null);
     window.scrollTo({ top: 0 });
@@ -299,6 +320,12 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
         <p className="message info">
           回答済みです。内容を変更して再送信できます。{" "}
           <Link href={`/survey/${survey.slug}/results`}>集計を見る</Link>
+        </p>
+      )}
+      {missingOnly && !confirming && (
+        <p className="message info">
+          未回答の必須設問だけを表示しています（残り{missing.length}件）。
+          答え終わると確認画面に戻ります。
         </p>
       )}
       {restoredDraft && (
