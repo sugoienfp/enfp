@@ -263,18 +263,24 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
     return (
       <div className="form-survey">
         <h1>アンケート回答ありがとうございました！</h1>
-        <p>
-          匿名参加可のLINEオープンチャットです！いつ抜けてもokなので悩んだら入ってね〜
-        </p>
-        <p>
+        <div className="line-invite">
+          <p className="line-invite-title">
+            AI・シンギュラリティについて話す
+            <br />
+            LINEオープンチャット
+          </p>
+          <p className="line-invite-text">
+            匿名参加可です！いつ抜けてもokなので悩んだら入ってね〜
+          </p>
           <a
+            className="line-invite-button"
             href="https://line.me/ti/g2/lXU5_t_KWUfPlG73cdSgV3qi1jCVKews1VsPZA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
             target="_blank"
             rel="noopener noreferrer"
           >
-            オープンチャット「シンギュラリティの話をしたり」
+            オープンチャット「シンギュラリティの話をしたり」に入る
           </a>
-        </p>
+        </div>
         <p>
           <Link href={`/survey/${survey.slug}/results`}>集計を見る</Link>
         </p>
