@@ -102,7 +102,7 @@ function QuestionAggregate({
       )}
       {question.type === "text" ? (
         <p className="note">
-          自由記述の回答：{agg.answered}件（内容は非公開・管理者のみ閲覧）
+          自由記述の回答：{agg.answered}件（内容はここには表示せず、後から紹介の形で公開することがあります）
         </p>
       ) : (
         <>
