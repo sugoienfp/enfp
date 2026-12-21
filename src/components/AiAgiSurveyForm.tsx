@@ -334,7 +334,7 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
                       <input
                         type="text"
                         className="gs-free-text"
-                        placeholder="サービス名を入力（任意）"
+                        placeholder="自由に書いてください（任意）"
                         maxLength={500}
                         value={
                           currentAnswer && "options" in currentAnswer
