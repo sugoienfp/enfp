@@ -30,6 +30,7 @@ interface AggSlider {
 interface AggQuestion {
   qkey: string;
   suppressed?: boolean;
+  suppressed_reason?: string | null;
   applicable: number;
   answered: number;
   unanswered: number;
@@ -80,7 +81,9 @@ function QuestionAggregate({
   if (agg.suppressed) {
     return (
       <p className="note">
-        職業の内訳は、回答が30件集まるまで非公開です。
+        {agg.suppressed_reason === "cross"
+          ? "MBTIと年齢・職業は結び付けて表示しません。"
+          : "職業の内訳は、回答が30件集まるまで非公開です。"}
       </p>
     );
   }
@@ -248,6 +251,7 @@ export default function AiAgiSurveyResults({
   function groupLabel(key: string): string {
     if (key === "__none__") return "対象外・未回答";
     if (key === "__hidden_job__") return "職業別（非公開中）";
+    if (key === "__blocked_cross__") return "表示できません";
     if (view === "mbti") {
       return key === "unknown" ? "不明・未診断" : key;
     }
@@ -303,7 +307,13 @@ export default function AiAgiSurveyResults({
       <details className="card">
         <summary>属性で絞り込む</summary>
         <div className="form-filter-grid">
-          {FILTER_QUESTIONS.filter((qk) => !(qk === "a2" && result?.job_hidden)).map((qk) => {
+          {FILTER_QUESTIONS.filter(
+            (qk) =>
+              !(qk === "a2" && result?.job_hidden) &&
+              !(view === "mbti" && (qk === "a1" || qk === "a2")) &&
+              !(filters.a3 && (qk === "a1" || qk === "a2")) &&
+              !((filters.a1 || filters.a2) && qk === "a3")
+          ).map((qk) => {
             const q = questionByKey.get(qk)!;
             return (
               <label key={qk}>
@@ -460,7 +470,9 @@ export default function AiAgiSurveyResults({
                 <p className="note">
                   {g.key === "__hidden_job__"
                     ? "職業別集計は、回答が30件集まるまで非公開です。"
-                    : "回答者がいないため、内訳を表示していません。"}
+                    : g.key === "__blocked_cross__"
+                      ? "MBTIと年齢・職業は結び付けて表示しません。"
+                      : "回答者がいないため、内訳を表示していません。"}
                 </p>
               ) : g.questions[0] ? (
                 <>

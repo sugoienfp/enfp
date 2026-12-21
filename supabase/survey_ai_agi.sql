@@ -1920,6 +1920,8 @@ declare
   v_suppress boolean;
   v_has_filters boolean;
   v_hide_job boolean;
+  v_block_cross boolean;
+  v_q_suppressed boolean;
 begin
   if not exists (select 1 from surveys where id = p_survey_id and kind = 'form') then
     raise exception 'アンケートが見つかりません';
@@ -2000,6 +2002,31 @@ begin
       'job_hidden', true,
       'groups', jsonb_build_array(jsonb_build_object(
         'key', '__hidden_job__',
+        'respondents', v_total_all,
+        'suppressed', true,
+        'questions', '[]'::jsonb
+      ))
+    );
+  end if;
+
+  -- MBTIと年齢・職業は結び付けて表示しない（クロス集計・同時絞り込みを遮断）
+  v_block_cross :=
+    (p_group_by = 'a3' and (
+      (jsonb_typeof(p_filters -> 'a1') = 'array' and jsonb_array_length(p_filters -> 'a1') > 0)
+      or (jsonb_typeof(p_filters -> 'a2') = 'array' and jsonb_array_length(p_filters -> 'a2') > 0)))
+    or (p_group_by in ('a1', 'a2')
+      and jsonb_typeof(p_filters -> 'a3') = 'array' and jsonb_array_length(p_filters -> 'a3') > 0)
+    or ((jsonb_typeof(p_filters -> 'a3') = 'array' and jsonb_array_length(p_filters -> 'a3') > 0)
+      and ((jsonb_typeof(p_filters -> 'a1') = 'array' and jsonb_array_length(p_filters -> 'a1') > 0)
+        or (jsonb_typeof(p_filters -> 'a2') = 'array' and jsonb_array_length(p_filters -> 'a2') > 0)));
+  if v_block_cross then
+    return jsonb_build_object(
+      'total_all', v_total_all,
+      'total', v_total_all,
+      'mbti_counts', v_mbti_counts,
+      'job_hidden', v_hide_job,
+      'groups', jsonb_build_array(jsonb_build_object(
+        'key', '__blocked_cross__',
         'respondents', v_total_all,
         'suppressed', true,
         'questions', '[]'::jsonb
@@ -2107,7 +2134,10 @@ begin
           ) t;
         end if;
 
-        if v_hide_job and v_q.qkey = 'a2' then
+        v_q_suppressed := (v_hide_job and v_q.qkey = 'a2')
+          or (p_group_by = 'a3' and v_q.qkey in ('a1', 'a2'))
+          or (p_group_by in ('a1', 'a2') and v_q.qkey = 'a3');
+        if v_q_suppressed then
           select coalesce(jsonb_agg(
             jsonb_build_object('key', o.okey, 'label', o.label, 'count', 0)
             order by o.sort_order), '[]'::jsonb)
@@ -2118,7 +2148,11 @@ begin
 
         v_questions := v_questions || jsonb_build_object(
           'qkey', v_q.qkey,
-          'suppressed', v_hide_job and v_q.qkey = 'a2',
+          'suppressed', v_q_suppressed,
+          'suppressed_reason', case
+            when v_hide_job and v_q.qkey = 'a2' then 'job_hidden'
+            when v_q_suppressed then 'cross'
+            else null end,
           'applicable', v_applicable,
           'answered', v_answered,
           'unanswered', v_applicable - v_answered,
