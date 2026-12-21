@@ -156,7 +156,7 @@ function QuestionAggregate({
 /**
  * AI・AGI時代に関する意識調査の集計ページ。
  * 全体 / MBTIタイプ別 / 属性別（年齢・職業・専攻・自己理解・利用サービス・課金）
- * と属性による絞り込みに対応。5人未満のセルは内訳を表示しない。
+ * と属性による絞り込みに対応。対象が1人からでも内訳を表示する。
  */
 export default function AiAgiSurveyResults({
   survey,
@@ -325,7 +325,7 @@ export default function AiAgiSurveyResults({
           </button>
         )}
         <p className="note">
-          複数の属性を選ぶと、すべてに当てはまる回答者だけに絞り込みます。対象が5人未満の場合は、個人の回答が推測できないよう内訳を表示しません。
+          複数の属性を選ぶと、すべてに当てはまる回答者だけに絞り込みます。対象が1人でも内訳を表示します。
         </p>
       </details>
 
@@ -398,7 +398,7 @@ export default function AiAgiSurveyResults({
           )}
           {overall.groups[0]?.suppressed ? (
             <p className="message info">
-              絞り込み後の対象が5人未満のため、内訳を表示していません。
+              絞り込み後の対象がいないため、内訳を表示していません。
             </p>
           ) : (
             AI_AGI_SECTIONS.map((section) => (
@@ -448,7 +448,7 @@ export default function AiAgiSurveyResults({
               </strong>
               {g.suppressed ? (
                 <p className="note">
-                  回答者が5人未満のため、内訳を表示していません。
+                  回答者がいないため、内訳を表示していません。
                 </p>
               ) : g.questions[0] ? (
                 <>

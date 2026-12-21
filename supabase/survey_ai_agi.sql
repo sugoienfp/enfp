@@ -1653,7 +1653,7 @@ grant execute on function get_my_form_response(bigint, text) to anon, authentica
 -- 集計。p_filters は {"a3": ["INFJ"], "a1": ["20_24"]} 形式（設問内OR・設問間AND）。
 -- p_group_by に属性設問キー（a3/a1/a2/a5/a4/b1/b2/b3）を渡すと属性別に分け、
 -- その場合は p_qkey の1設問だけを返す。複数選択の属性では回答者は複数グループに入る。
--- 絞り込み/属性別で対象が5人未満のセルは内訳を返さない（個人推測防止）。
+-- 絞り込み/属性別でも対象が1人から内訳を返す（2026-12-21 太郎の指示）。
 -- 自由記述の内容は一切返さない（回答件数のみ）。
 create or replace function form_survey_aggregate(
   p_survey_id bigint,
@@ -1770,7 +1770,7 @@ begin
   for v_group in
     select gkey, count(distinct id) as n from _form_group group by gkey
   loop
-    v_suppress := (p_group_by is not null or v_has_filters) and v_group.n < 5;
+    v_suppress := false;
     v_questions := '[]'::jsonb;
 
     if not v_suppress then
