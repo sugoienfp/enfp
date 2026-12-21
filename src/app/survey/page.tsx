@@ -11,6 +11,7 @@ interface Survey {
   title: string;
   description: string | null;
   status: string;
+  kind?: string;
 }
 
 export default function SurveyListPage() {
@@ -49,7 +50,9 @@ export default function SurveyListPage() {
                 <Link href={`/survey/${s.slug}`}>回答する</Link>
               )}
               {"　"}
-              <Link href={`/survey/${s.slug}/results`}>ランキングを見る</Link>
+              <Link href={`/survey/${s.slug}/results`}>
+                {s.kind === "form" ? "集計を見る" : "ランキングを見る"}
+              </Link>
             </div>
           </div>
         ))

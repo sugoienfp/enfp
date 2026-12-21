@@ -18,6 +18,7 @@ import {
 } from "@/lib/surveyDraft";
 import GenericSurveyForm from "@/components/GenericSurveyForm";
 import MatrixSurveyForm from "@/components/MatrixSurveyForm";
+import AiAgiSurveyForm from "@/components/AiAgiSurveyForm";
 
 interface Survey {
   id: number;
@@ -87,7 +88,7 @@ export default function SurveyAnswerPage() {
         return;
       }
       setSurvey(s as Survey);
-      if ((s as Survey).kind === "generic" || (s as Survey).kind === "matrix") {
+      if ((s as Survey).kind === "generic" || (s as Survey).kind === "matrix" || (s as Survey).kind === "form") {
         // 汎用・マトリクス型アンケートは専用コンポーネント側で読み込む
         setLoading(false);
         return;
@@ -239,6 +240,7 @@ export default function SurveyAnswerPage() {
     return <p className="message error">アンケートが見つかりませんでした</p>;
   if (survey.kind === "generic") return <GenericSurveyForm survey={survey} />;
   if (survey.kind === "matrix") return <MatrixSurveyForm survey={survey} />;
+  if (survey.kind === "form") return <AiAgiSurveyForm survey={survey} />;
 
   const optsFor = (qkey: string) => {
     const q = questions.find((x) => x.qkey === qkey);
