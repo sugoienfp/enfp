@@ -98,6 +98,8 @@ export function isApplicable(qkey: string, answers: FormAnswers): boolean {
         (c4 === "essential" || c4 === "many" || c4 === "some")
       );
     }
+    case "q21":
+      return selectedKeys(answers, "q20")[0] === "yes";
     case "q18_1":
     case "q18_2": {
       const q18 = selectedKeys(answers, "q18")[0];

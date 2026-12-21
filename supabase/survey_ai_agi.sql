@@ -204,6 +204,15 @@ on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excl
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
 select id, 'q19', 'Q19. AIに関して、MBTI別に、あるいは世間一般に聞いてみたいことはありますか？', 'text', false, null, 38, true, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
+insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
+select id, 'q20', 'Q20. AIやシンギュラリティについて話す界隈やコミュニティに入っていますか？', 'single', true, null, 39, false, null from surveys where slug = 'ai-agi'
+on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
+insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
+select id, 'q21', 'Q21. 入っているコミュニティの名称などがあれば、自由に書いてください。', 'text', false, null, 40, true, null from surveys where slug = 'ai-agi'
+on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
+insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
+select id, 'q22', 'Q22. AIやシンギュラリティについて話すコミュニティがあったら、入りたいと思いますか？', 'single', true, null, 41, false, null from surveys where slug = 'ai-agi'
+on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 
 -- シード: 選択肢
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
@@ -1462,6 +1471,30 @@ insert into survey_options (question_id, label, sort_order, okey, exclusive, is_
 select qq.id, '特にない', 11, 'none', true, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'q18_1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
+insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
+select qq.id, '入っている', 1, 'yes', false, false, true
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'q20'
+on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
+insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
+select qq.id, '入っていない', 2, 'no', false, false, true
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'q20'
+on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
+insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
+select qq.id, '答えたくない', 3, 'decline', false, false, true
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'q20'
+on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
+insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
+select qq.id, 'はい、入りたい', 1, 'yes', false, false, true
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'q22'
+on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
+insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
+select qq.id, '検討したい', 2, 'consider', false, false, true
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'q22'
+on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
+insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
+select qq.id, 'いいえ、入りたくない', 3, 'no', false, false, true
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'q22'
+on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 -- END GENERATED SEED
 
 -- 旧C4〜C6（c4/c5/c6）は職業編・学生編への分割に伴い廃止。
@@ -1518,6 +1551,7 @@ language sql immutable as $$
     when 'c6_student' then form_has_major(p_sel)
     when 'c5_student' then form_has_major(p_sel)
       and coalesce(p_sel -> 'c4_student' ->> 0, '') in ('essential', 'many', 'some')
+    when 'q21' then coalesce(p_sel -> 'q20' ->> 0, '') = 'yes'
     when 'q18_1' then coalesce(p_sel -> 'q18' ->> 0, '')
       in ('changed_greatly', 'changed_somewhat')
     when 'q18_2' then coalesce(p_sel -> 'q18' ->> 0, '')

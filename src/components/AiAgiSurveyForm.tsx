@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { getAnonId } from "@/lib/anon";
@@ -74,11 +73,11 @@ const FREE_TEXT_NOTE =
  * 途中経過は端末に自動保存し、送信済みの回答は読み込んで変更できる。
  */
 export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
-  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [answers, setAnswers] = useState<FormAnswers>({});
   const [currentKey, setCurrentKey] = useState<string>(AI_AGI_QUESTIONS[0].key);
   const [confirming, setConfirming] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [restoredDraft, setRestoredDraft] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -233,10 +232,46 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
       return;
     }
     clearSurveyDraft(survey.id);
-    router.push(`/survey/${survey.slug}/results`);
+    setSubmitted(true);
+    window.scrollTo({ top: 0 });
   }
 
   if (loading) return <p>読み込み中…</p>;
+
+  if (submitted) {
+    return (
+      <div className="form-survey">
+        <h1>アンケート回答ありがとうございました！</h1>
+        <p>
+          匿名参加可のLINEオープンチャットです！いつ抜けてもokなので悩んだら入ってね〜
+        </p>
+        <p>
+          <a
+            href="https://line.me/ti/g2/lXU5_t_KWUfPlG73cdSgV3qi1jCVKews1VsPZA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            オープンチャット「シンギュラリティの話をしたり」
+          </a>
+        </p>
+        <p>
+          <Link href={`/survey/${survey.slug}/results`}>集計を見る</Link>
+        </p>
+        <p>
+          <button
+            type="button"
+            onClick={() => {
+              setSubmitted(false);
+              setConfirming(false);
+              setCurrentKey(applicable[0].key);
+            }}
+          >
+            回答を変更する
+          </button>
+        </p>
+      </div>
+    );
+  }
 
   if (!surveyIsOpen(survey)) {
     return (
