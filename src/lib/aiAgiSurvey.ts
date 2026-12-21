@@ -80,7 +80,6 @@ export function isApplicable(qkey: string, answers: FormAnswers): boolean {
       return c1 !== "no_job" && c1 !== "decline";
     }
     case "c4_job":
-    case "c6_job":
       return isWorker(answers);
     case "c5_job": {
       const c4 = selectedKeys(answers, "c4_job")[0];

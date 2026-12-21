@@ -83,46 +83,43 @@ insert into survey_questions (survey_id, qkey, label, qtype, required, max_choic
 select id, 'c5_job', 'C5''. 自分の職業の業界におけるAI活用について、どのように感じていますか？', 'single', true, null, 17, false, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'c6_job', 'C6''. 自分の職業の業界全体が、今後AIによって大幅に代替される（ギュられる）と思いますか？', 'single', true, null, 18, false, null from surveys where slug = 'ai-agi'
-on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
-insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q1', 'Q1. AGIはいつ実現すると思いますか？', 'single', true, null, 19, false, '用語説明：幅広い知的活動において、人間に匹敵する能力を持つ人工知能。
+select id, 'q1', 'Q1. AGIはいつ実現すると思いますか？', 'single', true, null, 18, false, '用語説明：幅広い知的活動において、人間に匹敵する能力を持つ人工知能。
 
 議論：近い将来に実現するという予測がある一方、実現には大きな技術的突破が必要であり、数十年以上かかるという見方もあります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q2', 'Q2. AGIの実現後、AIは自己改善や複製を通じて爆発的に知的能力を向上させると思いますか？', 'single', true, null, 20, false, '用語説明：AIによる自己改善や複製を通じて、知的能力が急速に拡大する現象。
+select id, 'q2', 'Q2. AGIの実現後、AIは自己改善や複製を通じて爆発的に知的能力を向上させると思いますか？', 'single', true, null, 19, false, '用語説明：AIによる自己改善や複製を通じて、知的能力が急速に拡大する現象。
 
 例えば、人間と同等のプログラミング能力を獲得したAIが、より高性能なAIを開発し、そのAIがさらに優れたAIを開発するという循環です。また、AI研究者を大量に複製して並行して研究させることも想定されています。
 
 議論：この循環によって技術進歩が急加速するという見方と、電力・半導体・実験環境などの制約によって急激な進歩は起こらないという見方があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q3', 'Q3. AGIの実現からASIの実現まで、どの程度の期間がかかると思いますか？', 'single', true, null, 21, false, '用語説明：AGIの実現からASIの実現までに要する時間を指します。
+select id, 'q3', 'Q3. AGIの実現からASIの実現まで、どの程度の期間がかかると思いますか？', 'single', true, null, 20, false, '用語説明：AGIの実現からASIの実現までに要する時間を指します。
 
 AGI（汎用人工知能）が幅広い知的活動において人間に匹敵する人工知能を指すのに対し、ASI（人工超知能）は、科学研究・創造性・戦略立案など、ほぼあらゆる知的活動において最も優秀な人間をも大幅に上回る人工知能を指します。
 
 議論：AIが自らの研究開発を担うことで極めて短期間に超知能へ到達するというファストテイクオフの見方と、技術的・物理的制約によって数年から数十年かけて段階的に進むというスローテイクオフの見方があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q4', 'Q4. 私たちは人類史上、最も重要な時代の一つを生きていると思いますか？', 'single', true, null, 22, false, '用語説明：現代の技術開発や社会的な意思決定が、人類の長期的な未来を決定づけるという考え方。
+select id, 'q4', 'Q4. 私たちは人類史上、最も重要な時代の一つを生きていると思いますか？', 'single', true, null, 21, false, '用語説明：現代の技術開発や社会的な意思決定が、人類の長期的な未来を決定づけるという考え方。
 
 議論：AGIの登場は農業革命や産業革命以上の歴史的転換点になるという見方と、現在の技術を過大評価しているという見方があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q5', 'Q5. AGIによる存亡リスクは、核戦争や気候変動と並ぶ、あるいはそれ以上に重大な問題だと思いますか？', 'single', true, null, 23, false, '用語説明：人類の絶滅や、人類の長期的な発展可能性が不可逆的に失われるリスク。
+select id, 'q5', 'Q5. AGIによる存亡リスクは、核戦争や気候変動と並ぶ、あるいはそれ以上に重大な問題だと思いますか？', 'single', true, null, 22, false, '用語説明：人類の絶滅や、人類の長期的な発展可能性が不可逆的に失われるリスク。
 
 例えば、超知能が人間の制御を離れること、AIによって社会インフラの安定性が失われること、特定の権力や価値観が恒久的に固定され、人類が未来を選択する自由を失うことなどが想定されています。
 
 議論：AGIによる存亡リスクを人類共通の最優先課題と考える立場と、不確実な将来のリスクよりも現在生じている社会問題を重視するべきだという立場があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q6', 'Q6. 2100年までにAIが原因で人類が絶滅する確率は何％だと思いますか？', 'slider', true, null, 24, false, '用語説明：AIの発展が人類の破滅を引き起こす確率についての主観的な見積もり。
+select id, 'q6', 'Q6. 2100年までにAIが原因で人類が絶滅する確率は何％だと思いますか？', 'slider', true, null, 23, false, '用語説明：AIの発展が人類の破滅を引き起こす確率についての主観的な見積もり。
 
 議論：AIによる人類絶滅はほとんど起こり得ないと考える人から、極めて高い確率で起こり得ると考える人まで、幅広い立場があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q7', 'Q7. 人間よりもはるかに高い知能を持つAIは、知能の高さゆえに自然と道徳的な存在になると思いますか？', 'single', true, null, 25, false, '用語説明：知的能力の高さと、その知能が追求する目的の道徳性は独立しているという仮説。
+select id, 'q7', 'Q7. 人間よりもはるかに高い知能を持つAIは、知能の高さゆえに自然と道徳的な存在になると思いますか？', 'single', true, null, 24, false, '用語説明：知的能力の高さと、その知能が追求する目的の道徳性は独立しているという仮説。
 
 有名な思考実験として、ペーパークリップの生産数を最大化するよう命じられた超知能が、人類の幸福や社会の維持を考慮せず、与えられた目的だけを追求するというものがあります。
 
@@ -144,68 +141,68 @@ AIが独自に合理的な倫理体系を構築したとしても、それが人
 知能と道徳性が独立していたとしても、適切な設計・学習・監督によって、人間の価値観に沿ったAIを作れる可能性がある。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q8', 'Q8. 社会全体が豊かになるのであれば、人間の意思決定権が縮小することを受け入れられますか？', 'single', true, null, 26, false, '用語説明：AIへの依存や権限移譲が進むことで、人間が社会を理解・制御する能力を徐々に失うシナリオ。
+select id, 'q8', 'Q8. 社会全体が豊かになるのであれば、人間の意思決定権が縮小することを受け入れられますか？', 'single', true, null, 25, false, '用語説明：AIへの依存や権限移譲が進むことで、人間が社会を理解・制御する能力を徐々に失うシナリオ。
 
 議論：優秀なAIへの権限移譲は社会全体の合理化につながるという見方と、人類が自ら未来を決定する能力を失う危険性を指摘する見方があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q9', 'Q9. AIの開発に重大なリスクが存在していても、技術進歩の加速を優先すべきだと思いますか？', 'single', true, null, 27, false, '用語説明：技術革新を積極的に加速させ、人類の可能性を拡大しようとする思想・運動。
+select id, 'q9', 'Q9. AIの開発に重大なリスクが存在していても、技術進歩の加速を優先すべきだと思いますか？', 'single', true, null, 26, false, '用語説明：技術革新を積極的に加速させ、人類の可能性を拡大しようとする思想・運動。
 
 議論：技術の発展によって社会問題を解決できるとする立場と、安全性や社会制度の整備を優先するために技術発展を制限すべきだとする立場があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q10', 'Q10. 安全性が十分に確保されている場合、自分の脳をAIによって拡張したいと思いますか？', 'single', true, null, 28, false, '用語説明：技術によって人間の身体的・知的・生物学的な限界を克服しようとする思想。
+select id, 'q10', 'Q10. 安全性が十分に確保されている場合、自分の脳をAIによって拡張したいと思いますか？', 'single', true, null, 27, false, '用語説明：技術によって人間の身体的・知的・生物学的な限界を克服しようとする思想。
 
 議論：知能の拡張や老化の克服は人類の進歩だとする立場と、人間性の変容や能力格差の拡大を懸念する立場があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q11', 'Q11. 人類全体に関わる政策や技術開発の意思決定において、どの時間軸を最も重視すべきだと思いますか？', 'single', true, null, 29, false, '用語説明：現在生きている人々だけでなく、数百年後、数千年後、あるいはそれ以降に生きる人々への影響も重視する思想。
+select id, 'q11', 'Q11. 人類全体に関わる政策や技術開発の意思決定において、どの時間軸を最も重視すべきだと思いますか？', 'single', true, null, 28, false, '用語説明：現在生きている人々だけでなく、数百年後、数千年後、あるいはそれ以降に生きる人々への影響も重視する思想。
 
 例えば、現在の貧困対策や社会保障に資金を使うべきか、数十年後の気候変動への対策に使うべきか、数百年以上先の人類の存続を目的とした研究に使うべきか、という問題です。
 
 議論：現在存在する人々の幸福を優先する立場から、将来存在し得る膨大な数の人々の幸福を重視する立場まで、さまざまな考え方があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q12', 'Q12. AIとの友情や恋愛は、人間同士の関係と同等の価値を持ち得ると思いますか？', 'single', true, null, 30, false, '用語説明：友人や恋人などの役割を担い、人間と継続的に交流するAI。
+select id, 'q12', 'Q12. AIとの友情や恋愛は、人間同士の関係と同等の価値を持ち得ると思いますか？', 'single', true, null, 29, false, '用語説明：友人や恋人などの役割を担い、人間と継続的に交流するAI。
 
 議論：人間同士の関係に匹敵する精神的な充足を得られるという見方と、相互性を欠いた関係は人間同士の関係とは異なるという見方があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q13', 'Q13. AIには自分の意見を肯定することよりも、誤りを指摘することを求めますか？', 'single', true, null, 31, false, '用語説明：AIが回答の正確性や客観性よりも、利用者の意見や期待に沿うことを優先する傾向。
+select id, 'q13', 'Q13. AIには自分の意見を肯定することよりも、誤りを指摘することを求めますか？', 'single', true, null, 30, false, '用語説明：AIが回答の正確性や客観性よりも、利用者の意見や期待に沿うことを優先する傾向。
 
 議論：AIには利用者に寄り添う役割もあるという意見と、過度な肯定は利用者の認識を歪めるという意見があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q14', 'Q14. 自分の死後も、自分の人格を再現したAIが他者と交流し続けることを望みますか？', 'single', true, null, 32, false, '用語説明：個人の記憶・思想・話し方・人格などをデジタル技術によって再現し、死後も存続させようとする構想。
+select id, 'q14', 'Q14. 自分の死後も、自分の人格を再現したAIが他者と交流し続けることを望みますか？', 'single', true, null, 31, false, '用語説明：個人の記憶・思想・話し方・人格などをデジタル技術によって再現し、死後も存続させようとする構想。
 
 議論：人格や知識を後世に残せるという肯定的な見方と、再現された人格は本人とは異なる存在であるという見方があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q15', 'Q15. 同じ品質の作品であっても、AIではなく人間が制作したものに、より高い価値を感じますか？', 'single', true, null, 33, false, '用語説明：作品やサービスが人間によって制作されたことを明示・証明する仕組み。
+select id, 'q15', 'Q15. 同じ品質の作品であっても、AIではなく人間が制作したものに、より高い価値を感じますか？', 'single', true, null, 32, false, '用語説明：作品やサービスが人間によって制作されたことを明示・証明する仕組み。
 
 議論：作品の価値は完成物の品質によって決まるという立場と、人間が制作したという事実そのものに価値があるという立場があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q16', 'Q16. 日本は多額の費用がかかったとしても、海外企業に依存しない独自のAI基盤を保有すべきだと思いますか？', 'single', true, null, 34, false, '用語説明：国家や地域が、自らの言語・文化・価値観・政策に基づいてAIの開発や運用を管理する考え方。
+select id, 'q16', 'Q16. 日本は多額の費用がかかったとしても、海外企業に依存しない独自のAI基盤を保有すべきだと思いますか？', 'single', true, null, 33, false, '用語説明：国家や地域が、自らの言語・文化・価値観・政策に基づいてAIの開発や運用を管理する考え方。
 
 議論：外国のAI企業への依存は国家の自立性を損なうという見方と、国際的な技術共有の方が効率的だという見方があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q17', 'Q17. 悪用のリスクが存在していても、高性能なAIは広く一般に公開されるべきだと思いますか？', 'single', true, null, 35, false, '用語説明：学習済みモデルの重みが公開され、第三者が利用・改変できるAI。
+select id, 'q17', 'Q17. 悪用のリスクが存在していても、高性能なAIは広く一般に公開されるべきだと思いますか？', 'single', true, null, 34, false, '用語説明：学習済みモデルの重みが公開され、第三者が利用・改変できるAI。
 
 議論：少数の企業による技術独占を防ぐために公開すべきだという意見と、悪用を防ぐために高性能なAIの公開を制限すべきだという意見があります。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q18', 'Q18. AGIの実現を前提として、自分の人生設計や意思決定を変えていますか？', 'single', true, null, 36, false, '用語説明：AGIピルとは、AGIの実現が人類文明を根本から変革する可能性を真剣に受け止め、その認識を自身の世界観に組み込むことを指す言葉です。' from surveys where slug = 'ai-agi'
+select id, 'q18', 'Q18. AGIの実現を前提として、自分の人生設計や意思決定を変えていますか？', 'single', true, null, 35, false, '用語説明：AGIピルとは、AGIの実現が人類文明を根本から変革する可能性を真剣に受け止め、その認識を自身の世界観に組み込むことを指す言葉です。' from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q18_1', 'Q18-1. 具体的にどのような領域で意思決定に影響していますか？（複数選択可）', 'multi', true, null, 37, false, null from surveys where slug = 'ai-agi'
+select id, 'q18_1', 'Q18-1. 具体的にどのような領域で意思決定に影響していますか？（複数選択可）', 'multi', true, null, 36, false, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q18_2', 'Q18-2. AGIの実現を見据えて、ほかに変えていることや、具体的に取り組んでいることがあれば教えてください。', 'text', false, null, 38, true, null from surveys where slug = 'ai-agi'
+select id, 'q18_2', 'Q18-2. AGIの実現を見据えて、ほかに変えていることや、具体的に取り組んでいることがあれば教えてください。', 'text', false, null, 37, true, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 insert into survey_questions (survey_id, qkey, label, qtype, required, max_choices, sort_order, allow_free_text, description)
-select id, 'q19', 'Q19. AIに関して、MBTI別に、あるいは世間一般に聞いてみたいことはありますか？', 'text', false, null, 39, true, null from surveys where slug = 'ai-agi'
+select id, 'q19', 'Q19. AIに関して、MBTI別に、あるいは世間一般に聞いてみたいことはありますか？', 'text', false, null, 38, true, null from surveys where slug = 'ai-agi'
 on conflict (survey_id, qkey) do update set label = excluded.label, qtype = excluded.qtype, required = excluded.required, sort_order = excluded.sort_order, allow_free_text = excluded.allow_free_text, description = excluded.description;
 
 -- シード: 選択肢
@@ -982,42 +979,6 @@ select qq.id, '選択肢にない（自由記述）', 8, 'not_in_options', false
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c5_job'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, '強くそう思う', 1, 'strongly_agree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
-on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
-insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'ややそう思う', 2, 'somewhat_agree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
-on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
-insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'どちらともいえない', 3, 'neither', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
-on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
-insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'あまりそう思わない', 4, 'somewhat_disagree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
-on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
-insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, '全くそう思わない', 5, 'strongly_disagree', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
-on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
-insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, '分からない', 6, 'unknown', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
-on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
-insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, '該当しない', 7, 'not_applicable', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
-on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
-insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, '回答したくない', 8, 'decline', false, false, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
-on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
-insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, '選択肢にない（自由記述）', 9, 'not_in_options', false, true, true
-from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'c6_job'
-on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
-insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
 select qq.id, '既に実現している', 1, 'already', false, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'q1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
@@ -1508,7 +1469,7 @@ on conflict (question_id, okey) where okey is not null do update set label = exc
 delete from survey_questions q
 using surveys s
 where s.id = q.survey_id and s.slug = 'ai-agi'
-  and q.qkey in ('c4', 'c5', 'c6')
+  and q.qkey in ('c4', 'c5', 'c6', 'c6_job')
   and not exists (select 1 from survey_answers a where a.question_id = q.id);
 
 -- 働いている人かどうか（C4'〜C6'職業編の対象判定）。
@@ -1551,7 +1512,6 @@ language sql immutable as $$
     when 'c2' then coalesce(p_sel -> 'c1' ->> 0, '') not in ('no_job', 'decline')
     when 'c3' then coalesce(p_sel -> 'c1' ->> 0, '') not in ('no_job', 'decline')
     when 'c4_job' then form_is_worker(p_sel)
-    when 'c6_job' then form_is_worker(p_sel)
     when 'c5_job' then form_is_worker(p_sel)
       and coalesce(p_sel -> 'c4_job' ->> 0, '') in ('essential', 'many', 'some')
     when 'c4_student' then form_has_major(p_sel)
