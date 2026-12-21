@@ -70,6 +70,10 @@ export function hasMajor(answers: FormAnswers): boolean {
 /** 条件分岐: その設問が現在の回答で表示対象かどうか */
 export function isApplicable(qkey: string, answers: FormAnswers): boolean {
   switch (qkey) {
+    case "intro_timing": {
+      const degree = selectedKeys(answers, "intro_degree")[0];
+      return degree !== "hardly" && degree !== "unknown";
+    }
     case "a5": {
       const gate = selectedKeys(answers, "a5_gate")[0];
       return gate === "enrolled" || gate === "graduated" || gate === "dropped_out";
