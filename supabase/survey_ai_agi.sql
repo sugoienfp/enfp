@@ -25,7 +25,7 @@ create unique index if not exists survey_options_question_okey_unique
 -- BEGIN GENERATED SEED
 -- シード: アンケート本体（aiAgiSurvey.json から生成）
 insert into surveys (slug, title, description, status, version, kind, ends_at)
-values ('ai-agi', 'AI・AGI時代に関する意識調査', 'AIの利用実態、AIによる職業への影響、AGIの実現に関する未来予測、AI時代における思想・価値観、AGIピルの浸透度について調査し、MBTIタイプ別の傾向を分析します。専門知識は不要です。用語説明を読んで、直感で答えてください。「分からない」も立派な回答です。', 'open', 1, 'form', null)
+values ('ai-agi', 'AI・AGI時代に関する意識調査', 'AIの利用実態、AIによる職業への影響、AGIの実現に関する未来予測、AI時代における思想・価値観、AGIピルの浸透度について調査し、MBTIタイプ別の傾向を分析します。専門知識は不要です。用語説明を読んで、直感で答えてください。', 'open', 1, 'form', null)
 on conflict (slug) do update set title = excluded.title, description = excluded.description, kind = 'form';
 
 -- シード: 設問
