@@ -30,6 +30,41 @@ interface FormDraft {
   currentKey: string;
 }
 
+
+/** 自由記述欄。書いた分だけ高さが伸び、改行もそのまま見える。 */
+function AutoGrowTextarea({
+  value,
+  onChange,
+  placeholder,
+  maxLength,
+  minRows = 3,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  maxLength?: number;
+  minRows?: number;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      ref={ref}
+      className="form-textarea"
+      rows={minRows}
+      value={value}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
+}
+
 const FREE_TEXT_NOTE =
   "自由記述は原則として管理者のみが閲覧します。匿名化した形で紹介する可能性もあるため、個人情報や公開されたくない内容は書かないでください。";
 
@@ -331,20 +366,19 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
                       {o.label}
                     </button>
                     {o.freeText && isSel && (
-                      <input
-                        type="text"
-                        className="gs-free-text"
-                        placeholder="自由に書いてください（任意）"
+                      <AutoGrowTextarea
+                        placeholder="自由に書いてください（任意・改行できます）"
                         maxLength={500}
+                        minRows={3}
                         value={
                           currentAnswer && "options" in currentAnswer
                             ? (currentAnswer.otherText ?? "")
                             : ""
                         }
-                        onChange={(e) =>
+                        onChange={(v) =>
                           update(current.key, {
                             options: selected,
-                            otherText: e.target.value,
+                            otherText: v,
                           })
                         }
                       />
@@ -398,18 +432,16 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
 
           {current.type === "text" && (
             <>
-              <textarea
-                rows={5}
+              <AutoGrowTextarea
                 maxLength={2000}
-                placeholder="自由に書いてください（任意）"
+                minRows={10}
+                placeholder="自由に書いてください（任意・改行できます）"
                 value={
                   currentAnswer && "text" in currentAnswer
                     ? currentAnswer.text
                     : ""
                 }
-                onChange={(e) =>
-                  update(current.key, { text: e.target.value })
-                }
+                onChange={(v) => update(current.key, { text: v })}
               />
               <p className="note">{FREE_TEXT_NOTE}</p>
             </>

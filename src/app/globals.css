@@ -964,3 +964,16 @@ table.sheet td.wrap {
   background: #fff;
   margin-top: 4px;
 }
+.form-textarea {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  resize: vertical;
+  overflow: hidden;
+  font-family: inherit;
+}
