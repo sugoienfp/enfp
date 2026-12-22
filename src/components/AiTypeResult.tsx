@@ -128,7 +128,7 @@ export default function AiTypeResult({
   ];
 
   const shareText = result.type
-    ? `私のAIタイプは「${result.type.code}／${result.type.name}」でした！\n\nAI・AGIに関するアンケートに回答して、あなたのAIへの向き合い方を診断してみよう。\n\n#AIタイプ診断\n#性格分析ドットコム\n${SURVEY_URL}`
+    ? `私のAIタイプは「${result.type.code}／${result.type.name}」でした！\n\nAI・AGIに関するアンケートに回答して、あなたのAIへの向き合い方を診断してみよう。\n\n作成者@sugoienfp\n🔗${SURVEY_URL}`
     : "";
 
   function makeImage() {
