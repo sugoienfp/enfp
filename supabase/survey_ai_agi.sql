@@ -701,35 +701,39 @@ select qq.id, 'Codex', 12, 'codex', false, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'b1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'Midjourney', 13, 'midjourney', false, false, true
+select qq.id, 'Muse', 13, 'muse', false, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'b1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'Stable Diffusion', 14, 'stable_diffusion', false, false, true
+select qq.id, 'Midjourney', 14, 'midjourney', false, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'b1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'Adobe Firefly', 15, 'adobe_firefly', false, false, true
+select qq.id, 'Stable Diffusion', 15, 'stable_diffusion', false, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'b1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'Suno', 16, 'suno', false, false, true
+select qq.id, 'Adobe Firefly', 16, 'adobe_firefly', false, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'b1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'Sora', 17, 'sora', false, false, true
+select qq.id, 'Suno', 17, 'suno', false, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'b1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'ローカルLLM', 18, 'local_llm', false, false, true
+select qq.id, 'Sora', 18, 'sora', false, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'b1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'その他', 19, 'other', false, true, true
+select qq.id, 'ローカルLLM', 19, 'local_llm', false, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'b1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
-select qq.id, 'AIは利用していない', 20, 'not_using', true, false, true
+select qq.id, 'その他', 20, 'other', false, true, true
+from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'b1'
+on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
+insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
+select qq.id, 'AIは利用していない', 21, 'not_using', true, false, true
 from survey_questions qq join surveys s on s.id = qq.survey_id where s.slug = 'ai-agi' and qq.qkey = 'b1'
 on conflict (question_id, okey) where okey is not null do update set label = excluded.label, sort_order = excluded.sort_order, exclusive = excluded.exclusive, is_free_text = excluded.is_free_text, is_published = true;
 insert into survey_options (question_id, label, sort_order, okey, exclusive, is_free_text, is_published)
@@ -2141,7 +2145,7 @@ begin
           ) t;
         end if;
 
-        v_q_suppressed := (v_hide_job and v_q.qkey in ('a2', 'a5'))
+        v_q_suppressed := (v_hide_job and v_q.qkey in ('a2', 'a5', 'a5_gate'))
           or (p_group_by = 'a3' and v_q.qkey in ('a1', 'a2'))
           or (p_group_by in ('a1', 'a2') and v_q.qkey = 'a3');
         if v_q_suppressed then
@@ -2158,7 +2162,7 @@ begin
           'suppressed', v_q_suppressed,
           'suppressed_reason', case
             when v_hide_job and v_q.qkey = 'a2' then 'job_hidden'
-            when v_hide_job and v_q.qkey = 'a5' then 'major_hidden'
+            when v_hide_job and v_q.qkey in ('a5', 'a5_gate') then 'major_hidden'
             when v_q_suppressed then 'cross'
             else null end,
           'applicable', v_applicable,

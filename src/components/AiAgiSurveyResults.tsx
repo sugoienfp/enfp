@@ -86,7 +86,7 @@ function QuestionAggregate({
         {agg.suppressed_reason === "cross"
           ? "MBTIと年齢・職業は結び付けて表示しません。"
           : agg.suppressed_reason === "major_hidden"
-            ? "大学の専攻の内訳は、回答が30件集まるまで非公開です。"
+            ? "大学の進学状況・専攻の内訳は、回答が30件集まるまで非公開です。"
             : "職業の内訳は、回答が30件集まるまで非公開です。"}
       </p>
     );
