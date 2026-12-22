@@ -176,7 +176,7 @@ export default function AiTypeResult({
     if (includeMbti && mbti && mbti !== "不明・未診断") {
       ctx.font = "40px sans-serif";
       ctx.fillStyle = "#374151";
-      ctx.fillText(`MBTI：${mbti}`, W / 2, y);
+      ctx.fillText(`回答者のMBTI：${mbti}`, W / 2, y);
       y += 64;
     }
     ctx.font = "36px sans-serif";
