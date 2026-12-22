@@ -365,7 +365,19 @@ export default function AiTypeResult({
             >
               {copied ? "コピーしました" : "投稿文をコピー"}
             </button>
+            <a
+              className="primary-button form-nav-main"
+              style={{ textAlign: "center", textDecoration: "none" }}
+              href={`https://x.com/intent/post?text=${encodeURIComponent(shareText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Xに投稿する（保存した画像を貼ってね）
+            </a>
           </div>
+          <p className="note">
+            投稿画面が開いたら、先に作って保存した共有画像を添付してね。
+          </p>
           {imageUrl && (
             <div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
