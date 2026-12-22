@@ -1020,3 +1020,12 @@ table.sheet td.wrap {
 .ai-table { border-collapse: collapse; width: 100%; font-size: 14px; }
 .ai-table th, .ai-table td { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: center; white-space: nowrap; }
 .ai-table th { background: #f8fafc; }
+.ai-aruaru { text-align: left; margin-top: 16px; }
+.ai-aruaru h3, .ai-mbti-image h3 { margin: 0 0 8px; font-size: 17px; }
+.ai-aruaru ul, .ai-aruaru-list { margin: 0; padding-left: 22px; line-height: 1.8; }
+.ai-mbti-image { margin-top: 20px; }
+.ai-mbti-chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+.ai-mbti-chip {
+  background: #1d4ed8; color: #fff; font-weight: 800; font-size: 26px;
+  letter-spacing: 2px; padding: 8px 26px; border-radius: 999px;
+}

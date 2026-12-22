@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { fetchAllRows, getSupabase } from "@/lib/supabase";
 import { OWNER_USER_ID } from "@/lib/constants";
 import { AI_AGI_SLUG, questionByKey } from "@/lib/aiAgiSurvey";
+import { AI_TYPES } from "@/lib/aiType";
 
 interface FreeTextRow {
   qkey: string;
@@ -35,6 +36,8 @@ export default function AdminAiAgiPage() {
   const [freeTexts, setFreeTexts] = useState<FreeTextRow[]>([]);
   const [respondentRows, setRespondentRows] = useState<RespondentRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [contents, setContents] = useState<Record<string, { aruaru: string[]; mbti: string }>>({});
+  const [saveMsg, setSaveMsg] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -129,6 +132,22 @@ export default function AdminAiAgiPage() {
           createdAt: r.created_at,
         }))
       );
+      {
+        const { data: contentRows } = await supabase
+          .from("ai_type_contents")
+          .select("code, aruaru, mbti_image");
+        const byCode = new Map(
+          ((contentRows ?? []) as { code: string; aruaru: string[]; mbti_image: string[] }[])
+            .map((r) => [r.code, r])
+        );
+        setContents(Object.fromEntries(AI_TYPES.map((t) => {
+          const r = byCode.get(t.code);
+          return [t.code, {
+            aruaru: [...(r?.aruaru ?? t.aruaru), "", "", ""].slice(0, 3),
+            mbti: (r?.mbti_image ?? t.mbtiImage).join("・"),
+          }];
+        })));
+      }
       if (questionIds.length > 0) {
         const answers = await fetchAllRows<{
           response_id: number;
@@ -212,6 +231,67 @@ export default function AdminAiAgiPage() {
           </span>
         </div>
       ))}
+
+      <h2>AIタイプ あるある・MBTIイメージ編集</h2>
+      <p className="note">
+        診断結果画面と共有画像に表示される固定コンテンツです。診断の採点には使いません。
+        MBTIは「ENTP・ENTJ」のように区切って入力してください。
+      </p>
+      {saveMsg && <p className="message info">{saveMsg}</p>}
+      {AI_TYPES.map((t) => {
+        const c = contents[t.code] ?? { aruaru: t.aruaru, mbti: t.mbtiImage.join("・") };
+        return (
+          <div key={t.code} className="card">
+            <strong>{t.code}／{t.name}</strong>
+            {[0, 1, 2].map((i) => (
+              <p key={i} style={{ margin: "8px 0" }}>
+                <input
+                  type="text"
+                  style={{ width: "100%" }}
+                  value={c.aruaru[i] ?? ""}
+                  placeholder={`あるある${i + 1}`}
+                  onChange={(e) => setContents((prev) => {
+                    const cur = prev[t.code] ?? c;
+                    const aruaru = [...cur.aruaru];
+                    aruaru[i] = e.target.value;
+                    return { ...prev, [t.code]: { ...cur, aruaru } };
+                  })}
+                />
+              </p>
+            ))}
+            <p style={{ margin: "8px 0" }}>
+              <input
+                type="text"
+                style={{ width: "100%" }}
+                value={c.mbti}
+                placeholder="MBTIで例えると（例：ENTP・ENTJ）"
+                onChange={(e) => setContents((prev) => ({
+                  ...prev,
+                  [t.code]: { ...(prev[t.code] ?? c), mbti: e.target.value },
+                }))}
+              />
+            </p>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={async () => {
+                const supabase = getSupabase();
+                const { error: err } = await supabase
+                  .from("ai_type_contents")
+                  .upsert({
+                    code: t.code,
+                    aruaru: c.aruaru.map((a) => a.trim()).filter(Boolean),
+                    mbti_image: c.mbti.split(/[・,、\s]+/).map((m) => m.trim().toUpperCase()).filter(Boolean),
+                    updated_at: new Date().toISOString(),
+                  });
+                setSaveMsg(err ? `保存に失敗しました：${err.message}` : `${t.code}／${t.name} を保存しました`);
+              }}
+            >
+              保存する
+            </button>
+          </div>
+        );
+      })}
 
       <h2>自由記述（管理者のみ・{freeTexts.length}件）</h2>
       {freeTexts.length === 0 && <p className="note">まだありません。</p>}

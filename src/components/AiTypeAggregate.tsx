@@ -141,6 +141,31 @@ export default function AiTypeAggregate({
   const typeTyped = typeMbtiRows.reduce((a, r) => a + r.count, 0);
   const stats = agg.type_stats?.find((s) => s.code === typeSel);
 
+  // 出現傾向：グループ内の構成比 ÷ 全体の構成比（1.0で全体並み）
+  const cross = agg.mbti_type_counts ?? [];
+  const mbtiTotal = (m: string) =>
+    cross.filter((x) => x.mbti === m).reduce((a, x) => a + x.count, 0);
+  const liftRows = (kind: "type" | "mbti", key: string) => {
+    if (typed === 0) return [];
+    const groupN = kind === "type" ? (typeCountMap.get(key) ?? 0) : mbtiTotal(key);
+    if (groupN === 0) return [];
+    return cross
+      .filter((x) => (kind === "type" ? x.code === key : x.mbti === key) && x.count > 0)
+      .map((x) => {
+        const otherTotal = kind === "type" ? mbtiTotal(x.mbti) : (typeCountMap.get(x.code) ?? 0);
+        const lift = otherTotal > 0 ? (x.count / groupN) / (otherTotal / typed) : 0;
+        return {
+          label: kind === "type"
+            ? (x.mbti === "unknown" ? "不明・未診断" : x.mbti)
+            : `${x.code}／${aiTypeByCode.get(x.code)?.name ?? ""}`,
+          count: x.count,
+          lift,
+        };
+      })
+      .sort((a, b) => b.lift - a.lift || b.count - a.count)
+      .slice(0, 3);
+  };
+
   return (
     <div>
       <h2>AIへの向き合い方16タイプ集計</h2>
@@ -235,6 +260,42 @@ export default function AiTypeAggregate({
         ) : (
           <p className="note">このタイプの回答者はまだいません。</p>
         )}
+      </div>
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>MBTIとAIタイプの出現傾向（実際の回答データ）</h3>
+        <p className="note">
+          単純な人数の多さではなく、回答者全体のMBTI構成比と比較して、そのグループに該当しやすいか（出現倍率）を示しています。
+          判定可能 {typed}人の集計で、回答数が少ないため参考値です。
+          結果画面の「MBTIで例えると……」はイメージ上の対応であり、こちらの統計とは別物です。
+        </p>
+        <h4>各AIタイプに該当しやすいMBTI</h4>
+        {AI_TYPES.map((t) => {
+          const n = typeCountMap.get(t.code) ?? 0;
+          if (n === 0) return null;
+          const rows = liftRows("type", t.code);
+          return (
+            <p key={t.code} style={{ margin: "6px 0" }}>
+              <strong>{t.code}／{t.name}（{n}人）</strong>：
+              {rows.length > 0
+                ? rows.map((r) => `${r.label} ${r.count}人・出現倍率${r.lift.toFixed(1)}倍`).join("、")
+                : "—"}
+            </p>
+          );
+        })}
+        <h4>各MBTIに該当しやすいAIタイプ</h4>
+        {MBTI_DISPLAY_ORDER.map((m) => {
+          const n = mbtiTotal(m);
+          if (n === 0) return null;
+          const rows = liftRows("mbti", m);
+          return (
+            <p key={m} style={{ margin: "6px 0" }}>
+              <strong>{m === "unknown" ? "不明・未診断" : m}（{n}人）</strong>：
+              {rows.length > 0
+                ? rows.map((r) => `${r.label} ${r.count}人・出現倍率${r.lift.toFixed(1)}倍`).join("、")
+                : "—"}
+            </p>
+          );
+        })}
       </div>
       <p className="note">
         本診断は既存の回答内容を独自の仮説的な分類体系によって整理するものであり、学術的に妥当性が検証された心理検査ではありません。

@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   questionByKey,
   selectedKeys,
   type FormAnswers,
 } from "@/lib/aiAgiSurvey";
-import { AI_TYPES, diagnoseAiType, type AiTypeResult as Result } from "@/lib/aiType";
+import { AI_TYPES, diagnoseAiType, type AiTypeDef, type AiTypeResult as Result } from "@/lib/aiType";
+import { getSupabase } from "@/lib/supabase";
 
 const SURVEY_URL = "https://enfp-puce.vercel.app/survey/ai-agi";
 
@@ -86,6 +87,24 @@ export default function AiTypeResult({
   slug: string;
 }) {
   const result = useMemo(() => diagnoseAiType(answers), [answers]);
+  const [contents, setContents] = useState<Map<string, { aruaru: string[]; mbtiImage: string[] }>>(new Map());
+  useEffect(() => {
+    (async () => {
+      try {
+        const supabase = getSupabase();
+        const { data } = await supabase
+          .from("ai_type_contents")
+          .select("code, aruaru, mbti_image");
+        if (data) {
+          setContents(new Map(data.map((r: { code: string; aruaru: string[]; mbti_image: string[] }) =>
+            [r.code, { aruaru: r.aruaru ?? [], mbtiImage: r.mbti_image ?? [] }])));
+        }
+      } catch {
+        // 取得できない場合は固定データで表示する
+      }
+    })();
+  }, []);
+  const contentOf = (t: AiTypeDef) => contents.get(t.code) ?? { aruaru: t.aruaru, mbtiImage: t.mbtiImage };
   const [showAll, setShowAll] = useState(false);
   const [includeMbti, setIncludeMbti] = useState(true);
   const [includeExtra, setIncludeExtra] = useState(false);
@@ -121,7 +140,18 @@ export default function AiTypeResult({
       if (agi) extraLines.push(`AGI実現時期の予測：${agi}`);
       if (pdoom) extraLines.push(`p(doom)：${pdoom}`);
     }
-    const H = 1406 + extraLines.length * 52;
+    const content = contentOf(result.type);
+    // 説明文・あるあるの行数を測ってから高さを決める（見切れ防止）
+    const measure = document.createElement("canvas").getContext("2d")!;
+    measure.font = "36px sans-serif";
+    const descLines = wrapText(measure, result.type.description, W - 160).length;
+    measure.font = "34px sans-serif";
+    const aruaruLines = content.aruaru.reduce(
+      (n, a) => n + wrapText(measure, `・${a}`, W - 160).length, 0);
+    const mbtiOwnH = includeMbti && mbti && mbti !== "不明・未診断" ? 64 : 0;
+    const H = 478 + mbtiOwnH + descLines * 54 + 30 + 4 * 108
+      + extraLines.length * 52 + (extraLines.length ? 10 : 0)
+      + 70 + aruaruLines * 50 + 30 + 70 + 96 + 54 + 110;
     const canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;
@@ -184,7 +214,49 @@ export default function AiTypeResult({
       }
       y += 10;
     }
+    // あるある3選
+    y += 20;
+    ctx.textAlign = "left";
+    ctx.font = "bold 38px sans-serif";
+    ctx.fillStyle = "#111827";
+    ctx.fillText("あなたのタイプあるある3選", 80, y);
+    y += 56;
+    ctx.font = "34px sans-serif";
+    ctx.fillStyle = "#1f2937";
+    for (const a of content.aruaru) {
+      for (const line of wrapText(ctx, `・${a}`, W - 160)) {
+        ctx.fillText(line, 80, y);
+        y += 50;
+      }
+    }
+    y += 16;
+    ctx.font = "bold 38px sans-serif";
+    ctx.fillStyle = "#111827";
+    ctx.fillText("MBTIで例えると……このタイプっぽいかも？", 80, y);
+    y += 28;
+    // MBTIチップ
+    ctx.font = "bold 44px sans-serif";
+    const chipWidths = content.mbtiImage.map((m) => ctx.measureText(m).width + 56);
+    const chipsTotal = chipWidths.reduce((a, b) => a + b, 0) + (chipWidths.length - 1) * 24;
+    let chipX = (W - chipsTotal) / 2;
+    content.mbtiImage.forEach((m, i) => {
+      ctx.fillStyle = "#1d4ed8";
+      ctx.beginPath();
+      ctx.roundRect(chipX, y, chipWidths[i], 76, 38);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.fillText(m, chipX + chipWidths[i] / 2, y + 54);
+      chipX += chipWidths[i] + 24;
+    });
+    y += 76 + 48;
     ctx.textAlign = "center";
+    ctx.font = "26px sans-serif";
+    ctx.fillStyle = "#6b7280";
+    ctx.fillText("※イメージ上の類似性であり、統計データに基づくものではありません", W / 2, y);
+    ctx.font = "bold 34px sans-serif";
+    ctx.fillStyle = "#374151";
+    ctx.fillText("性格分析ドットコム", W / 2, H - 104);
     ctx.font = "32px sans-serif";
     ctx.fillStyle = "#4b5563";
     ctx.fillText(SURVEY_URL, W / 2, H - 56);
@@ -200,6 +272,25 @@ export default function AiTypeResult({
           <p className="ai-type-name">{result.type.name}</p>
           {mbti && <p className="note">MBTI：{mbti}</p>}
           <p>{result.type.description}</p>
+          <div className="ai-aruaru">
+            <h3>あなたのタイプあるある3選</h3>
+            <ul>
+              {contentOf(result.type).aruaru.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="ai-mbti-image">
+            <h3>MBTIで例えると……このタイプっぽいかも？</h3>
+            <div className="ai-mbti-chips">
+              {contentOf(result.type).mbtiImage.map((m) => (
+                <span key={m} className="ai-mbti-chip">{m}</span>
+              ))}
+            </div>
+            <p className="note">
+              ※タイプの特徴から考えたイメージ上の類似性であり、実際の統計データに基づくものではありません。
+            </p>
+          </div>
         </div>
       ) : (
         <div className="card">
@@ -306,6 +397,15 @@ export default function AiTypeResult({
                 {t.code}／{t.name}
               </strong>
               <p>{t.description}</p>
+              <ul className="ai-aruaru-list">
+                {contentOf(t).aruaru.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+              <p className="note">
+                MBTIで例えると……{contentOf(t).mbtiImage.join("・")}
+                （イメージ上の類似性です）
+              </p>
             </div>
           ))}
         </div>
