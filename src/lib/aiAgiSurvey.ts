@@ -133,8 +133,11 @@ export function missingRequired(answers: FormAnswers): FormQuestion[] {
   );
 }
 
-/** 結果ページの絞り込み・属性別集計に使う設問 */
-export const FILTER_QUESTIONS = [
+/** 公開集計ページの絞り込みに使う設問（MBTIのみ） */
+export const FILTER_QUESTIONS = ["a3"] as const;
+
+/** 属性別集計（内訳表示）に使う設問 */
+export const GROUP_QUESTIONS = [
   "a3",
   "a1",
   "a2",
@@ -144,8 +147,6 @@ export const FILTER_QUESTIONS = [
   "b2",
   "b3",
 ] as const;
-
-export const GROUP_QUESTIONS = FILTER_QUESTIONS;
 
 /** MBTI表示順（気質グループ NF → NT → SP → SJ） */
 export const MBTI_DISPLAY_ORDER = [

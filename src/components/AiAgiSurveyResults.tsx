@@ -237,7 +237,7 @@ function QuestionAggregate({
 /**
  * AI・AGI時代に関する意識調査の集計ページ。
  * 全体 / MBTIタイプ別 / 属性別（年齢・職業・専攻・自己理解・利用サービス・課金）
- * と属性による絞り込みに対応。対象が1人からでも内訳を表示する。
+ * の内訳表示と、MBTIによる絞り込みに対応。対象が1人からでも内訳を表示する。
  * 表示言語（日本語/English）は親ページから渡されるか、なければ自身で判定する。
  */
 export default function AiAgiSurveyResults({
@@ -430,16 +430,9 @@ export default function AiAgiSurveyResults({
       <AiTypeAggregate surveyId={survey.id} filters={filterPayload} lang={lang} />
 
       <details className="card">
-        <summary>{t(lang, "属性で絞り込む", "Filter by attribute")}</summary>
+        <summary>{t(lang, "MBTIで絞り込む", "Filter by MBTI")}</summary>
         <div className="form-filter-grid">
-          {FILTER_QUESTIONS.filter(
-            (qk) =>
-              !(qk === "a2" && result?.job_hidden) &&
-              !(qk === "a5" && result?.major_hidden) &&
-              !(view === "mbti" && (qk === "a1" || qk === "a2")) &&
-              !(filters.a3 && (qk === "a1" || qk === "a2")) &&
-              !((filters.a1 || filters.a2) && qk === "a3")
-          ).map((qk) => {
+          {FILTER_QUESTIONS.map((qk) => {
             const q = localizedByKey.get(qk)!;
             return (
               <label key={qk}>
@@ -473,8 +466,8 @@ export default function AiAgiSurveyResults({
         <p className="note">
           {t(
             lang,
-            "複数の属性を選ぶと、すべてに当てはまる回答者だけに絞り込みます。対象が1人でも内訳を表示します。",
-            "Selecting multiple attributes narrows the results to respondents matching all of them. Breakdowns are shown even if only one respondent matches."
+            "選んだMBTIタイプの回答者だけに絞り込みます。対象が1人でも内訳を表示します。",
+            "Narrows the results to respondents of the selected MBTI type. Breakdowns are shown even if only one respondent matches."
           )}
         </p>
       </details>
