@@ -347,13 +347,14 @@ export default function AiTypeResult({
           <p className="note">
             年齢・職業・課金額・自由記述は共有画像に掲載されません。
           </p>
-          <div className="form-nav">
+          <div className="form-nav" style={{ flexDirection: "column" }}>
             <button type="button" className="primary-button form-nav-main" onClick={makeImage}>
               共有画像を作る
             </button>
             <button
               type="button"
               className="secondary-button"
+              style={{ width: "100%" }}
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(shareText);
