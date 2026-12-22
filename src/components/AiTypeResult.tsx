@@ -367,7 +367,7 @@ export default function AiTypeResult({
             </button>
             <a
               className="primary-button form-nav-main"
-              style={{ textAlign: "center", textDecoration: "none" }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", boxSizing: "border-box" }}
               href={`https://x.com/intent/post?text=${encodeURIComponent(shareText)}`}
               target="_blank"
               rel="noopener noreferrer"
