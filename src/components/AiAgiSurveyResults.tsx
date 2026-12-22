@@ -13,6 +13,7 @@ import {
   type FormQuestion,
 } from "@/lib/aiAgiSurvey";
 import type { GenericSurvey } from "@/lib/genericSurvey";
+import AiTypeAggregate from "@/components/AiTypeAggregate";
 
 interface AggOption {
   key: string;
@@ -274,6 +275,10 @@ export default function AiAgiSurveyResults({
         <Link href="/survey">← アンケート一覧</Link>
         {"　"}
         <Link href={`/survey/${survey.slug}`}>回答する</Link>
+        {"　"}
+        <Link href={`/survey/${survey.slug}/ai-type`}>
+          あなたのAIタイプ診断結果を見る
+        </Link>
       </p>
       <h1>{survey.title}：集計</h1>
       {result && (
@@ -307,6 +312,8 @@ export default function AiAgiSurveyResults({
           </div>
         </>
       )}
+
+      <AiTypeAggregate surveyId={survey.id} filters={filterPayload} />
 
       <details className="card">
         <summary>属性で絞り込む</summary>

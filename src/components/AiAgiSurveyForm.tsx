@@ -23,6 +23,7 @@ import {
   type FormQuestion,
 } from "@/lib/aiAgiSurvey";
 import type { GenericSurvey } from "@/lib/genericSurvey";
+import AiTypeResult from "@/components/AiTypeResult";
 
 interface FormDraft {
   answers: FormAnswers;
@@ -263,6 +264,7 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
     return (
       <div className="form-survey">
         <h1>アンケート回答ありがとうございました！</h1>
+        <AiTypeResult answers={answers} slug={survey.slug} />
         <div className="line-invite">
           <p className="line-invite-title">
             AI・シンギュラリティについて話す
@@ -325,6 +327,10 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
       {isEdit && (
         <p className="message info">
           回答済みです。内容を変更して再送信できます。{" "}
+          <Link href={`/survey/${survey.slug}/ai-type`}>
+            あなたのAIタイプ診断結果を見る
+          </Link>
+          {"　"}
           <Link href={`/survey/${survey.slug}/results`}>集計を見る</Link>
         </p>
       )}

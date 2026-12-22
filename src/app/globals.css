@@ -1004,3 +1004,19 @@ table.sheet td.wrap {
   border-radius: 999px;
   text-decoration: none;
 }
+
+/* AIタイプ診断 */
+.ai-type-card { text-align: center; }
+.ai-type-code { font-size: 64px; font-weight: 800; color: #1d4ed8; margin: 8px 0 0; letter-spacing: 4px; }
+.ai-type-name { font-size: 28px; font-weight: 700; margin: 4px 0 8px; }
+.ai-axis { margin-bottom: 20px; }
+.ai-axis-head { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.ai-axis-bar { position: relative; height: 18px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+.ai-axis-fill { height: 100%; background: #2563eb; border-radius: 999px; }
+.ai-axis-center { position: absolute; left: 50%; top: 0; width: 2px; height: 100%; background: #6b7280; }
+.ai-supplement { padding-left: 20px; line-height: 1.8; }
+.ai-share-option { display: block; margin: 8px 0; font-size: 15px; }
+.ai-table-wrap { overflow-x: auto; }
+.ai-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.ai-table th, .ai-table td { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: center; white-space: nowrap; }
+.ai-table th { background: #f8fafc; }
