@@ -1,4 +1,5 @@
 import { selectedKeys, type FormAnswers } from "./aiAgiSurvey";
+import type { Lang } from "./i18n";
 
 /**
  * AIへの向き合い方16タイプ診断（診断ロジック v1）
@@ -93,6 +94,246 @@ export const AI_TYPES: AiTypeDef[] = [
 ];
 
 export const aiTypeByCode = new Map(AI_TYPES.map((t) => [t.code, t]));
+
+/**
+ * 英語表示用コンテンツ。スコアリング・軸判定・タイプコードには一切影響しない
+ * 表示専用データ。日本語が正本で、こちらはその英訳。
+ */
+export const AI_AXES_EN: Record<
+  AiAxisDef["id"],
+  Pick<AiAxisDef, "title" | "highName" | "highDesc" | "lowName" | "lowDesc">
+> = {
+  future: {
+    title: "View of the future",
+    highName: "Revolutionary",
+    highDesc:
+      "Tends to expect AGI to change society and civilization abruptly and discontinuously",
+    lowName: "Gradual",
+    lowDesc:
+      "Tends to expect AI-driven change to unfold step by step, in continuity with existing society",
+  },
+  attitude: {
+    title: "Attitude toward technology",
+    highName: "Pro-acceleration",
+    highDesc:
+      "Actively pushes technological innovation and the expansion of human potential, even when risks exist",
+    lowName: "Cautious",
+    lowDesc:
+      "Prioritizes safety, risk management, and social institutions in technological development",
+  },
+  human: {
+    title: "View of humanity",
+    highName: "Fusion",
+    highDesc:
+      "Positive about the boundary between humans and AI shifting, and about AI taking on human abilities and roles",
+    lowName: "Human-centered",
+    lowDesc:
+      "Values what is uniquely human: human worth, roles, autonomy, and the right to make decisions",
+  },
+  action: {
+    title: "Changes to your own life",
+    highName: "Adaptive",
+    highDesc:
+      "Already changing current life plans and decisions in anticipation of future change from AI and AGI",
+    lowName: "Observer",
+    lowDesc:
+      "Aware of AI's progress, but has not yet made major changes to concrete life plans or behavior",
+  },
+};
+
+export const AI_TYPES_EN: Record<
+  string,
+  Pick<AiTypeDef, "name" | "description" | "aruaru">
+> = {
+  RAIP: {
+    name: "Pioneer of Civilization",
+    description:
+      "Sees AI as something that will fundamentally transform human civilization. Actively supports technological development and is positive about humans merging with AI. You don't just predict future change — you reflect it in your own life plans.",
+    aruaru: [
+      "A new model release can change your life plan",
+      "You don't assume your current job will still exist in 10 years",
+      "You're interested in humanity's next form",
+    ],
+  },
+  RAIO: {
+    name: "Dreamer of the Future",
+    description:
+      "Expects AI to bring rapid civilizational change, and welcomes technological progress and the expansion of human potential. For now, though, you're more interested in how the future unfolds than in drastically changing your own life.",
+    aruaru: [
+      "You could talk all night about the post-AGI world",
+      "You even imagine humanity expanding into space",
+      "And yet, tomorrow's plans are basically unchanged",
+    ],
+  },
+  RAHP: {
+    name: "Strategist of the New Era",
+    description:
+      "Expects AGI to bring large-scale social transformation, and actively prepares for it. While supporting technological innovation, you also value preserving human agency and what is uniquely human.",
+    aruaru: [
+      "You think about which abilities will gain value in the AI era",
+      "You'll use AI to the fullest, but you don't want to hand over control",
+      "You don't live on the assumption that today's social systems will last",
+    ],
+  },
+  RAHO: {
+    name: "Champion of Human Progress",
+    description:
+      "Expects AI to transform civilization and actively supports technological innovation. At the same time, you believe AI should be used for humanity's development, and tend to hold on to human-centered values.",
+    aruaru: [
+      "You believe technological progress is humanity's hope",
+      "You want AI to make people happy",
+      "You want to stay human even after the Singularity",
+    ],
+  },
+  RSIP: {
+    name: "Architect of Coexistence",
+    description:
+      "Strongly aware of the civilizational change AI will bring, and sees potential in human–AI coexistence and integration. Cautious about technological development, yet personally taking action to adapt to the new era.",
+    aruaru: [
+      "You think about both the benefits and the risks of AGI",
+      "You're preparing now to coexist with AI",
+      "News about the development race leaves you with mixed feelings",
+    ],
+  },
+  RSIO: {
+    name: "Observer of Future Civilization",
+    description:
+      "Expects AGI to transform civilization, and accepts that the boundary between humans and AI may change. You value safety and social impact, and for now are watching developments carefully.",
+    aruaru: [
+      "AI's evolution both excites and scares you",
+      "You love talking about whether AI could be conscious",
+      "You sometimes get lost thinking about humanity's future",
+    ],
+  },
+  RSHP: {
+    name: "Guardian of Humanity",
+    description:
+      "Expects AGI to bring major social transformation, while valuing human autonomy and safety. You actively reflect future risks and social change in your own life plans.",
+    aruaru: [
+      "You think about where to draw the line on what to leave to AI",
+      "You want safety confirmed before pushing ahead with development",
+      "You're preparing for a future where humans might lose control",
+    ],
+  },
+  RSHO: {
+    name: "Watchdog of Civilization",
+    description:
+      "Recognizes that AI could change the world dramatically, while valuing humanity's safety and what is uniquely human. Rather than leaping into rapid change, you try to carefully assess its impact.",
+    aruaru: [
+      "You think society underestimates the risks of AGI",
+      "You believe being smart and being good are different things",
+      "You wonder what we'll lose in exchange for convenience",
+    ],
+  },
+  EAIP: {
+    name: "Hands-On Technologist",
+    description:
+      "Sees AI as a technology that gradually develops existing society, and is proactive about using it and expanding your abilities. You value changes you can put into practice now over grand predictions about the future.",
+    aruaru: [
+      "Rather than talking about the future, you just use AI",
+      "When you spot a tedious task, you want to automate it",
+      "Before you know it, your life assumes AI is there",
+    ],
+  },
+  EAIO: {
+    name: "Technology Enthusiast",
+    description:
+      "Interested in AI progress and new technology, and relatively positive about humans merging with AI. Rather than strongly expecting large-scale social transformation, you look forward to the technology itself developing.",
+    aruaru: [
+      "When a new AI comes out, you try it right away",
+      "You enjoy watching science fiction gradually become real",
+      "You have high hopes for AI, but haven't changed your life plans",
+    ],
+  },
+  EAHP: {
+    name: "Real-World Reformer",
+    description:
+      "Sees AI as a practical technology for improving human society. You welcome technological innovation and adapt to change yourself, while valuing human agency and judgment.",
+    aruaru: [
+      "You want to spend the time AI saves you on things only humans can do",
+      "You think the ability to use AI is itself a skill",
+      "Rather than waiting for AGI, you do what you can now",
+    ],
+  },
+  EAHO: {
+    name: "Technology Optimist",
+    description:
+      "Expects AI development to make existing society more convenient and richer. While maintaining human-centered values, you watch technological progress with a positive outlook.",
+    aruaru: [
+      "If AI makes life more convenient, you're all for it",
+      "You believe new jobs will be born in every era",
+      "You figure humanity will adapt one way or another",
+    ],
+  },
+  ESIP: {
+    name: "Cautious Adapter",
+    description:
+      "Sees AI development as gradual change, and adapts while minding safety and risks. You're flexible about coexisting with AI and expanding your abilities, and change your behavior within realistic bounds.",
+    aruaru: [
+      "AI answers are handy, but you double-check them anyway",
+      "You look at how others have adopted it before bringing it in yourself",
+      "You want to master it with a proper understanding of the risks",
+    ],
+  },
+  ESIO: {
+    name: "Explorer of Coexistence",
+    description:
+      "Carefully assesses how AI is changing society, while taking an interest in the possibility of humans and AI building a new relationship. You value safe, sustainable coexistence over rushing technology forward.",
+    aruaru: [
+      "You love thinking about the difference between AI and humans",
+      "You think friendship with an AI might actually be possible",
+      "You're interested in technology, but don't get your hopes up too much",
+    ],
+  },
+  ESHP: {
+    name: "Self-Reliant Pragmatist",
+    description:
+      "Sees AI as a technology that supports human life and work. While valuing safety and human autonomy, you change your own behavior as practical necessity demands.",
+    aruaru: [
+      "Even using AI, you want to keep your fundamental skills",
+      "You want to make the final call yourself",
+      "You'll adopt the technology you need, but don't want to depend on it",
+    ],
+  },
+  ESHO: {
+    name: "Preserver of Human Society",
+    description:
+      "Values existing society and what is uniquely human. You take a cautious stance toward AI development, assessing its impact while tending to maintain your current life and values.",
+    aruaru: [
+      "Just because AI can replace something doesn't mean it should",
+      "You value the fact that something was made by a human",
+      "There are things you want kept even if they don't become more convenient",
+    ],
+  },
+};
+
+/** 軸定義を表示言語に合わせて返す（コードは不変） */
+export function localizedAxis(def: AiAxisDef, lang: Lang): AiAxisDef {
+  return lang === "en" ? { ...def, ...AI_AXES_EN[def.id] } : def;
+}
+
+/** タイプ定義を表示言語に合わせて返す（コード・MBTIイメージは不変） */
+export function localizedType(def: AiTypeDef, lang: Lang): AiTypeDef {
+  const en = AI_TYPES_EN[def.code];
+  return lang === "en" && en ? { ...def, ...en } : def;
+}
+
+/** 境界型・判定保留まわりの表示文言 */
+export const AI_TYPE_JUDGMENT_TEXT = {
+  ja: {
+    borderline: "※境界型（45〜55点）：両方の傾向を持っています",
+    pendingAxis: "判定保留（有効回答が不足しています）",
+    pendingType:
+      "有効回答が不足している軸があるため、16タイプへの分類は判定保留です。判定できた軸だけ表示します。",
+  },
+  en: {
+    borderline:
+      "Borderline (45–55): you have tendencies of both sides.",
+    pendingAxis: "Not judged (not enough valid answers)",
+    pendingType:
+      "Some axes don't have enough valid answers, so your 16-type classification is on hold. Only the axes that could be judged are shown.",
+  },
+} as const;
 
 const LIKERT: Record<string, number> = {
   strongly_agree: 100,

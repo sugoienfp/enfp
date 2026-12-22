@@ -15,14 +15,18 @@ import {
   applicableQuestions,
   isAnswered,
   isApplicable,
+  aiAgiDescription,
+  aiAgiTitle,
+  localizedQuestion,
+  localizedSectionTitle,
   missingRequired,
   questionByKey,
-  sectionTitle,
   selectedKeys,
   type FormAnswers,
   type FormQuestion,
 } from "@/lib/aiAgiSurvey";
 import type { GenericSurvey } from "@/lib/genericSurvey";
+import { LangToggle, langSuffix, t, useSurveyLang } from "@/lib/i18n";
 import AiTypeResult from "@/components/AiTypeResult";
 
 interface FormDraft {
@@ -67,6 +71,11 @@ function AutoGrowTextarea({
 
 const FREE_TEXT_NOTE =
   "自由記述も後から紹介の形で公開することがあります。公開されたくないことは書かないでください。";
+const FREE_TEXT_NOTE_EN =
+  "Free-response answers may also be published later in the form of introductions. Please do not write anything you would not want to be made public.";
+
+/** エラー表示。言語切替に追従できるよう日英両方持つ（RPCの生メッセージは文字列のまま） */
+type FormError = string | { ja: string; en: string };
 
 /**
  * AI・AGI時代に関する意識調査（kind='form'）の回答フォーム。
@@ -74,6 +83,8 @@ const FREE_TEXT_NOTE =
  * 途中経過は端末に自動保存し、送信済みの回答は読み込んで変更できる。
  */
 export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
+  const [lang, setLang] = useSurveyLang();
+  const suffix = langSuffix(lang);
   const [loading, setLoading] = useState(true);
   const [answers, setAnswers] = useState<FormAnswers>({});
   const [currentKey, setCurrentKey] = useState<string>(AI_AGI_QUESTIONS[0].key);
@@ -83,7 +94,7 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
   const [isEdit, setIsEdit] = useState(false);
   const [restoredDraft, setRestoredDraft] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<FormError | null>(null);
   const draftReadyRef = useRef(false);
 
   useEffect(() => {
@@ -120,7 +131,7 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
 
   const applicable = useMemo(() => applicableQuestions(answers), [answers]);
   // 分岐の変更で現在の設問が対象外になったら、次に対象になる設問へ進む
-  const current: FormQuestion =
+  const currentRaw: FormQuestion =
     applicable.find((q) => q.key === currentKey) ??
     applicable.find(
       (q) =>
@@ -128,6 +139,7 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
         AI_AGI_QUESTIONS.findIndex((x) => x.key === currentKey)
     ) ??
     applicable[applicable.length - 1];
+  const current: FormQuestion = localizedQuestion(currentRaw, lang);
   const currentIndex = applicable.findIndex((q) => q.key === current.key);
   const answeredCount = applicable.filter((q) => isAnswered(q, answers)).length;
   const requiredApplicable = applicable.filter((q) => q.required);
@@ -176,7 +188,10 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
 
   function goNext() {
     if (current.required && !isAnswered(current, answers)) {
-      setError("この設問に回答してください（「分からない」「非公開」でも大丈夫です）");
+      setError({
+        ja: "この設問に回答してください（「分からない」「非公開」でも大丈夫です）",
+        en: "Please answer this question (\"I don't know\" or \"Prefer not to say\" is fine)",
+      });
       return;
     }
     setError(null);
@@ -229,7 +244,10 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
 
   async function handleSubmit() {
     if (missing.length > 0) {
-      setError(`未回答の必須設問が${missing.length}件あります`);
+      setError({
+        ja: `未回答の必須設問が${missing.length}件あります`,
+        en: `There are ${missing.length} required question(s) left unanswered`,
+      });
       jumpTo(missing[0].key);
       return;
     }
@@ -258,21 +276,53 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
     window.scrollTo({ top: 0 });
   }
 
-  if (loading) return <p>読み込み中…</p>;
+  if (loading)
+    return (
+      <div className="form-survey">
+        <LangToggle lang={lang} setLang={setLang} />
+        <p>{t(lang, "読み込み中…", "Loading…")}</p>
+      </div>
+    );
 
   if (submitted) {
     return (
       <div className="form-survey">
-        <h1>アンケート回答ありがとうございました！</h1>
-        <AiTypeResult answers={answers} slug={survey.slug} />
+        <LangToggle lang={lang} setLang={setLang} />
+        <h1>
+          {t(
+            lang,
+            "アンケート回答ありがとうございました！",
+            "Thank you for completing the survey!"
+          )}
+        </h1>
+        <AiTypeResult
+          answers={answers}
+          slug={survey.slug}
+          lang={lang}
+          setLang={setLang}
+        />
         <div className="line-invite">
           <p className="line-invite-title">
-            AI・シンギュラリティについて話す
-            <br />
-            LINEオープンチャット
+            {lang === "en" ? (
+              <>
+                A LINE open chat for talking about
+                <br />
+                AI and the singularity
+              </>
+            ) : (
+              <>
+                AI・シンギュラリティについて話す
+                <br />
+                LINEオープンチャット
+              </>
+            )}
           </p>
           <p className="line-invite-text">
-            匿名参加可です！いつ抜けてもokなので悩んだら入ってね〜
+            {t(
+              lang,
+              "匿名参加可です！いつ抜けてもokなので悩んだら入ってね〜",
+              "You can join anonymously! You can leave anytime, so if you're on the fence, come on in~"
+            )}
           </p>
           <a
             className="line-invite-button"
@@ -280,11 +330,17 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            オープンチャット「シンギュラリティの話をしたり」に入る
+            {t(
+              lang,
+              "オープンチャット「シンギュラリティの話をしたり」に入る",
+              'Join the open chat "シンギュラリティの話をしたり" (Talking about the Singularity)'
+            )}
           </a>
         </div>
         <p>
-          <Link href={`/survey/${survey.slug}/results`}>集計を見る</Link>
+          <Link href={`/survey/${survey.slug}/results${suffix}`}>
+            {t(lang, "集計を見る", "View the results")}
+          </Link>
         </p>
         <p>
           <button
@@ -295,7 +351,7 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
               setCurrentKey(applicable[0].key);
             }}
           >
-            回答を変更する
+            {t(lang, "回答を変更する", "Change your answers")}
           </button>
         </p>
       </div>
@@ -305,9 +361,18 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
   if (!surveyIsOpen(survey)) {
     return (
       <div>
-        <h1>{survey.title}</h1>
-        <p className="message error">このアンケートは受付を終了しています。</p>
-        <Link href={`/survey/${survey.slug}/results`}>集計を見る</Link>
+        <LangToggle lang={lang} setLang={setLang} />
+        <h1>{lang === "en" ? aiAgiTitle(lang) : survey.title}</h1>
+        <p className="message error">
+          {t(
+            lang,
+            "このアンケートは受付を終了しています。",
+            "This survey is no longer accepting responses."
+          )}
+        </p>
+        <Link href={`/survey/${survey.slug}/results${suffix}`}>
+          {t(lang, "集計を見る", "View the results")}
+        </Link>
       </div>
     );
   }
@@ -320,33 +385,56 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
 
   return (
     <div className="form-survey">
-      <h1>{survey.title}</h1>
+      <LangToggle lang={lang} setLang={setLang} />
+      <h1>{lang === "en" ? aiAgiTitle(lang) : survey.title}</h1>
       {currentIndex === 0 && !confirming && (
-        <p className="note">{survey.description}</p>
+        <p className="note">
+          {lang === "en" ? aiAgiDescription(lang) : survey.description}
+        </p>
       )}
       {isEdit && (
         <p className="message info">
-          回答済みです。内容を変更して再送信できます。{" "}
-          <Link href={`/survey/${survey.slug}/ai-type`}>
-            あなたのAIタイプ診断結果を見る
+          {t(
+            lang,
+            "回答済みです。内容を変更して再送信できます。",
+            "You have already responded. You can change your answers and resubmit."
+          )}{" "}
+          <Link href={`/survey/${survey.slug}/ai-type${suffix}`}>
+            {t(
+              lang,
+              "あなたのAIタイプ診断結果を見る",
+              "View your AI type result"
+            )}
           </Link>
           {"　"}
-          <Link href={`/survey/${survey.slug}/results`}>集計を見る</Link>
+          <Link href={`/survey/${survey.slug}/results${suffix}`}>
+            {t(lang, "集計を見る", "View the results")}
+          </Link>
         </p>
       )}
       {missingOnly && !confirming && (
         <p className="message info">
-          未回答の必須設問だけを表示しています（残り{missing.length}件）。
-          答え終わると確認画面に戻ります。
+          {t(
+            lang,
+            `未回答の必須設問だけを表示しています（残り${missing.length}件）。答え終わると確認画面に戻ります。`,
+            `Showing only the required questions you haven't answered yet (${missing.length} remaining). You'll return to the review screen when you're done.`
+          )}
         </p>
       )}
       {restoredDraft && (
         <p className="message info">
-          前回途中まで答えた内容を復元しました。答えたところまではこの端末に自動保存されます（送信するまで集計には入りません）。
+          {t(
+            lang,
+            "前回途中まで答えた内容を復元しました。答えたところまではこの端末に自動保存されます（送信するまで集計には入りません）。",
+            "Your previous in-progress answers have been restored. Your progress is automatically saved on this device (it isn't counted in the results until you submit)."
+          )}
         </p>
       )}
 
-      <div className="form-progress" aria-label={`進捗 ${progressPct}%`}>
+      <div
+        className="form-progress"
+        aria-label={t(lang, `進捗 ${progressPct}%`, `Progress ${progressPct}%`)}
+      >
         <div className="form-progress-bar-bg">
           <div
             className="form-progress-bar"
@@ -355,19 +443,33 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
         </div>
         <span className="note">
           {confirming
-            ? "確認画面"
-            : `${currentIndex + 1} / ${applicable.length}問（回答済み ${answeredCount}問・${progressPct}%）`}
+            ? t(lang, "確認画面", "Review")
+            : t(
+                lang,
+                `${currentIndex + 1} / ${applicable.length}問（回答済み ${answeredCount}問・${progressPct}%）`,
+                `Question ${currentIndex + 1} / ${applicable.length} (${answeredCount} answered · ${progressPct}%)`
+              )}
         </span>
       </div>
 
-      {error && <p className="message error">{error}</p>}
+      {error && (
+        <p className="message error">
+          {typeof error === "string" ? error : t(lang, error.ja, error.en)}
+        </p>
+      )}
 
       {confirming ? (
         <div className="card">
-          <h2>回答の確認</h2>
+          <h2>{t(lang, "回答の確認", "Review your answers")}</h2>
           {missing.length > 0 ? (
             <>
-              <p>未回答の必須設問が{missing.length}件あります。</p>
+              <p>
+                {t(
+                  lang,
+                  `未回答の必須設問が${missing.length}件あります。`,
+                  `There are ${missing.length} required question(s) left unanswered.`
+                )}
+              </p>
               <div className="chip-row">
                 {missing.map((q) => (
                   <button
@@ -376,21 +478,24 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
                     className="chip"
                     onClick={() => jumpTo(q.key)}
                   >
-                    {q.code}. {q.title}
+                    {q.code}. {localizedQuestion(q, lang).title}
                   </button>
                 ))}
               </div>
             </>
           ) : (
             <p>
-              全{applicable.length}問中{answeredCount}問に回答済みです。
-              この内容で送信しますか？（送信後も変更できます）
+              {t(
+                lang,
+                `全${applicable.length}問中${answeredCount}問に回答済みです。この内容で送信しますか？（送信後も変更できます）`,
+                `You have answered ${answeredCount} of ${applicable.length} questions. Submit these answers? (You can change them after submitting.)`
+              )}
             </p>
           )}
-          <p className="note">{FREE_TEXT_NOTE}</p>
+          <p className="note">{t(lang, FREE_TEXT_NOTE, FREE_TEXT_NOTE_EN)}</p>
           <div className="form-nav">
             <button type="button" className="secondary-button" onClick={goBack}>
-              ← 前の設問に戻る
+              {t(lang, "← 前の設問に戻る", "← Back to the previous question")}
             </button>
             <button
               type="button"
@@ -398,17 +503,25 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
               disabled={busy || missing.length > 0}
               onClick={handleSubmit}
             >
-              {busy ? "送信中…" : isEdit ? "変更を送信する" : "回答を送信する"}
+              {busy
+                ? t(lang, "送信中…", "Submitting…")
+                : isEdit
+                  ? t(lang, "変更を送信する", "Submit changes")
+                  : t(lang, "回答を送信する", "Submit answers")}
             </button>
           </div>
         </div>
       ) : (
         <div className="card">
-          <p className="note">{sectionTitle.get(current.section)}</p>
+          <p className="note">
+            {localizedSectionTitle(current.section, lang)}
+          </p>
           <h2 className="form-question-title">
             {current.code}. {current.title}
             <span className="note">
-              {current.required ? "（必須）" : "（任意）"}
+              {current.required
+                ? t(lang, "（必須）", " (required)")
+                : t(lang, "（任意）", " (optional)")}
             </span>
           </h2>
           {current.description && (
@@ -441,7 +554,11 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
                     </button>
                     {o.freeText && isSel && (
                       <AutoGrowTextarea
-                        placeholder="自由に書いてください（任意・改行できます）"
+                        placeholder={t(
+                          lang,
+                          "自由に書いてください（任意・改行できます）",
+                          "Write freely (optional; line breaks are OK)"
+                        )}
                         maxLength={500}
                         minRows={3}
                         value={
@@ -467,10 +584,15 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
             <div className="form-slider">
               <p className="form-slider-value">
                 {sliderUnknown
-                  ? "分からない"
+                  ? (current.options.find((o) => o.key === "unknown")
+                      ?.label ?? t(lang, "分からない", "I don't know"))
                   : sliderValue != null
-                    ? `${sliderValue}％`
-                    : "未回答（スライダーを動かしてください）"}
+                    ? t(lang, `${sliderValue}％`, `${sliderValue}%`)
+                    : t(
+                        lang,
+                        "未回答（スライダーを動かしてください）",
+                        "Not answered yet (please move the slider)"
+                      )}
               </p>
               <input
                 type="range"
@@ -484,9 +606,9 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
                 }
               />
               <div className="form-slider-scale">
-                <span>0％</span>
-                <span>50％</span>
-                <span>100％</span>
+                <span>{t(lang, "0％", "0%")}</span>
+                <span>{t(lang, "50％", "50%")}</span>
+                <span>{t(lang, "100％", "100%")}</span>
               </div>
               <button
                 type="button"
@@ -499,7 +621,8 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
                 <span className="form-option-mark">
                   {sliderUnknown ? "◉" : "○"}
                 </span>
-                分からない
+                {current.options.find((o) => o.key === "unknown")?.label ??
+                  t(lang, "分からない", "I don't know")}
               </button>
             </div>
           )}
@@ -509,7 +632,11 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
               <AutoGrowTextarea
                 maxLength={2000}
                 minRows={10}
-                placeholder="自由に書いてください（任意・改行できます）"
+                placeholder={t(
+                  lang,
+                  "自由に書いてください（任意・改行できます）",
+                  "Write freely (optional; line breaks are OK)"
+                )}
                 value={
                   currentAnswer && "text" in currentAnswer
                     ? currentAnswer.text
@@ -517,7 +644,7 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
                 }
                 onChange={(v) => update(current.key, { text: v })}
               />
-              <p className="note">{FREE_TEXT_NOTE}</p>
+              <p className="note">{t(lang, FREE_TEXT_NOTE, FREE_TEXT_NOTE_EN)}</p>
             </>
           )}
 
@@ -528,7 +655,7 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
               disabled={currentIndex === 0}
               onClick={goBack}
             >
-              ← 前へ
+              {t(lang, "← 前へ", "← Back")}
             </button>
             <button
               type="button"
@@ -536,16 +663,19 @@ export default function AiAgiSurveyForm({ survey }: { survey: GenericSurvey }) {
               onClick={goNext}
             >
               {currentIndex === applicable.length - 1
-                ? "確認画面へ →"
-                : "次へ →"}
+                ? t(lang, "確認画面へ →", "Review →")
+                : t(lang, "次へ →", "Next →")}
             </button>
           </div>
         </div>
       )}
 
       <p className="note" style={{ marginTop: 16 }}>
-        {SURVEY_DISCLAIMER}
-        集計は全体・MBTIタイプ別・属性別に公開されますが、自由記述の内容は公開されません。
+        {t(
+          lang,
+          `${SURVEY_DISCLAIMER}集計は全体・MBTIタイプ別・属性別に公開されますが、自由記述の内容は公開されません。`,
+          "The aggregated results reflect the tendencies of this site's respondents and do not scientifically prove the nature of MBTI types as a whole. Aggregates are published overall, by MBTI type, and by attribute, but the contents of free-response answers are not published."
+        )}
       </p>
     </div>
   );

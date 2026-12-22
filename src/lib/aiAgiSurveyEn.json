@@ -1,0 +1,641 @@
+{
+  "description": "This survey looks at how people actually use AI, how AI may affect jobs, predictions about when AGI will arrive, ideas and values for the AI era, and how far the \"AGI pill\" mindset has spread, and analyzes trends by MBTI type. No specialist knowledge is needed. Please read the term explanations and answer based on your gut feeling.",
+  "questions": {
+    "a1": {
+      "label": "What is your age?",
+      "options": {
+        "15_19": "15–19",
+        "20_24": "20–24",
+        "25_29": "25–29",
+        "30_34": "30–34",
+        "35_39": "35–39",
+        "40_49": "40–49",
+        "50_59": "50–59",
+        "60plus": "60 or older",
+        "private": "Prefer not to say",
+        "under15": "Under 15"
+      },
+      "title": "Age"
+    },
+    "a2": {
+      "label": "What is your current occupation? (Select all that apply)",
+      "options": {
+        "admin_management": "Administrative / management",
+        "agriculture": "Agriculture, forestry, or fisheries",
+        "construction": "Construction / civil engineering",
+        "consultant": "Consultant",
+        "design_creative": "Design / creative",
+        "education": "Education",
+        "executive": "Business owner / executive",
+        "finance": "Finance / insurance",
+        "homemaker": "Full-time homemaker",
+        "it_engineer": "IT / engineer",
+        "legal_accounting": "Legal / accounting / licensed professional",
+        "manufacturing": "Manufacturing / skilled trades",
+        "medical_welfare": "Medical / welfare",
+        "other_job": "Other occupation (free response)",
+        "planning_marketing": "Planning / marketing",
+        "private": "Prefer not to say",
+        "public_servant": "Public servant",
+        "research": "Research / development",
+        "sales": "Sales",
+        "self_employed": "Self-employed / freelancer",
+        "service": "Customer service / hospitality",
+        "student": "Student",
+        "transport_logistics": "Transportation / logistics",
+        "unemployed": "Not currently working"
+      },
+      "title": "Current occupation"
+    },
+    "a3": {
+      "label": "What is your MBTI type?",
+      "options": {
+        "ENFJ": "ENFJ",
+        "ENFP": "ENFP",
+        "ENTJ": "ENTJ",
+        "ENTP": "ENTP",
+        "ESFJ": "ESFJ",
+        "ESFP": "ESFP",
+        "ESTJ": "ESTJ",
+        "ESTP": "ESTP",
+        "INFJ": "INFJ",
+        "INFP": "INFP",
+        "INTJ": "INTJ",
+        "INTP": "INTP",
+        "ISFJ": "ISFJ",
+        "ISFP": "ISFP",
+        "ISTJ": "ISTJ",
+        "ISTP": "ISTP",
+        "unknown": "Don't know / not tested"
+      },
+      "title": "MBTI type"
+    },
+    "a4": {
+      "label": "How would you describe your level of self-understanding regarding MBTI?",
+      "options": {
+        "casual": "I've just taken an online test",
+        "official": "I have had a paid session with a certified MBTI® practitioner",
+        "self": "I have a fairly deep understanding of myself (self-perception is fine)",
+        "unknown": "Don't know / not tested"
+      },
+      "title": "How well you understand your MBTI type"
+    },
+    "a5": {
+      "label": "What was your major at university? (Select all that apply)",
+      "options": {
+        "agriculture_environment": "Agriculture / environmental studies",
+        "architecture": "Architecture",
+        "art_design": "Art / design",
+        "biology": "Biology",
+        "business": "Business administration / commerce",
+        "chemistry": "Chemistry",
+        "computer_science": "Information science / computer science",
+        "economics": "Economics",
+        "education": "Education",
+        "engineering": "Engineering",
+        "history_archaeology": "History / archaeology",
+        "international": "International relations",
+        "law_politics": "Law / political science",
+        "literature_language": "Literature / languages",
+        "math_statistics": "Mathematics / statistics",
+        "medicine_dentistry": "Medicine / dentistry",
+        "music": "Music",
+        "none": "No specific major",
+        "nursing_health": "Nursing / health sciences",
+        "other": "Other (free response)",
+        "pharmacy": "Pharmacy",
+        "philosophy_ethics": "Philosophy / ethics",
+        "physics": "Physics",
+        "private": "Prefer not to say",
+        "psychology": "Psychology",
+        "sociology": "Sociology",
+        "sports": "Physical education / sports science"
+      },
+      "title": "University major"
+    },
+    "a5_gate": {
+      "label": "Have you ever attended a university or graduate school? (Including currently enrolled or dropped out)",
+      "options": {
+        "dropped_out": "Dropped out",
+        "enrolled": "Currently enrolled",
+        "graduated": "Graduated / completed",
+        "never": "Never attended",
+        "private": "Prefer not to say"
+      },
+      "title": "University / graduate school attendance"
+    },
+    "b1": {
+      "label": "Which AI services do you regularly use? (Select all that apply)",
+      "options": {
+        "adobe_firefly": "Adobe Firefly",
+        "chatgpt": "ChatGPT",
+        "claude": "Claude",
+        "claude_code": "Claude Code",
+        "codex": "Codex",
+        "cursor": "Cursor",
+        "deepseek": "DeepSeek",
+        "gemini": "Gemini",
+        "github_copilot": "GitHub Copilot",
+        "grok": "Grok",
+        "local_llm": "Local LLM",
+        "microsoft_copilot": "Microsoft Copilot",
+        "midjourney": "Midjourney",
+        "muse": "Muse",
+        "not_using": "I don't use AI",
+        "notebooklm": "NotebookLM",
+        "other": "Other",
+        "perplexity": "Perplexity",
+        "sora": "Sora",
+        "stable_diffusion": "Stable Diffusion",
+        "suno": "Suno"
+      },
+      "title": "AI services you regularly use"
+    },
+    "b2": {
+      "label": "Do you pay for AI services? (Select all that apply)",
+      "options": {
+        "free_only": "I only use free plans",
+        "not_using": "I don't use AI",
+        "org_paid": "I use a paid service at no cost to myself, covered by my organization (workplace, school, etc.) through a subsidy or contract",
+        "org_partial": "My organization covers part of the cost and I pay the rest myself",
+        "personal_paid": "I pay for it personally"
+      },
+      "title": "Paying for AI services"
+    },
+    "b3": {
+      "label": "How much do you pay for AI services each month? (Amount you personally pay, in yen)",
+      "options": {
+        "0": "¥0",
+        "100000plus": "¥100,000 or more",
+        "10000_19999": "¥10,000–19,999",
+        "1000_2999": "¥1,000–2,999",
+        "1_999": "¥1–999",
+        "20000_49999": "¥20,000–49,999",
+        "3000_4999": "¥3,000–4,999",
+        "50000_99999": "¥50,000–99,999",
+        "5000_9999": "¥5,000–9,999",
+        "private": "Prefer not to say",
+        "unknown": "I don't know"
+      },
+      "title": "Monthly spending on AI services"
+    },
+    "c1": {
+      "description": "Term explanation: \"Gyu-rareru\" is slang related to the singularity. In this survey, it means that as AI capabilities improve, work and skills previously handled by humans get replaced, reducing the number of people and the labor demand needed for that work.\n\nIt does not only mean the occupation itself disappearing; it also includes part of the work being automated, or the same results being achieved with fewer people than before.",
+      "label": "Do you think your current job, or the job you expect to have in the future, will be replaced by AI (\"gyu-rareru\")?",
+      "options": {
+        "decline": "Prefer not to answer",
+        "neither": "Neither agree nor disagree",
+        "no_job": "I have no applicable job",
+        "not_in_options": "None of the options fit (free response)",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know"
+      },
+      "title": "Jobs being replaced by AI (\"gyu-rareru\")"
+    },
+    "c2": {
+      "label": "How much of the work do you think will be replaced by AI?",
+      "options": {
+        "0_9": "Hardly any will be replaced (0–9%)",
+        "100": "All of it will be replaced (100%)",
+        "10_29": "Some will be replaced (10–29%)",
+        "30_49": "A substantial portion will be replaced (30–49%)",
+        "50_79": "More than half will be replaced (50–79%)",
+        "80_99": "Most will be replaced (80–99%)",
+        "decline": "Prefer not to answer",
+        "not_in_options": "None of the options fit (free response)",
+        "unknown": "I don't know"
+      },
+      "title": "How much of the work will be replaced"
+    },
+    "c3": {
+      "label": "Within how many years do you think the level of replacement you imagined in the previous question will happen?",
+      "options": {
+        "10_20y": "More than 10 years, up to 20 years",
+        "1_3y": "More than 1 year, up to 3 years",
+        "3_5y": "More than 3 years, up to 5 years",
+        "5_10y": "More than 5 years, up to 10 years",
+        "already": "It is already happening",
+        "decline": "Prefer not to answer",
+        "never": "I don't think it will happen",
+        "not_in_options": "None of the options fit (free response)",
+        "over_20y": "More than 20 years from now",
+        "unknown": "I don't know",
+        "within_1y": "Within 1 year"
+      },
+      "title": "Time until replacement happens"
+    },
+    "c4_job": {
+      "label": "Is AI currently being used in the industry of your job?",
+      "options": {
+        "essential": "It is widely used and has become indispensable",
+        "little": "It is hardly used",
+        "many": "It is used in many situations",
+        "none": "It is not used at all",
+        "not_applicable": "Not applicable",
+        "not_in_options": "None of the options fit (free response)",
+        "some": "It is used in some areas",
+        "unknown": "I don't know"
+      },
+      "title": "AI use in your job's industry"
+    },
+    "c4_student": {
+      "label": "Is AI currently being used in the field you majored in as a student?",
+      "options": {
+        "essential": "It is widely used and has become indispensable",
+        "little": "It is hardly used",
+        "many": "It is used in many situations",
+        "none": "It is not used at all",
+        "not_applicable": "Not applicable",
+        "not_in_options": "None of the options fit (free response)",
+        "some": "It is used in some areas",
+        "unknown": "I don't know"
+      },
+      "title": "AI use in your university major's field"
+    },
+    "c5_job": {
+      "label": "How do you feel about AI being used in the industry of your job?",
+      "options": {
+        "both": "It has both positive and negative sides",
+        "neutral": "I don't feel anything in particular",
+        "not_in_options": "None of the options fit (free response)",
+        "somewhat_negative": "Somewhat negative",
+        "somewhat_positive": "Somewhat positive",
+        "unknown": "I don't know",
+        "very_negative": "Very negative",
+        "very_positive": "Very positive"
+      },
+      "title": "How you feel about AI use in your job's industry"
+    },
+    "c5_student": {
+      "label": "How do you feel about AI being used in the field you majored in as a student?",
+      "options": {
+        "both": "It has both positive and negative sides",
+        "neutral": "I don't feel anything in particular",
+        "not_in_options": "None of the options fit (free response)",
+        "somewhat_negative": "Somewhat negative",
+        "somewhat_positive": "Somewhat positive",
+        "unknown": "I don't know",
+        "very_negative": "Very negative",
+        "very_positive": "Very positive"
+      },
+      "title": "How you feel about AI use in your major's field"
+    },
+    "c6_student": {
+      "label": "Do you think the field you majored in as a student as a whole will be largely replaced by AI (\"gyu-rareru\") in the future?",
+      "options": {
+        "decline": "Prefer not to answer",
+        "neither": "Neither agree nor disagree",
+        "not_applicable": "Not applicable",
+        "not_in_options": "None of the options fit (free response)",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know"
+      },
+      "title": "Replacement of your major's field as a whole"
+    },
+    "intro_degree": {
+      "label": "Do you think the arrival of AI will make society completely different from what it has been?",
+      "options": {
+        "fundamental": "It will become a fundamentally, completely different society",
+        "hardly": "It will hardly change",
+        "largely": "It will become a largely different society",
+        "slightly": "It will become only slightly different",
+        "somewhat": "It will become a somewhat different society",
+        "unknown": "I don't know"
+      },
+      "title": "Degree of social change"
+    },
+    "intro_image": {
+      "label": "How large a change do you think it will be?",
+      "options": {
+        "hardly": "Hardly any change",
+        "industrial_revolution": "A change greater than the Industrial Revolution",
+        "internet": "About as big as the arrival of the internet",
+        "smartphone": "About as big as the spread of smartphones",
+        "tool": "Just more convenient tools",
+        "unknown": "I don't know"
+      },
+      "title": "Scale of the change"
+    },
+    "intro_timing": {
+      "label": "Within how many years do you think that change (society becoming completely different) will happen?",
+      "options": {
+        "after2051": "2051 or later",
+        "already": "It has already begun",
+        "by2027": "By 2027",
+        "never": "I don't think it will happen",
+        "unknown": "I don't know",
+        "y2028_2030": "2028–2030",
+        "y2031_2040": "2031–2040",
+        "y2041_2050": "2041–2050"
+      },
+      "title": "When the change will happen"
+    },
+    "q1": {
+      "description": "Term explanation: Artificial intelligence with abilities comparable to humans across a wide range of intellectual activities.\n\nThe debate: Some predict it will be achieved in the near future, while others say it will require major technical breakthroughs and take several decades or more.",
+      "label": "When do you think AGI will be achieved?",
+      "options": {
+        "2028_2030": "2028–2030",
+        "2031_2040": "2031–2040",
+        "2041_2050": "2041–2050",
+        "2051_2100": "2051–2100",
+        "after_2101": "2101 or later",
+        "already": "It has already been achieved",
+        "by_2027": "By 2027",
+        "never": "It will never be achieved",
+        "unknown": "I don't know"
+      },
+      "title": "AGI (artificial general intelligence)"
+    },
+    "q10": {
+      "description": "Term explanation: An ideology that seeks to overcome human physical, intellectual, and biological limitations through technology.\n\nThe debate: One position sees the expansion of intelligence and overcoming aging as human progress, while another worries about the transformation of human nature and widening gaps in ability.",
+      "label": "If safety were sufficiently ensured, would you want to augment your own brain with AI?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Transhumanism"
+    },
+    "q11": {
+      "description": "Term explanation: An ideology that values not only people alive today but also the impact on people who will live hundreds or thousands of years from now, or even later.\n\nFor example, should money be spent on current poverty measures and social security, on countermeasures against climate change decades from now, or on research aimed at humanity's survival hundreds of years or more in the future?\n\nThe debate: Views range from prioritizing the happiness of people who exist now to valuing the happiness of the vast number of people who could exist in the future.",
+      "label": "In decision-making on policies and technology development affecting humanity as a whole, which time horizon do you think should be valued most?",
+      "options": {
+        "100_1000y": "100 to less than 1,000 years (far-future generations)",
+        "10_50y": "10 to less than 50 years (the future of people alive today)",
+        "50_100y": "50 to less than 100 years (generations such as children and grandchildren)",
+        "depends": "It should be judged according to the nature of the problem and feasibility",
+        "no_discount": "Priorities should not change based on temporal distance",
+        "over_1000y": "1,000 years or more (the ultra-long-term survival and flourishing of human civilization)",
+        "under_10y": "Now to less than 10 years (current social problems and daily life)",
+        "unknown": "I don't know"
+      },
+      "title": "Longtermism"
+    },
+    "q12": {
+      "description": "Term explanation: AI that takes on roles such as friend or romantic partner and interacts with humans on an ongoing basis.\n\nThe debate: Some say it can provide emotional fulfillment comparable to human relationships, while others say a relationship lacking mutuality differs from relationships between humans.",
+      "label": "Do you think friendship or romance with an AI can have value equal to relationships between humans?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "AI companions"
+    },
+    "q13": {
+      "description": "Term explanation: The tendency of AI to prioritize going along with the user's opinions and expectations over the accuracy or objectivity of its answers.\n\nThe debate: Some say AI also has a role in being supportive of the user, while others say excessive affirmation distorts the user's perception.",
+      "label": "Do you want AI to point out your mistakes rather than affirm your opinions?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Sycophancy"
+    },
+    "q14": {
+      "description": "Term explanation: The concept of recreating a person's memories, thoughts, way of speaking, personality, and so on using digital technology, and preserving them after death.\n\nThe debate: Some view it positively as a way to leave one's personality and knowledge to future generations, while others say a recreated personality is a different being from the person themselves.",
+      "label": "Would you want an AI recreating your personality to keep interacting with others after your death?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Digital immortality"
+    },
+    "q15": {
+      "description": "Term explanation: Systems that indicate or certify that a work or service was made by a human.\n\nThe debate: One position holds that a work's value is determined by the quality of the finished product, while another holds that the very fact that a human made it has value.",
+      "label": "Even for works of the same quality, do you feel greater value in those made by humans rather than AI?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Human-made certification"
+    },
+    "q16": {
+      "description": "Term explanation: The idea that a nation or region manages the development and operation of AI based on its own language, culture, values, and policies.\n\nThe debate: Some say dependence on foreign AI companies undermines a nation's independence, while others say international technology sharing is more efficient.",
+      "label": "Even if it costs a great deal, do you think Japan should have its own AI infrastructure that does not depend on overseas companies?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Sovereign AI"
+    },
+    "q17": {
+      "description": "Term explanation: AI whose trained model weights are published so that third parties can use and modify them.\n\nThe debate: Some say they should be published to prevent a small number of companies from monopolizing the technology, while others say publication of high-performance AI should be restricted to prevent misuse.",
+      "label": "Even if there is a risk of misuse, do you think high-performance AI should be made widely available to the general public?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Open-weight AI"
+    },
+    "q18": {
+      "description": "Term explanation: The \"AGI pill\" refers to taking seriously the possibility that the achievement of AGI will fundamentally transform human civilization, and incorporating that awareness into one's own worldview.",
+      "label": "Are you changing your life plans or decision-making on the premise that AGI will be achieved?",
+      "options": {
+        "aware_not_changed": "I am aware of the possibility of AGI being achieved, but I haven't made any concrete changes",
+        "aware_not_considered": "I recognize the possibility of AGI being achieved, but I don't factor it into my decision-making",
+        "changed_greatly": "I am making major changes on the premise that AGI will be achieved",
+        "changed_somewhat": "I am making some changes with AGI's achievement in mind",
+        "dont_know_agi": "I don't know much about AGI",
+        "no_impact": "I don't think AGI will have a major impact on my life"
+      },
+      "title": "Life planning based on AGI"
+    },
+    "q18_1": {
+      "label": "In which specific areas is it affecting your decision-making? (Select all that apply)",
+      "options": {
+        "business": "Starting a business / business strategy",
+        "career": "Career / job choice",
+        "learning": "Learning / skill acquisition",
+        "life_goals": "Long-term life goals",
+        "marriage_children": "Marriage / raising children",
+        "none": "Nothing in particular",
+        "other": "Other (free response)",
+        "relationships": "Relationships",
+        "residence": "Choice of where to live",
+        "savings_assets": "Savings / asset building",
+        "time_use": "How I use my time"
+      },
+      "title": "Areas where it affects your decision-making"
+    },
+    "q18_2": {
+      "label": "If there is anything else you are changing, or anything you are specifically working on, with AGI's achievement in mind, please tell us.",
+      "options": {},
+      "title": "Specific changes and efforts"
+    },
+    "q19": {
+      "label": "Is there anything about AI that you would like to ask people by MBTI type, or the general public?",
+      "options": {},
+      "title": "About future surveys"
+    },
+    "q2": {
+      "description": "Term explanation: A phenomenon in which intellectual ability expands rapidly through AI self-improvement and replication.\n\nFor example, an AI that gains programming ability equal to humans develops a more capable AI, which in turn develops an even better AI, in a cycle. It is also envisioned that AI researchers could be copied in large numbers to conduct research in parallel.\n\nThe debate: Some say this cycle will rapidly accelerate technological progress, while others say constraints such as electricity, semiconductors, and experimental environments will prevent such explosive progress.",
+      "label": "After AGI is achieved, do you think AI will explosively improve its intellectual abilities through self-improvement and self-replication?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Intelligence explosion"
+    },
+    "q20": {
+      "label": "Are you part of any community or circle that talks about AI or the singularity?",
+      "options": {
+        "decline": "Prefer not to answer",
+        "no": "No, I'm not",
+        "yes": "Yes, I am"
+      },
+      "title": "Community participation"
+    },
+    "q21": {
+      "label": "If there is a name or anything else about the community you are part of, please write it freely.",
+      "options": {},
+      "title": "Community name"
+    },
+    "q22": {
+      "label": "If there were a community for talking about AI and the singularity, would you want to join it?",
+      "options": {
+        "consider": "I would consider it",
+        "no": "No, I wouldn't want to join",
+        "yes": "Yes, I would want to join"
+      },
+      "title": "Interest in joining a community"
+    },
+    "q3": {
+      "description": "Term explanation: The time required from the achievement of AGI to the achievement of ASI.\n\nWhereas AGI (artificial general intelligence) refers to AI comparable to humans across a wide range of intellectual activities, ASI (artificial superintelligence) refers to AI that far surpasses even the most capable humans in nearly all intellectual activities, such as scientific research, creativity, and strategic planning.\n\nThe debate: The fast takeoff view holds that AI taking charge of its own research and development will reach superintelligence in an extremely short time, while the slow takeoff view holds that technical and physical constraints will make it progress gradually over years to decades.",
+      "label": "How long do you think it will take from the achievement of AGI to the achievement of ASI?",
+      "options": {
+        "10_30y": "10 to less than 30 years",
+        "1_5y": "1 to less than 5 years",
+        "1m_1y": "1 month to less than 1 year",
+        "5_10y": "5 to less than 10 years",
+        "never": "ASI will never be achieved",
+        "over_30y": "30 years or more",
+        "under_1m": "Less than 1 month",
+        "unknown": "I don't know"
+      },
+      "title": "Takeoff speed"
+    },
+    "q4": {
+      "description": "Term explanation: The idea that today's technological development and social decision-making will determine humanity's long-term future.\n\nThe debate: Some see the arrival of AGI as a historical turning point greater than the agricultural or industrial revolutions, while others say current technology is being overestimated.",
+      "label": "Do you think we are living in one of the most important eras in human history?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "The most important century in human history"
+    },
+    "q5": {
+      "description": "Term explanation: The risk of human extinction, or of humanity's long-term potential being irreversibly lost.\n\nExamples envisioned include superintelligence escaping human control, AI undermining the stability of social infrastructure, and particular powers or values becoming permanently entrenched so that humanity loses the freedom to choose its future.\n\nThe debate: Some regard existential risk from AGI as humanity's top shared priority, while others argue that social problems happening now should take precedence over uncertain future risks.",
+      "label": "Do you think the existential risk from AGI is as serious a problem as nuclear war and climate change, or even more serious?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Existential risk (x-risk)"
+    },
+    "q6": {
+      "description": "Term explanation: A subjective estimate of the probability that the development of AI will lead to humanity's destruction.\n\nThe debate: Positions range widely, from those who think AI-caused human extinction is almost impossible to those who think it could happen with very high probability.",
+      "label": "What do you think is the probability, in percent, that humanity will go extinct due to AI by 2100?",
+      "options": {
+        "unknown": "I don't know"
+      },
+      "title": "p(doom)"
+    },
+    "q7": {
+      "description": "Term explanation: The hypothesis that how intelligent something is and how moral the goals it pursues are independent of each other.\n\nA famous thought experiment imagines a superintelligence ordered to maximize paperclip production pursuing only its given goal, without regard for human happiness or the maintenance of society.\n\nThe debate: There are views like the following on the relationship between high intelligence and morality.\n\n• Moral convergence\nA sufficiently intelligent being might, through rational thought, arrive at desirable ethics and morality.\n\n• Independence of intelligence and goals\nThe ability to understand what is moral and the motivation to act accordingly are separate, so high intelligence is no guarantee of being good.\n\n• The goal-setting problem\nEven if humans set goals with good intentions, AI may not correctly grasp that intent, leading to undesirable outcomes.\n\n• Mismatch of values\nEven if AI constructs its own rational ethical system, it may not match human ethics and values.\n\n• Solving it through alignment\nEven if intelligence and morality are independent, appropriate design, training, and oversight might make it possible to build AI aligned with human values.",
+      "label": "Do you think an AI far more intelligent than humans would naturally become a moral being because of its intelligence?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Orthogonality thesis"
+    },
+    "q8": {
+      "description": "Term explanation: A scenario in which, as dependence on AI and delegation of authority to it progress, humans gradually lose the ability to understand and control society.\n\nThe debate: Some say delegating authority to capable AI will lead to greater rationality for society as a whole, while others point to the danger of humanity losing the ability to decide its own future.",
+      "label": "If society as a whole becomes richer, could you accept human decision-making power shrinking?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Gradual disempowerment"
+    },
+    "q9": {
+      "description": "Term explanation: An ideology and movement that seeks to actively accelerate technological innovation and expand humanity's possibilities.\n\nThe debate: One position holds that technological development can solve social problems, while another holds that technological development should be restricted in order to prioritize safety and the development of social systems.",
+      "label": "Even if there are serious risks in AI development, do you think accelerating technological progress should be prioritized?",
+      "options": {
+        "neither": "Neither agree nor disagree",
+        "somewhat_agree": "Somewhat agree",
+        "somewhat_disagree": "Somewhat disagree",
+        "strongly_agree": "Strongly agree",
+        "strongly_disagree": "Strongly disagree",
+        "unknown": "I don't know / can't judge"
+      },
+      "title": "Effective accelerationism (e/acc)"
+    }
+  },
+  "sections": {
+    "agi": "IV. AGI and predictions for the future",
+    "attributes": "I. About you",
+    "community": "XI. Community",
+    "free": "X. Free response",
+    "human": "VII. Relationships, culture, and humanity",
+    "intro": "How society will change",
+    "jobs": "III. AI's impact on jobs",
+    "nation": "VIII. Nations and access to technology",
+    "pill": "IX. How far the AGI pill has spread",
+    "risk": "V. Risk and the survival of humanity",
+    "thought": "VI. Ideas about technological progress",
+    "usage": "II. How you use AI"
+  },
+  "title": "Survey on Attitudes Toward the AI and AGI Era"
+}

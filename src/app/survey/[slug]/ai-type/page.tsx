@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { getAnonId } from "@/lib/anon";
 import type { FormAnswers } from "@/lib/aiAgiSurvey";
+import { LangToggle, langSuffix, t, useSurveyLang } from "@/lib/i18n";
 import AiTypeResult from "@/components/AiTypeResult";
 
 /**
@@ -16,6 +17,7 @@ import AiTypeResult from "@/components/AiTypeResult";
 export default function AiTypePage() {
   const params = useParams();
   const slug = String(params.slug);
+  const [lang, setLang] = useSurveyLang();
   const [loading, setLoading] = useState(true);
   const [answers, setAnswers] = useState<FormAnswers | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -42,32 +44,60 @@ export default function AiTypePage() {
     })();
   }, [slug]);
 
-  if (loading) return <p>読み込み中…</p>;
-  if (notFound) return <p className="message error">アンケートが見つかりませんでした</p>;
+  if (loading) return <p>{t(lang, "読み込み中…", "Loading…")}</p>;
+  if (notFound)
+    return (
+      <p className="message error">
+        {t(lang, "アンケートが見つかりませんでした", "Survey not found")}
+      </p>
+    );
 
   return (
     <div>
       <p className="note">
-        <Link href={`/survey/${slug}`}>← アンケートに戻る</Link>
+        <Link href={`/survey/${slug}${langSuffix(lang)}`}>
+          {t(lang, "← アンケートに戻る", "← Back to the survey")}
+        </Link>
         {"　"}
-        <Link href={`/survey/${slug}/results`}>集計を見る</Link>
+        <Link href={`/survey/${slug}/results${langSuffix(lang)}`}>
+          {t(lang, "集計を見る", "See results")}
+        </Link>
       </p>
-      <h1>あなたのAIタイプ診断結果</h1>
+      <h1>
+        {t(lang, "あなたのAIタイプ診断結果", "Your AI Type Result")}
+      </h1>
       {answers ? (
-        <AiTypeResult answers={answers} slug={slug} />
+        <AiTypeResult
+          answers={answers}
+          slug={slug}
+          lang={lang}
+          setLang={setLang}
+        />
       ) : (
-        <div className="card">
-          <p>
-            この端末では、あなたの回答が見つかりませんでした。
-            回答したときと同じ端末・ブラウザで開くと、保存済みの回答から診断結果を表示できます（再回答は不要です）。
-          </p>
-          <p>
-            まだ回答していない場合は、こちらからどうぞ。
-          </p>
-          <p>
-            <Link href={`/survey/${slug}`}>アンケートに回答する</Link>
-          </p>
-        </div>
+        <>
+          <LangToggle lang={lang} setLang={setLang} />
+          <div className="card">
+            <p>
+              {t(
+                lang,
+                "この端末では、あなたの回答が見つかりませんでした。回答したときと同じ端末・ブラウザで開くと、保存済みの回答から診断結果を表示できます（再回答は不要です）。",
+                "We couldn't find your response on this device. Open this page on the same device and browser you answered with, and your result will be shown from your saved response (no need to answer again)."
+              )}
+            </p>
+            <p>
+              {t(
+                lang,
+                "まだ回答していない場合は、こちらからどうぞ。",
+                "If you haven't answered yet, you can do so here."
+              )}
+            </p>
+            <p>
+              <Link href={`/survey/${slug}${langSuffix(lang)}`}>
+                {t(lang, "アンケートに回答する", "Answer the survey")}
+              </Link>
+            </p>
+          </div>
+        </>
       )}
     </div>
   );

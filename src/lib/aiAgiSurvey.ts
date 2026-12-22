@@ -155,3 +155,49 @@ export const MBTI_DISPLAY_ORDER = [
   "ISTJ", "ESTJ", "ISFJ", "ESFJ",
   "unknown",
 ] as const;
+
+/** 英語訳（表示のみ。質問キー・選択肢キーは日本語版と共通で集計は合流する） */
+import enDef from "./aiAgiSurveyEn.json";
+import type { Lang } from "./i18n";
+
+interface EnQuestion {
+  title?: string;
+  label?: string;
+  description?: string;
+  options?: Record<string, string>;
+}
+const EN = enDef as {
+  title: string;
+  description: string;
+  sections: Record<string, string>;
+  questions: Record<string, EnQuestion>;
+};
+
+export function aiAgiTitle(lang: Lang): string {
+  return lang === "en" ? EN.title : AI_AGI_TITLE;
+}
+export function aiAgiDescription(lang: Lang): string {
+  return lang === "en" ? EN.description : definition.description;
+}
+export function localizedSectionTitle(id: string, lang: Lang): string {
+  if (lang === "en" && EN.sections[id]) return EN.sections[id];
+  return sectionTitle.get(id) ?? id;
+}
+export function localizedQuestion(q: FormQuestion, lang: Lang): FormQuestion {
+  if (lang !== "en") return q;
+  const e = EN.questions[q.key];
+  if (!e) return q;
+  return {
+    ...q,
+    title: e.title ?? q.title,
+    label: e.label ?? q.label,
+    description: e.description ?? q.description,
+    options: q.options.map((o) => ({
+      ...o,
+      label: e.options?.[o.key] ?? o.label,
+    })),
+  };
+}
+export function localizedQuestions(lang: Lang): FormQuestion[] {
+  return AI_AGI_QUESTIONS.map((q) => localizedQuestion(q, lang));
+}

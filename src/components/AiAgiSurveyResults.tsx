@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { SURVEY_DISCLAIMER } from "@/lib/survey";
+import { LangToggle, langSuffix, t, useSurveyLang, type Lang } from "@/lib/i18n";
 import {
-  AI_AGI_QUESTIONS,
   AI_AGI_SECTIONS,
   FILTER_QUESTIONS,
   MBTI_DISPLAY_ORDER,
+  aiAgiTitle,
+  localizedQuestions,
+  localizedSectionTitle,
   questionByKey,
   type FormQuestion,
 } from "@/lib/aiAgiSurvey";
@@ -56,14 +59,14 @@ interface AggResult {
 
 type View = "overall" | "mbti" | "attribute";
 
-const GROUP_LABELS: Record<string, string> = {
-  a1: "年齢層別",
-  a2: "職業別",
-  a5: "大学時代の専攻別",
-  a4: "MBTI自己理解の程度別",
-  b1: "利用AIサービス別",
-  b2: "課金状況別",
-  b3: "課金額別",
+const GROUP_LABELS: Record<string, { ja: string; en: string }> = {
+  a1: { ja: "年齢層別", en: "By age group" },
+  a2: { ja: "職業別", en: "By occupation" },
+  a5: { ja: "大学時代の専攻別", en: "By university major" },
+  a4: { ja: "MBTI自己理解の程度別", en: "By self-understanding of MBTI" },
+  b1: { ja: "利用AIサービス別", en: "By AI services used" },
+  b2: { ja: "課金状況別", en: "By paid-plan status" },
+  b3: { ja: "課金額別", en: "By amount spent" },
 };
 
 function pct(count: number, denom: number): string {
@@ -71,62 +74,120 @@ function pct(count: number, denom: number): string {
   return `${Math.round((count / denom) * 1000) / 10}%`;
 }
 
+/** 人数表示（日本語：◯人 / 英語：◯ respondent(s)） */
+function people(lang: Lang, n: number): string {
+  return t(lang, `${n}人`, `${n} respondent${n === 1 ? "" : "s"}`);
+}
+
+function unknownLabel(lang: Lang): string {
+  return t(lang, "不明・未診断", "Don't know / not tested");
+}
+
 function QuestionAggregate({
   question,
   agg,
+  lang,
   compact = false,
 }: {
   question: FormQuestion;
   agg: AggQuestion;
+  lang: Lang;
   compact?: boolean;
 }) {
   if (agg.suppressed) {
     return (
       <p className="note">
         {agg.suppressed_reason === "cross"
-          ? "MBTIと年齢・職業は結び付けて表示しません。"
+          ? t(
+              lang,
+              "MBTIと年齢・職業は結び付けて表示しません。",
+              "MBTI is not cross-tabulated with age or occupation."
+            )
           : agg.suppressed_reason === "major_hidden"
-            ? "大学の進学状況・専攻の内訳は、回答が30件集まるまで非公開です。"
-            : "職業の内訳は、回答が30件集まるまで非公開です。"}
+            ? t(
+                lang,
+                "大学の進学状況・専攻の内訳は、回答が30件集まるまで非公開です。",
+                "Breakdowns by university attendance and major stay hidden until 30 responses are collected."
+              )
+            : t(
+                lang,
+                "職業の内訳は、回答が30件集まるまで非公開です。",
+                "The occupation breakdown stays hidden until 30 responses are collected."
+              )}
       </p>
     );
   }
   const denom = agg.answered;
+  // RPCが返す選択肢ラベルは日本語のため、キーで表示言語のラベルに差し替える
+  const optionLabel = (o: AggOption) =>
+    question.options.find((x) => x.key === o.key)?.label ?? o.label;
+  // スライダーの区間ラベル（例「1〜10％」）は数値のみなので記号だけ置換する
+  const binLabel = (label: string) =>
+    lang === "en" ? label.replace(/％/g, "%").replace(/〜/g, "–") : label;
   return (
     <div>
       {!compact && (
         <p className="note">
-          有効回答数：{agg.answered}人（対象{agg.applicable}人中）
-          {agg.unanswered > 0 && `／未回答：${agg.unanswered}人`}
+          {t(
+            lang,
+            `有効回答数：${agg.answered}人（対象${agg.applicable}人中）`,
+            `Valid responses: ${people(lang, agg.answered)} (of ${people(lang, agg.applicable)} eligible)`
+          )}
+          {agg.unanswered > 0 &&
+            t(
+              lang,
+              `／未回答：${agg.unanswered}人`,
+              ` / No answer: ${people(lang, agg.unanswered)}`
+            )}
           {agg.not_applicable > 0 &&
-            `／条件分岐による対象外：${agg.not_applicable}人`}
+            t(
+              lang,
+              `／条件分岐による対象外：${agg.not_applicable}人`,
+              ` / Not applicable due to branching: ${people(lang, agg.not_applicable)}`
+            )}
           {question.type === "multi" &&
-            "／複数選択のため割合の合計は100％を超えることがあります"}
+            t(
+              lang,
+              "／複数選択のため割合の合計は100％を超えることがあります",
+              " / Multiple selections allowed, so percentages may add up to more than 100%."
+            )}
         </p>
       )}
       {question.type === "text" ? (
         <p className="note">
-          自由記述の回答：{agg.answered}件（内容はここには表示せず、後から紹介の形で公開することがあります）
+          {t(
+            lang,
+            `自由記述の回答：${agg.answered}件（内容はここには表示せず、後から紹介の形で公開することがあります）`,
+            `Free-text responses: ${agg.answered} (the contents are not shown here; they may be introduced publicly later)`
+          )}
         </p>
       ) : (
         <>
           {agg.slider && (
             <div>
               <p>
-                数値回答：{agg.slider.numeric_n}人
-                {agg.slider.numeric_n > 0 && (
-                  <>
-                    ／平均：{agg.slider.mean}％／中央値：{agg.slider.median}
-                    ％／最小：{agg.slider.min}％／最大：{agg.slider.max}％
-                  </>
+                {t(
+                  lang,
+                  `数値回答：${agg.slider.numeric_n}人`,
+                  `Numeric responses: ${people(lang, agg.slider.numeric_n)}`
                 )}
+                {agg.slider.numeric_n > 0 &&
+                  t(
+                    lang,
+                    `／平均：${agg.slider.mean}％／中央値：${agg.slider.median}％／最小：${agg.slider.min}％／最大：${agg.slider.max}％`,
+                    ` / Mean: ${agg.slider.mean}% / Median: ${agg.slider.median}% / Min: ${agg.slider.min}% / Max: ${agg.slider.max}%`
+                  )}
               </p>
               {agg.slider.bins.map((b) => (
                 <div key={b.label} className="rank-row">
                   <div className="rank-head">
-                    <span>{b.label}</span>
+                    <span>{binLabel(b.label)}</span>
                     <span className="note">
-                      {b.count}人（{pct(b.count, agg.slider!.numeric_n)}）
+                      {t(
+                        lang,
+                        `${b.count}人（${pct(b.count, agg.slider!.numeric_n)}）`,
+                        `${people(lang, b.count)} (${pct(b.count, agg.slider!.numeric_n)})`
+                      )}
                     </span>
                   </div>
                   <div className="rank-bar-bg">
@@ -148,9 +209,13 @@ function QuestionAggregate({
           {agg.options.map((o) => (
             <div key={o.key} className="rank-row">
               <div className="rank-head">
-                <span>{o.label}</span>
+                <span>{optionLabel(o)}</span>
                 <span className="note">
-                  {o.count}人（{pct(o.count, denom)}）
+                  {t(
+                    lang,
+                    `${o.count}人（${pct(o.count, denom)}）`,
+                    `${people(lang, o.count)} (${pct(o.count, denom)})`
+                  )}
                 </span>
               </div>
               <div className="rank-bar-bg">
@@ -173,12 +238,21 @@ function QuestionAggregate({
  * AI・AGI時代に関する意識調査の集計ページ。
  * 全体 / MBTIタイプ別 / 属性別（年齢・職業・専攻・自己理解・利用サービス・課金）
  * と属性による絞り込みに対応。対象が1人からでも内訳を表示する。
+ * 表示言語（日本語/English）は親ページから渡されるか、なければ自身で判定する。
  */
 export default function AiAgiSurveyResults({
   survey,
+  lang: langProp,
+  setLang: setLangProp,
 }: {
   survey: GenericSurvey;
+  lang?: Lang;
+  setLang?: (l: Lang) => void;
 }) {
+  const [ownLang, ownSetLang] = useSurveyLang();
+  const lang = langProp ?? ownLang;
+  const setLang = setLangProp ?? ownSetLang;
+
   const [view, setView] = useState<View>("overall");
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [overall, setOverall] = useState<AggResult | null>(null);
@@ -187,6 +261,12 @@ export default function AiAgiSurveyResults({
   const [focusQkey, setFocusQkey] = useState<string>("q1");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const questions = useMemo(() => localizedQuestions(lang), [lang]);
+  const localizedByKey = useMemo(
+    () => new Map(questions.map((q) => [q.key, q])),
+    [questions]
+  );
 
   const filterPayload = useMemo(() => {
     const out: Record<string, string[]> = {};
@@ -228,14 +308,14 @@ export default function AiAgiSurveyResults({
           );
         }
       } catch (e) {
-        setError(e instanceof Error ? e.message : "集計の取得に失敗しました");
+        // 言語切替で再取得しないよう、汎用エラーはセンチネルで保持して表示時に訳す
+        setError(e instanceof Error ? e.message : "__fetch_failed__");
       }
       setLoading(false);
     })();
   }, [view, groupBy, fetchAgg]);
 
   const result = view === "overall" ? overall : groupResult;
-  const focusQuestion = questionByKey.get(focusQkey)!;
 
   const orderedGroups = useMemo(() => {
     if (!groupResult || view === "overall") return [];
@@ -253,38 +333,67 @@ export default function AiAgiSurveyResults({
   }, [groupResult, view, groupBy]);
 
   function groupLabel(key: string): string {
-    if (key === "__none__") return "対象外・未回答";
-    if (key === "__hidden_job__") return "職業別（非公開中）";
-    if (key === "__hidden_major__") return "専攻別（非公開中）";
-    if (key === "__blocked_cross__") return "表示できません";
+    if (key === "__none__")
+      return t(lang, "対象外・未回答", "Not applicable / no answer");
+    if (key === "__hidden_job__")
+      return t(lang, "職業別（非公開中）", "By occupation (not yet public)");
+    if (key === "__hidden_major__")
+      return t(lang, "専攻別（非公開中）", "By major (not yet public)");
+    if (key === "__blocked_cross__")
+      return t(lang, "表示できません", "Cannot be shown");
     if (view === "mbti") {
-      return key === "unknown" ? "不明・未診断" : key;
+      return key === "unknown" ? unknownLabel(lang) : key;
     }
     return (
-      questionByKey.get(groupBy)?.options.find((o) => o.key === key)?.label ??
+      localizedByKey.get(groupBy)?.options.find((o) => o.key === key)?.label ??
       key
     );
   }
 
+  const displayTitle = lang === "en" ? aiAgiTitle(lang) : survey.title;
   const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-  const shareText = `${survey.title}の集計 | 性格分析ドットコム`;
+  const shareText = t(
+    lang,
+    `${survey.title}の集計 | 性格分析ドットコム`,
+    `${displayTitle}: Results | Personality Analysis .com`
+  );
 
   return (
     <div>
+      <LangToggle lang={lang} setLang={setLang} />
       <p className="note">
-        <Link href="/survey">← アンケート一覧</Link>
+        <Link href={`/survey${langSuffix(lang)}`}>
+          {t(lang, "← アンケート一覧", "← All surveys")}
+        </Link>
         {"　"}
-        <Link href={`/survey/${survey.slug}`}>回答する</Link>
+        <Link href={`/survey/${survey.slug}${langSuffix(lang)}`}>
+          {t(lang, "回答する", "Take the survey")}
+        </Link>
         {"　"}
-        <Link href={`/survey/${survey.slug}/ai-type`}>
-          あなたのAIタイプ診断結果を見る
+        <Link href={`/survey/${survey.slug}/ai-type${langSuffix(lang)}`}>
+          {t(
+            lang,
+            "あなたのAIタイプ診断結果を見る",
+            "See your AI type result"
+          )}
         </Link>
       </p>
-      <h1>{survey.title}：集計</h1>
+      <h1>
+        {t(lang, `${displayTitle}：集計`, `${displayTitle}: Results`)}
+      </h1>
       {result && (
         <p className="note">
-          回答者数：{result.total_all}人
-          {hasFilters && `（絞り込み後：${result.total}人）`}
+          {t(
+            lang,
+            `回答者数：${result.total_all}人`,
+            `Respondents: ${people(lang, result.total_all)}`
+          )}
+          {hasFilters &&
+            t(
+              lang,
+              `（絞り込み後：${result.total}人）`,
+              ` (after filtering: ${people(lang, result.total)})`
+            )}
         </p>
       )}
       <p>
@@ -293,19 +402,24 @@ export default function AiAgiSurveyResults({
           target="_blank"
           rel="noopener noreferrer"
         >
-          Xで共有する
+          {t(lang, "Xで共有する", "Share on X")}
         </a>
       </p>
 
       {result && result.total_all > 0 && (
         <>
-          <h2>MBTIタイプ別回答者数</h2>
+          <h2>{t(lang, "MBTIタイプ別回答者数", "Respondents by MBTI type")}</h2>
           <div className="chip-row">
-            {MBTI_DISPLAY_ORDER.map((t) => {
-              const c = result.mbti_counts.find((x) => x.key === t);
+            {MBTI_DISPLAY_ORDER.map((mbti) => {
+              const c = result.mbti_counts.find((x) => x.key === mbti);
               return (
-                <span key={t} className="chip">
-                  {t === "unknown" ? "不明・未診断" : t}：{c?.count ?? 0}人
+                <span key={mbti} className="chip">
+                  {mbti === "unknown" ? unknownLabel(lang) : mbti}
+                  {t(
+                    lang,
+                    `：${c?.count ?? 0}人`,
+                    `: ${people(lang, c?.count ?? 0)}`
+                  )}
                 </span>
               );
             })}
@@ -313,10 +427,10 @@ export default function AiAgiSurveyResults({
         </>
       )}
 
-      <AiTypeAggregate surveyId={survey.id} filters={filterPayload} />
+      <AiTypeAggregate surveyId={survey.id} filters={filterPayload} lang={lang} />
 
       <details className="card">
-        <summary>属性で絞り込む</summary>
+        <summary>{t(lang, "属性で絞り込む", "Filter by attribute")}</summary>
         <div className="form-filter-grid">
           {FILTER_QUESTIONS.filter(
             (qk) =>
@@ -326,7 +440,7 @@ export default function AiAgiSurveyResults({
               !(filters.a3 && (qk === "a1" || qk === "a2")) &&
               !((filters.a1 || filters.a2) && qk === "a3")
           ).map((qk) => {
-            const q = questionByKey.get(qk)!;
+            const q = localizedByKey.get(qk)!;
             return (
               <label key={qk}>
                 {q.code}. {q.title}
@@ -336,7 +450,7 @@ export default function AiAgiSurveyResults({
                     setFilters((prev) => ({ ...prev, [qk]: e.target.value }))
                   }
                 >
-                  <option value="">すべて</option>
+                  <option value="">{t(lang, "すべて", "All")}</option>
                   {q.options.map((o) => (
                     <option key={o.key} value={o.key}>
                       {o.label}
@@ -353,29 +467,33 @@ export default function AiAgiSurveyResults({
             className="secondary-button"
             onClick={() => setFilters({})}
           >
-            絞り込みを解除する
+            {t(lang, "絞り込みを解除する", "Clear filters")}
           </button>
         )}
         <p className="note">
-          複数の属性を選ぶと、すべてに当てはまる回答者だけに絞り込みます。対象が1人でも内訳を表示します。
+          {t(
+            lang,
+            "複数の属性を選ぶと、すべてに当てはまる回答者だけに絞り込みます。対象が1人でも内訳を表示します。",
+            "Selecting multiple attributes narrows the results to respondents matching all of them. Breakdowns are shown even if only one respondent matches."
+          )}
         </p>
       </details>
 
       <div className="chip-row">
         {(
           [
-            ["overall", "全体の集計"],
-            ["mbti", "MBTIタイプ別"],
-            ["attribute", "属性別"],
-          ] as [View, string][]
-        ).map(([v, label]) => (
+            ["overall", "全体の集計", "Overall results"],
+            ["mbti", "MBTIタイプ別", "By MBTI type"],
+            ["attribute", "属性別", "By attribute"],
+          ] as [View, string, string][]
+        ).map(([v, ja, en]) => (
           <button
             key={v}
             type="button"
             className={view === v ? "chip selected" : "chip"}
             onClick={() => setView(v)}
           >
-            {label}
+            {t(lang, ja, en)}
           </button>
         ))}
       </div>
@@ -384,21 +502,21 @@ export default function AiAgiSurveyResults({
         <div className="form-filter-grid">
           {view === "attribute" && (
             <label>
-              集計軸
+              {t(lang, "集計軸", "Breakdown by")}
               <select
                 value={groupBy}
                 onChange={(e) => setGroupBy(e.target.value)}
               >
                 {Object.entries(GROUP_LABELS).filter(([k]) => !(k === "a2" && result?.job_hidden) && !(k === "a5" && result?.major_hidden)).map(([k, label]) => (
                   <option key={k} value={k}>
-                    {label}
+                    {t(lang, label.ja, label.en)}
                   </option>
                 ))}
               </select>
             </label>
           )}
           <label>
-            設問へジャンプ
+            {t(lang, "設問へジャンプ", "Jump to question")}
             <select
               value={focusQkey}
               onChange={(e) => {
@@ -408,7 +526,7 @@ export default function AiAgiSurveyResults({
                   ?.scrollIntoView({ behavior: "smooth" });
               }}
             >
-              {AI_AGI_QUESTIONS.map((q) => (
+              {questions.map((q) => (
                 <option key={q.key} value={q.key}>
                   {q.code}. {q.title}
                 </option>
@@ -418,30 +536,43 @@ export default function AiAgiSurveyResults({
         </div>
       )}
 
-      {loading && <p>読み込み中…</p>}
-      {error && <p className="message error">{error}</p>}
+      {loading && <p>{t(lang, "読み込み中…", "Loading…")}</p>}
+      {error && (
+        <p className="message error">
+          {error === "__fetch_failed__"
+            ? t(lang, "集計の取得に失敗しました", "Failed to load the results.")
+            : error}
+        </p>
+      )}
 
       {!loading && result && result.total_all === 0 && (
-        <p>まだ回答がありません。</p>
+        <p>{t(lang, "まだ回答がありません。", "No responses yet.")}</p>
       )}
 
       {!loading && view === "overall" && overall && overall.total_all > 0 && (
         <>
           {overall.total < 30 && (
             <p className="message info">
-              回答者数が{overall.total}
-              人とまだ少ないため、割合は大きく変動します。参考程度に見てください。
+              {t(
+                lang,
+                `回答者数が${overall.total}人とまだ少ないため、割合は大きく変動します。参考程度に見てください。`,
+                `With only ${people(lang, overall.total)} so far, percentages may shift a lot. Please treat them as a rough guide.`
+              )}
             </p>
           )}
           {overall.groups[0]?.suppressed ? (
             <p className="message info">
-              絞り込み後の対象がいないため、内訳を表示していません。
+              {t(
+                lang,
+                "絞り込み後の対象がいないため、内訳を表示していません。",
+                "No respondents match the current filters, so no breakdown is shown."
+              )}
             </p>
           ) : (
             AI_AGI_SECTIONS.map((section) => (
               <div key={section.id}>
-                <h2>{section.title}</h2>
-                {AI_AGI_QUESTIONS.filter((q) => q.section === section.id).map(
+                <h2>{localizedSectionTitle(section.id, lang)}</h2>
+                {questions.filter((q) => q.section === section.id).map(
                   (q) => {
                     const agg = overall.groups[0]?.questions.find(
                       (x) => x.qkey === q.key
@@ -453,7 +584,7 @@ export default function AiAgiSurveyResults({
                           {q.code}. {q.title}
                         </strong>
                         <p className="note">{q.label}</p>
-                        <QuestionAggregate question={q} agg={agg} />
+                        <QuestionAggregate question={q} agg={agg} lang={lang} />
                       </div>
                     );
                   }
@@ -467,42 +598,79 @@ export default function AiAgiSurveyResults({
       {!loading && view !== "overall" && groupResult && groupResult.total_all > 0 && (
         <>
           <h2>
-            {view === "mbti" ? "MBTIタイプ別" : GROUP_LABELS[groupBy]}
-            （スクロールで全設問が見えます）
+            {view === "mbti"
+              ? t(lang, "MBTIタイプ別", "By MBTI type")
+              : t(lang, GROUP_LABELS[groupBy].ja, GROUP_LABELS[groupBy].en)}
+            {t(
+              lang,
+              "（スクロールで全設問が見えます）",
+              " (scroll to see all questions)"
+            )}
           </h2>
           {(groupBy === "a2" || groupBy === "a5" || groupBy === "b1" || groupBy === "b2") &&
             view === "attribute" && (
               <p className="note">
-                複数選択の属性のため、回答者は複数のグループに重複して数えられます。
+                {t(
+                  lang,
+                  "複数選択の属性のため、回答者は複数のグループに重複して数えられます。",
+                  "This attribute allows multiple selections, so respondents may be counted in more than one group."
+                )}
               </p>
             )}
-          {orderedGroups.length === 0 && <p>まだ回答がありません。</p>}
+          {orderedGroups.length === 0 && (
+            <p>{t(lang, "まだ回答がありません。", "No responses yet.")}</p>
+          )}
           {orderedGroups.map((g) => (
             <div key={g.key} className="card">
               <h3 style={{ marginTop: 0 }}>
-                {groupLabel(g.key)}（{g.respondents}人）
+                {groupLabel(g.key)}
+                {t(
+                  lang,
+                  `（${g.respondents}人）`,
+                  ` (${people(lang, g.respondents)})`
+                )}
               </h3>
               {g.suppressed ? (
                 <p className="note">
                   {g.key === "__hidden_job__"
-                    ? "職業別集計は、回答が30件集まるまで非公開です。"
+                    ? t(
+                        lang,
+                        "職業別集計は、回答が30件集まるまで非公開です。",
+                        "The breakdown by occupation stays hidden until 30 responses are collected."
+                      )
                     : g.key === "__hidden_major__"
-                      ? "専攻別集計は、回答が30件集まるまで非公開です。"
+                      ? t(
+                          lang,
+                          "専攻別集計は、回答が30件集まるまで非公開です。",
+                          "The breakdown by major stays hidden until 30 responses are collected."
+                        )
                       : g.key === "__blocked_cross__"
-                        ? "MBTIと年齢・職業は結び付けて表示しません。"
-                        : "回答者がいないため、内訳を表示していません。"}
+                        ? t(
+                            lang,
+                            "MBTIと年齢・職業は結び付けて表示しません。",
+                            "MBTI is not cross-tabulated with age or occupation."
+                          )
+                        : t(
+                            lang,
+                            "回答者がいないため、内訳を表示していません。",
+                            "There are no respondents in this group, so no breakdown is shown."
+                          )}
                 </p>
               ) : (
                 <>
                   {g.respondents < 30 && (
                     <p className="note">
-                      サンプル数が少ない（{g.respondents}人）ため参考程度に。
+                      {t(
+                        lang,
+                        `サンプル数が少ない（${g.respondents}人）ため参考程度に。`,
+                        `Small sample (${people(lang, g.respondents)}); please treat this as a rough guide.`
+                      )}
                     </p>
                   )}
                   {AI_AGI_SECTIONS.map((section) => (
                     <div key={section.id}>
-                      <h4>{section.title}</h4>
-                      {AI_AGI_QUESTIONS.filter(
+                      <h4>{localizedSectionTitle(section.id, lang)}</h4>
+                      {questions.filter(
                         (q) => q.section === section.id
                       ).map((q) => {
                         const agg = g.questions.find((x) => x.qkey === q.key);
@@ -517,7 +685,7 @@ export default function AiAgiSurveyResults({
                               {q.code}. {q.title}
                             </strong>
                             <p className="note">{q.label}</p>
-                            <QuestionAggregate question={q} agg={agg} />
+                            <QuestionAggregate question={q} agg={agg} lang={lang} />
                           </div>
                         );
                       })}
@@ -529,6 +697,14 @@ export default function AiAgiSurveyResults({
           ))}
         </>
       )}
+
+      <p className="note" style={{ marginTop: 16 }}>
+        {t(
+          lang,
+          SURVEY_DISCLAIMER,
+          "These results reflect the tendencies of respondents on this site and do not scientifically prove properties of MBTI types as a whole."
+        )}
+      </p>
     </div>
   );
 }

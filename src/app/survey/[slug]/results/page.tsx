@@ -9,6 +9,7 @@ import { SURVEY_DISCLAIMER } from "@/lib/survey";
 import GenericSurveyResults from "@/components/GenericSurveyResults";
 import MatrixSurveyResult from "@/components/MatrixSurveyResult";
 import AiAgiSurveyResults from "@/components/AiAgiSurveyResults";
+import { useSurveyLang } from "@/lib/i18n";
 import type { GenericSurvey } from "@/lib/genericSurvey";
 
 interface RankRow {
@@ -78,6 +79,8 @@ const GROUP_OPTIONS = [
 export default function SurveyResultsPage() {
   const params = useParams();
   const slug = String(params.slug);
+  // 表示言語は kind='form'（AI・AGI）の集計にだけ渡す。他のアンケートの表示・挙動は変えない
+  const [lang, setLang] = useSurveyLang();
 
   const [surveyId, setSurveyId] = useState<number | null>(null);
   const [genericSurvey, setGenericSurvey] = useState<GenericSurvey | null>(null);
@@ -230,7 +233,8 @@ export default function SurveyResultsPage() {
   if (loading) return <p>読み込み中…</p>;
   if (genericSurvey) return <GenericSurveyResults survey={genericSurvey} />;
   if (matrixSurvey) return <MatrixSurveyResult survey={matrixSurvey} />;
-  if (formSurvey) return <AiAgiSurveyResults survey={formSurvey} />;
+  if (formSurvey)
+    return <AiAgiSurveyResults survey={formSurvey} lang={lang} setLang={setLang} />;
   if (surveyId == null)
     return <p className="message error">アンケートが見つかりませんでした</p>;
 
