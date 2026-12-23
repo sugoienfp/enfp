@@ -42,6 +42,7 @@ export default function AdminPage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [counts, setCounts] = useState<Counts | null>(null);
   const [surveys, setSurveys] = useState<SurveyRow[]>([]);
+  const [yaritai, setYaritai] = useState<{id:number;title:string;category:string;hidden:boolean}[]>([]);
   const [sResponses, setSResponses] = useState<SurveyResponseRow[]>([]);
   const [sAnswers, setSAnswers] = useState<SurveyAnswerRow[]>([]);
   const [optLabels, setOptLabels] = useState<Map<number, string>>(new Map());
@@ -90,6 +91,8 @@ export default function AdminPage() {
     });
 
     const { data: sv } = await supabase.from("surveys").select("*");
+    const { data: yt } = await supabase.from("yaritai_items").select("id,title,category,hidden").order("created_at",{ascending:false});
+    setYaritai(yt ?? []);
     const surveyList = (sv ?? []) as SurveyRow[];
     setSurveys(surveyList);
     if (surveyList.length > 0) {
@@ -309,6 +312,14 @@ export default function AdminPage() {
         ))
       )}
 
+      <h2>やりたいことリスト管理</h2>
+      {yaritai.length===0?<p className="note">項目はありません。</p>:yaritai.map(y=>(
+        <div key={y.id} className="card"><strong>{y.title}</strong>（{y.category}）{y.hidden?" 非表示中":""}
+          <div>
+            <button className="secondary-button" onClick={async()=>{await getSupabase().from("yaritai_items").update({hidden:!y.hidden}).eq("id",y.id);setYaritai(yaritai.map(x=>x.id===y.id?{...x,hidden:!x.hidden}:x));}}>{y.hidden?"再表示する":"非表示にする"}</button>{" "}
+            <button className="secondary-button" onClick={async()=>{if(!confirm("削除しますか？"))return;await getSupabase().from("yaritai_items").delete().eq("id",y.id);setYaritai(yaritai.filter(x=>x.id!==y.id));}}>削除</button>
+          </div>
+        </div>))}
       <h2>アンケート管理</h2>
       {surveys.length === 0 ? (
         <p className="note">アンケートはありません。</p>
