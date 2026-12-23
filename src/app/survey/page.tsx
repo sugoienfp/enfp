@@ -32,13 +32,9 @@ export default function SurveyListPage() {
 
   if (loading) return <p>読み込み中…</p>;
 
-  return (
-    <div>
-      <h1>アンケート</h1>
-      {surveys.length === 0 ? (
-        <p>現在実施中のアンケートはありません。</p>
-      ) : (
-        surveys.map((s) => (
+  const open = surveys.filter((s) => s.status === "open");
+  const archived = surveys.filter((s) => s.status !== "open");
+  const renderCard = (s: Survey) => (
           <div key={s.id} className="card">
             <div>
               <strong>{s.title}</strong>
@@ -55,7 +51,20 @@ export default function SurveyListPage() {
               </Link>
             </div>
           </div>
-        ))
+  );
+  return (
+    <div>
+      <h1>アンケート</h1>
+      {open.length === 0 ? (
+        <p>現在実施中のアンケートはありません。</p>
+      ) : (
+        open.map(renderCard)
+      )}
+      {archived.length > 0 && (
+        <>
+          <h2>アーカイブ</h2>
+          {archived.map(renderCard)}
+        </>
       )}
       <p className="note">{SURVEY_DISCLAIMER}</p>
     </div>
