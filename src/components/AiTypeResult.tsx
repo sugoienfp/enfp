@@ -53,7 +53,7 @@ function AxisBar({
   axis: Result["axes"][number];
   lang: Lang;
 }) {
-  const { score, judged, borderline } = axis;
+  const { score, judged, borderline, neutral, state, fallback } = axis;
   const def = localizedAxis(axis.def, lang);
   const sep = lang === "en" ? ": " : "：";
   return (
@@ -84,7 +84,19 @@ function AxisBar({
           <div className="ai-axis-center" />
         </div>
       ) : (
-        <p className="note">{AI_TYPE_JUDGMENT_TEXT[lang].pendingAxis}</p>
+        <p className="note">
+          <strong>
+            {state === "unknown"
+              ? AI_TYPE_JUDGMENT_TEXT[lang].unknownAxis
+              : AI_TYPE_JUDGMENT_TEXT[lang].missingAxis}
+          </strong>
+          {fallback &&
+            t(
+              lang,
+              `（分類上は${def.lowName}（${def.lowCode}）側として数えています）`,
+              ` (counted as ${def.lowName} (${def.lowCode}) for classification)`
+            )}
+        </p>
       )}
       <p className="note">
         {def.highName}
@@ -94,11 +106,22 @@ function AxisBar({
         {def.lowName}
         {sep}
         {def.lowDesc}
-        {borderline && (
+        {neutral ? (
           <>
             <br />
-            {AI_TYPE_JUDGMENT_TEXT[lang].borderline}
+            {t(
+              lang,
+              `※中庸（50点）：分類上は${def.lowName}（${def.lowCode}）側として数えています`,
+              `Neutral (50 points): counted as ${def.lowName} (${def.lowCode}) for classification.`
+            )}
           </>
+        ) : (
+          borderline && (
+            <>
+              <br />
+              {AI_TYPE_JUDGMENT_TEXT[lang].borderline}
+            </>
+          )
         )}
       </p>
     </div>
@@ -258,9 +281,11 @@ export default function AiTypeResult({
     const aruaruLines = content.aruaru.reduce(
       (n, a) => n + wrapText(measure, `${bullet}${a}`, W - 160).length, 0);
     const mbtiOwnH = includeMbti && mbtiKnown ? 64 : 0;
+    const hasMbtiImage = content.mbtiImage.length > 0;
+    const mbtiImageH = hasMbtiImage ? 70 + 96 + 54 : 0;
     const H = 478 + mbtiOwnH + descLines * 54 + 30 + 4 * 108
       + extraLines.length * 52 + (extraLines.length ? 10 : 0)
-      + 70 + aruaruLines * 50 + 30 + 70 + 96 + 54 + 110;
+      + 70 + aruaruLines * 50 + 30 + mbtiImageH + 110;
     const canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;
@@ -275,7 +300,7 @@ export default function AiTypeResult({
     ctx.font = "36px sans-serif";
     ctx.fillStyle = "#374151";
     ctx.fillText(
-      t(lang, "AIへの向き合い方16タイプ", "16 Types: Your Stance Toward AI"),
+      t(lang, "AIへの向き合い方17タイプ", "17 Types: Your Stance Toward AI"),
       W / 2,
       142
     );
@@ -312,21 +337,36 @@ export default function AiTypeResult({
     y += 30;
     for (const axis of result.axes) {
       const def = localizedAxis(axis.def, lang);
-      const score = Math.round(axis.score ?? 50);
       ctx.font = "bold 36px sans-serif";
       ctx.fillStyle = "#111827";
-      ctx.textAlign = "left";
-      ctx.fillText(`${def.highName} ${score}`, 80, y);
-      ctx.textAlign = "right";
-      ctx.fillText(`${100 - score} ${def.lowName}`, W - 80, y);
-      y += 24;
-      ctx.fillStyle = "#e5e7eb";
-      ctx.fillRect(80, y, W - 160, 28);
-      ctx.fillStyle = "#2563eb";
-      ctx.fillRect(80, y, ((W - 160) * score) / 100, 28);
-      ctx.fillStyle = "#6b7280";
-      ctx.fillRect(W / 2 - 2, y - 6, 4, 40);
-      y += 84;
+      if (axis.judged && axis.score != null) {
+        const score = Math.round(axis.score);
+        ctx.textAlign = "left";
+        ctx.fillText(`${def.highName} ${score}`, 80, y);
+        ctx.textAlign = "right";
+        ctx.fillText(`${100 - score} ${def.lowName}`, W - 80, y);
+        y += 24;
+        ctx.fillStyle = "#e5e7eb";
+        ctx.fillRect(80, y, W - 160, 28);
+        ctx.fillStyle = "#2563eb";
+        ctx.fillRect(80, y, ((W - 160) * score) / 100, 28);
+        ctx.fillStyle = "#6b7280";
+        ctx.fillRect(W / 2 - 2, y - 6, 4, 40);
+        y += 84;
+      } else {
+        // 判断保留・判定保留の軸は割合を算出せず、その旨だけを表示する
+        ctx.textAlign = "left";
+        ctx.fillText(`${def.title}${sep}${def.highName}／${def.lowName}`, 80, y);
+        ctx.textAlign = "right";
+        ctx.fillText(
+          axis.state === "unknown"
+            ? AI_TYPE_JUDGMENT_TEXT[lang].unknownAxis
+            : AI_TYPE_JUDGMENT_TEXT[lang].missingAxis,
+          W - 80,
+          y
+        );
+        y += 108;
+      }
     }
     if (extraLines.length > 0) {
       ctx.font = "36px sans-serif";
@@ -358,6 +398,7 @@ export default function AiTypeResult({
       }
     }
     y += 16;
+    if (hasMbtiImage) {
     ctx.font = "bold 38px sans-serif";
     ctx.fillStyle = "#111827";
     ctx.fillText(
@@ -398,6 +439,7 @@ export default function AiTypeResult({
       W / 2,
       y
     );
+    }
     ctx.font = "bold 34px sans-serif";
     ctx.fillStyle = "#374151";
     ctx.fillText(siteName, W / 2, H - 104);
@@ -413,8 +455,8 @@ export default function AiTypeResult({
       <h2>
         {t(
           lang,
-          "AIへの向き合い方16タイプ診断",
-          "16 Types: Your Stance Toward AI"
+          "AIへの向き合い方17タイプ診断",
+          "17 Types: Your Stance Toward AI"
         )}
       </h2>
       {type ? (
@@ -442,6 +484,7 @@ export default function AiTypeResult({
               ))}
             </ul>
           </div>
+          {contentOf(result.type!).mbtiImage.length > 0 && (
           <div className="ai-mbti-image">
             <h3>
               {t(
@@ -463,6 +506,7 @@ export default function AiTypeResult({
               )}
             </p>
           </div>
+          )}
         </div>
       ) : (
         <div className="card">
@@ -623,7 +667,7 @@ export default function AiTypeResult({
         <button type="button" className="secondary-button" onClick={() => setShowAll((v) => !v)}>
           {showAll
             ? t(lang, "他のタイプを閉じる", "Hide the other types")
-            : t(lang, "他の15タイプを見る", "See the other 15 types")}
+            : t(lang, "他の16タイプを見る", "See the other 16 types")}
         </button>
       </p>
       {showAll && (
@@ -643,6 +687,7 @@ export default function AiTypeResult({
                     <li key={a}>{a}</li>
                   ))}
                 </ul>
+                {contentOf(x).mbtiImage.length > 0 && (
                 <p className="note">
                   {lang === "en" ? (
                     <>
@@ -657,6 +702,7 @@ export default function AiTypeResult({
                     </>
                   )}
                 </p>
+                )}
               </div>
             );
           })}

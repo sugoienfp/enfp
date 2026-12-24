@@ -2,13 +2,20 @@ import { selectedKeys, type FormAnswers } from "./aiAgiSurvey";
 import type { Lang } from "./i18n";
 
 /**
- * AIへの向き合い方16タイプ診断（診断ロジック v1）
+ * AIへの向き合い方17タイプ診断（診断ロジック v2）
  * 既存アンケート「AI・AGI時代に関する意識調査」の保存済み回答から、
  * 決定的なスコアリングで判定する。属性（MBTI・年齢・職業・専攻）は使わない。
+ * 既存16タイプは四軸（R/E・A/S・I/H・P/O）の組み合わせ。第17タイプ U（未形成型）は、
+ * 明示的な「分からない・判断できない」等により判断不明となった軸が3軸以上の場合。
+ * 中庸・中立（50点など得点の拮抗）は未形成とは区別し、Uにはしない。
+ * 判断不明の軸が2軸以下の場合は16タイプに分類し、判断不明の軸と同点の軸は
+ * 分類上の便宜として E・S・H・O 側として数える（生データには反映しない）。
+ * 未回答・有効回答不足（明示的な判断不明ではない軸）はUの数に含めず、
+ * 便宜的な分類もせず判定保留とする。
  * 集計用に supabase/survey_ai_type.sql の ai_type_scores() が同じロジックを持つ。
  * 点数・重みを変える場合は両方を更新し、AI_TYPE_VERSION を上げること。
  */
-export const AI_TYPE_VERSION = 1;
+export const AI_TYPE_VERSION = 2;
 
 export interface AiAxisDef {
   id: "future" | "attitude" | "human" | "action";
@@ -91,6 +98,9 @@ export const AI_TYPES: AiTypeDef[] = [
   { code: "ESIO", name: "共生の探究者", description: "AIによる社会の変化を慎重に見極めながら、人間とAIが新しい関係を築く可能性に関心を持つタイプ。急激な技術推進よりも、安全で持続的な共生を重視する。", aruaru: ["AIと人間の違いについて考えるのが好き", "AIとの友情も案外ありかもしれないと思う", "技術には興味があるが過度な期待はしない"], mbtiImage: ["INFP", "ISFP"] },
   { code: "ESHP", name: "自律の実務家", description: "AIを人間の生活や仕事を支援する技術として捉えるタイプ。安全性と人間の自律性を重視しながらも、現実的な必要性に応じて自身の行動を変えている。", aruaru: ["AIを使っても基礎能力は身につけておきたい", "最終判断は自分で下したい", "必要な技術は取り入れるが依存はしたくない"], mbtiImage: ["ISTJ", "ESTJ"] },
   { code: "ESHO", name: "人間社会の保守者", description: "既存の社会や人間固有の価値を重視するタイプ。AIの発展に対しては慎重な姿勢を取り、技術の影響を見極めながら現在の生活や価値観を維持する傾向がある。", aruaru: ["AIで代替できるからといって代替すべきとは思わない", "人間が作ったという事実に価値を感じる", "便利にならなくても残してほしいものがある"], mbtiImage: ["ISFJ", "ISFP"] },
+  // 第17タイプ。四軸の組み合わせではなく、判断不明の軸が3軸以上の場合に判定する。
+  // MBTIイメージは付けない（未形成であることとMBTIを結び付けない）。
+  { code: "U", name: "未形成型", description: "AIの発展や社会への影響について、現時点では特定の立場を形成していないタイプ。AIへの関心の有無や利用頻度にかかわらず、未来予測・技術発展・人間観などについて判断を保留している。", aruaru: ["AIが今後どうなるか、正直まだ分からない。", "推進派にも慎重派にも、それぞれ一理あると思う。", "AIは使うけど、それによって社会がどう変わるかまでは考えていない。"], mbtiImage: [] },
 ];
 
 export const aiTypeByCode = new Map(AI_TYPES.map((t) => [t.code, t]));
@@ -305,6 +315,16 @@ export const AI_TYPES_EN: Record<
       "There are things you want kept even if they don't become more convenient",
     ],
   },
+  U: {
+    name: "Undefined",
+    description:
+      "You have not yet formed a particular stance on how AI will develop or affect society. Regardless of how interested you are in AI or how often you use it, you are holding off on judgments about future predictions, technological development, and views of humanity.",
+    aruaru: [
+      "Honestly, you still don't know what will happen with AI.",
+      "You think both the promoters and the cautious side have a point.",
+      "You use AI, but haven't really thought about how it might change society.",
+    ],
+  },
 };
 
 /** 軸定義を表示言語に合わせて返す（コードは不変） */
@@ -318,20 +338,27 @@ export function localizedType(def: AiTypeDef, lang: Lang): AiTypeDef {
   return lang === "en" && en ? { ...def, ...en } : def;
 }
 
-/** 境界型・判定保留まわりの表示文言 */
+/** 境界型・中庸・判断保留・判定保留まわりの表示文言 */
 export const AI_TYPE_JUDGMENT_TEXT = {
   ja: {
     borderline: "※境界型（45〜55点）：両方の傾向を持っています",
+    neutral: "※中庸（50点）：分類上は下側のコードとして数えています",
+    unknownAxis: "判断保留",
+    missingAxis: "判定保留（未回答・有効回答が不足しています）",
     pendingAxis: "判定保留（有効回答が不足しています）",
     pendingType:
-      "有効回答が不足している軸があるため、16タイプへの分類は判定保留です。判定できた軸だけ表示します。",
+      "未回答・有効回答が不足している軸があるため、17タイプへの分類は判定保留です。判定できた軸だけ表示します。",
   },
   en: {
     borderline:
       "Borderline (45–55): you have tendencies of both sides.",
+    neutral:
+      "Neutral (50 points): counted as the lower-side code for classification.",
+    unknownAxis: "Judgment on hold",
+    missingAxis: "Not judged (unanswered or not enough valid answers)",
     pendingAxis: "Not judged (not enough valid answers)",
     pendingType:
-      "Some axes don't have enough valid answers, so your 16-type classification is on hold. Only the axes that could be judged are shown.",
+      "Some axes are unanswered or don't have enough valid answers, so your classification into the 17 types is on hold. Only the axes that could be judged are shown.",
   },
 } as const;
 
@@ -372,35 +399,90 @@ const Q18_SCORES: Record<string, number> = {
   no_impact: 0,
 };
 
-function scoreOf(
+/** 明示的な判断不明を示す選択肢キー（設問ごと）。未回答とは区別する。 */
+const UNKNOWN_KEYS: Record<string, string> = {
+  q1: "unknown",
+  q2: "unknown",
+  q3: "unknown",
+  q4: "unknown",
+  q8: "unknown",
+  q9: "unknown",
+  q10: "unknown",
+  q12: "unknown",
+  q14: "unknown",
+  q15: "unknown",
+  q17: "unknown",
+  q18: "dont_know_agi",
+};
+
+type AnswerKind = "scored" | "unknown" | "missing";
+
+function answerOf(
   answers: FormAnswers,
   qkey: string,
   table: Record<string, number>
-): number | null {
+): { kind: AnswerKind; score: number | null } {
   const key = selectedKeys(answers, qkey)[0];
-  if (!key || !(key in table)) return null;
-  return table[key];
+  if (!key) return { kind: "missing", score: null };
+  if (key === UNKNOWN_KEYS[qkey]) return { kind: "unknown", score: null };
+  if (!(key in table)) return { kind: "missing", score: null };
+  return { kind: "scored", score: table[key] };
 }
 
-function average(values: (number | null)[]): { score: number | null; n: number } {
-  const valid = values.filter((v): v is number => v != null);
-  if (valid.length === 0) return { score: null, n: 0 };
+interface AxisInput {
+  score: number | null;
+  /** 得点に加算された有効回答数（判断不明は加算しない） */
+  answered: number;
+  /** 明示的な判断不明の回答数 */
+  unknownAnswers: number;
+}
+
+function averageAxis(
+  entries: { kind: AnswerKind; score: number | null }[]
+): AxisInput {
+  const valid = entries
+    .map((e) => e.score)
+    .filter((v): v is number => v != null);
   return {
-    score: valid.reduce((a, b) => a + b, 0) / valid.length,
-    n: valid.length,
+    score:
+      valid.length === 0
+        ? null
+        : valid.reduce((a, b) => a + b, 0) / valid.length,
+    answered: valid.length,
+    unknownAnswers: entries.filter((e) => e.kind === "unknown").length,
   };
 }
 
+/**
+ * 軸の状態。
+ * - judged: 有効回答が最低数を満たし、傾向を判定できる（判断不明の回答が
+ *   混ざっていても、他の設問で十分に判定できる場合はこちら）
+ * - unknown: 明示的な判断不明の回答があり、有効回答だけでは判定できない
+ * - missing: 未回答・有効回答不足で、明示的な判断不明でもない
+ */
+export type AiAxisState = "judged" | "unknown" | "missing";
+
 export interface AiAxisResult {
   def: AiAxisDef;
-  /** 0〜100。判定保留のとき null */
+  state: AiAxisState;
+  /** 0〜100。judged 以外のとき null（割合を無理に算出しない） */
   score: number | null;
   /** 有効回答数 */
   answered: number;
-  /** 判定に必要な最低回答数を満たすか */
+  /** 明示的な判断不明の回答数 */
+  unknownAnswers: number;
+  /** 判定に必要な最低回答数を満たすか（state === "judged" と同じ） */
   judged: boolean;
-  /** 判定された側のコード。判定保留のとき null */
+  /**
+   * 分類に使う側のコード。judged なら得点で決まる側（50点ちょうどは低側）、
+   * 16タイプ分類で判断不明の軸なら便宜として低側（E・S・H・O）。
+   * U型の判断不明軸と判定保留の軸は null。
+   */
   code: string | null;
+  /** 判断不明の軸を便宜的に低側として数えたか */
+  fallback: boolean;
+  /** ちょうど50点の中庸か */
+  neutral: boolean;
   /** 45〜55点の境界型か（ちょうど50点を含む） */
   borderline: boolean;
 }
@@ -408,69 +490,107 @@ export interface AiAxisResult {
 export interface AiTypeResult {
   version: number;
   axes: AiAxisResult[];
-  /** 4軸すべて判定できたときだけ 4文字コード。それ以外 null */
+  /** 判断不明（state === "unknown"）の軸数 */
+  unknownAxes: number;
+  /** "U"、4文字コード、または判定保留のとき null */
   code: string | null;
   type: AiTypeDef | null;
 }
 
 function judgeAxis(
   def: AiAxisDef,
-  score: number | null,
-  answered: number,
+  input: AxisInput,
   minAnswered: number
 ): AiAxisResult {
-  const judged = score != null && answered >= minAnswered;
+  const judged = input.score != null && input.answered >= minAnswered;
+  const state: AiAxisState = judged
+    ? "judged"
+    : input.unknownAnswers > 0
+      ? "unknown"
+      : "missing";
+  const score = judged ? input.score : null;
   return {
     def,
-    score: judged ? score : null,
-    answered,
+    state,
+    score,
+    answered: input.answered,
+    unknownAnswers: input.unknownAnswers,
     judged,
     code: judged ? (score! > 50 ? def.highCode : def.lowCode) : null,
+    fallback: false,
+    neutral: judged && Math.abs(score! - 50) < 1e-9,
     borderline: judged && score! >= 45 && score! <= 55,
   };
 }
 
 export function diagnoseAiType(answers: FormAnswers): AiTypeResult {
   // 第1軸 R/E: q1 AGI時期, q2 知能爆発, q3 テイクオフ, q4 最も重要な世紀
-  const a1 = average([
-    scoreOf(answers, "q1", Q1_SCORES),
-    scoreOf(answers, "q2", LIKERT),
-    scoreOf(answers, "q3", Q3_SCORES),
-    scoreOf(answers, "q4", LIKERT),
+  const a1 = averageAxis([
+    answerOf(answers, "q1", Q1_SCORES),
+    answerOf(answers, "q2", LIKERT),
+    answerOf(answers, "q3", Q3_SCORES),
+    answerOf(answers, "q4", LIKERT),
   ]);
-  // 第2軸 A/S: q9 効果的加速主義（重み2）, q17 オープンウェイトAI（重み1）
-  const q9 = scoreOf(answers, "q9", LIKERT);
-  const q17 = scoreOf(answers, "q17", LIKERT);
-  const a2score =
-    q9 == null
-      ? null
-      : q17 == null
-        ? q9
-        : (q9 * 2 + q17) / 3;
-  const a2n = (q9 != null ? 1 : 0) + (q17 != null ? 1 : 0);
+  // 第2軸 A/S: q9 効果的加速主義（重み2）, q17 オープンウェイトAI（重み1）。
+  // 片方だけ有効ならその設問で判定する（q9が判断不明でもq17で傾向が分かる場合を含む）。
+  const q9 = answerOf(answers, "q9", LIKERT);
+  const q17 = answerOf(answers, "q17", LIKERT);
+  const a2: AxisInput = {
+    score:
+      q9.score != null && q17.score != null
+        ? (q9.score * 2 + q17.score) / 3
+        : (q9.score ?? q17.score),
+    answered: (q9.score != null ? 1 : 0) + (q17.score != null ? 1 : 0),
+    unknownAnswers:
+      (q9.kind === "unknown" ? 1 : 0) + (q17.kind === "unknown" ? 1 : 0),
+  };
   // 第3軸 I/H: q8 段階的無力化, q10 トランスヒューマニズム, q12 AIコンパニオン,
   // q14 デジタル不死, q15 ヒューマンメイド認証（逆転）
-  const q15 = scoreOf(answers, "q15", LIKERT);
-  const a3 = average([
-    scoreOf(answers, "q8", LIKERT),
-    scoreOf(answers, "q10", LIKERT),
-    scoreOf(answers, "q12", LIKERT),
-    scoreOf(answers, "q14", LIKERT),
-    q15 == null ? null : 100 - q15,
+  const q15 = answerOf(answers, "q15", LIKERT);
+  const a3 = averageAxis([
+    answerOf(answers, "q8", LIKERT),
+    answerOf(answers, "q10", LIKERT),
+    answerOf(answers, "q12", LIKERT),
+    answerOf(answers, "q14", LIKERT),
+    {
+      kind: q15.kind,
+      score: q15.score == null ? null : 100 - q15.score,
+    },
   ]);
-  // 第4軸 P/O: q18 人生設計
-  const q18 = scoreOf(answers, "q18", Q18_SCORES);
+  // 第4軸 P/O: q18 人生設計（dont_know_agi は判断不明）
+  const a4 = averageAxis([answerOf(answers, "q18", Q18_SCORES)]);
 
   const axes = [
-    judgeAxis(AI_AXES[0], a1.score, a1.n, 2),
-    judgeAxis(AI_AXES[1], a2score, a2n, 1),
-    judgeAxis(AI_AXES[2], a3.score, a3.n, 2),
-    judgeAxis(AI_AXES[3], q18, q18 == null ? 0 : 1, 1),
+    judgeAxis(AI_AXES[0], a1, 2),
+    judgeAxis(AI_AXES[1], a2, 1),
+    judgeAxis(AI_AXES[2], a3, 2),
+    judgeAxis(AI_AXES[3], a4, 1),
   ];
-  const code = axes.every((a) => a.code) ? axes.map((a) => a.code).join("") : null;
+  const unknownAxes = axes.filter((a) => a.state === "unknown").length;
+  const hasMissing = axes.some((a) => a.state === "missing");
+
+  let code: string | null;
+  if (unknownAxes >= 3) {
+    // 第17タイプ U（未形成型）。判定できた軸の結果はそのまま表示する。
+    code = "U";
+  } else if (hasMissing) {
+    // 未回答・有効回答不足は判断不明とは区別し、便宜的な分類もしない。
+    code = null;
+  } else {
+    // 判断不明が2軸以下: 既存16タイプに分類する。判断不明の軸は
+    // 分類上の便宜として E・S・H・O 側として数える（表示は「判断保留」のまま）。
+    for (const axis of axes) {
+      if (axis.state === "unknown") {
+        axis.code = axis.def.lowCode;
+        axis.fallback = true;
+      }
+    }
+    code = axes.map((a) => a.code).join("");
+  }
   return {
     version: AI_TYPE_VERSION,
     axes,
+    unknownAxes,
     code,
     type: code ? (aiTypeByCode.get(code) ?? null) : null,
   };

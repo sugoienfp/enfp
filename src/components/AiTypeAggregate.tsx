@@ -27,6 +27,10 @@ interface TypeStats {
   q1_counts: Record<string, number>;
   q18_counts: Record<string, number>;
 }
+interface AxisStats {
+  axis: number; high: number; low: number;
+  neutral: number; unknown: number; missing: number;
+}
 interface Agg {
   total_all: number;
   total?: number;
@@ -36,6 +40,7 @@ interface Agg {
   type_counts?: TypeCount[];
   mbti_type_counts?: MbtiTypeCount[];
   mbti_axis_avg?: MbtiAxisAvg[];
+  axis_stats?: AxisStats[];
   type_stats?: TypeStats[];
 }
 
@@ -101,7 +106,7 @@ function countsToRows(qkey: string, counts: Record<string, number>, lang: Lang) 
     .map((k) => ({ label: optionLabel(qkey, k, lang), count: counts[k] }));
 }
 
-/** AIタイプ16種類の集計（既存回答者も遡及的に判定して含める）。
+/** AIタイプ17種類の集計（既存回答者も遡及的に判定して含める）。
  *  表示言語は親から渡されるか、なければ自身で判定する。 */
 export default function AiTypeAggregate({
   surveyId,
@@ -146,7 +151,7 @@ export default function AiTypeAggregate({
     return MBTI_DISPLAY_ORDER.filter((tp) => present.has(tp));
   }, [agg]);
 
-  const heading = t(lang, "AIへの向き合い方16タイプ集計", "Orientation Toward AI: 16-Type Results");
+  const heading = t(lang, "AIへの向き合い方17タイプ集計", "Orientation Toward AI: 17-Type Results");
 
   if (error)
     return (
@@ -250,7 +255,7 @@ export default function AiTypeAggregate({
       </p>
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>{t(lang, "全体分布（16タイプ）", "Overall distribution (16 types)")}</h3>
+        <h3 style={{ marginTop: 0 }}>{t(lang, "全体分布（17タイプ）", "Overall distribution (17 types)")}</h3>
         <Bars
           lang={lang}
           denom={typed}
@@ -259,6 +264,38 @@ export default function AiTypeAggregate({
             count: typeCountMap.get(tp.code) ?? 0,
           }))}
         />
+      </div>
+
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>{t(lang, "四軸別の内訳", "Breakdown by axis")}</h3>
+        <p className="note">
+          {t(
+            lang,
+            "両極・中庸（50点）・判断保留（「分からない」等で判定できない軸）・未回答等を区別しています。中庸は分類上、低側（E・S・H・O）のコードとして数えています。判断保留の軸が3軸以上の人はU（未形成型）、2軸以下の人はその軸を便宜的にE・S・H・O側として16タイプに分類しています。",
+            "Each axis distinguishes the two poles, neutral (50 points), judgment on hold (axes that could not be judged due to \"don't know\" answers), and unanswered/insufficient. Neutral counts as the low-side code (E/S/H/O) for classification. People with judgment on hold on 3 or more axes are U (Undefined); with 2 or fewer, those axes count as E/S/H/O for classification into the 16 types."
+          )}
+        </p>
+        {AI_AXES.map((axis, i) => {
+          const st = agg.axis_stats?.find((x) => x.axis === i + 1);
+          if (!st) return null;
+          const la = localizedAxis(axis, lang);
+          return (
+            <div key={axis.id}>
+              <h4>{la.title}</h4>
+              <Bars
+                lang={lang}
+                denom={agg.total ?? 0}
+                rows={[
+                  { label: `${axis.highCode}／${la.highName}`, count: st.high },
+                  { label: `${axis.lowCode}／${la.lowName}`, count: st.low },
+                  { label: t(lang, "中庸（50点）", "Neutral (50 points)"), count: st.neutral },
+                  { label: t(lang, "判断保留", "Judgment on hold"), count: st.unknown },
+                  { label: t(lang, "未回答・判定保留", "Unanswered / not judged"), count: st.missing },
+                ]}
+              />
+            </div>
+          );
+        })}
       </div>
 
       <div className="card">
