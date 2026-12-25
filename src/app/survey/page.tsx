@@ -47,7 +47,7 @@ export default function SurveyListPage() {
               )}
               {"　"}
               <Link href={`/survey/${s.slug}/results`}>
-                {s.kind === "form" ? "集計を見る" : "ランキングを見る"}
+                {s.kind === "form" || s.kind === "country" ? "集計を見る" : "ランキングを見る"}
               </Link>
             </div>
           </div>

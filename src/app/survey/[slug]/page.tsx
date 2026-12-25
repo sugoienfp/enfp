@@ -19,6 +19,7 @@ import {
 import GenericSurveyForm from "@/components/GenericSurveyForm";
 import MatrixSurveyForm from "@/components/MatrixSurveyForm";
 import AiAgiSurveyForm from "@/components/AiAgiSurveyForm";
+import CountrySurveyForm from "@/components/CountrySurveyForm";
 
 interface Survey {
   id: number;
@@ -88,7 +89,7 @@ export default function SurveyAnswerPage() {
         return;
       }
       setSurvey(s as Survey);
-      if ((s as Survey).kind === "generic" || (s as Survey).kind === "matrix" || (s as Survey).kind === "form") {
+      if ((s as Survey).kind === "generic" || (s as Survey).kind === "matrix" || (s as Survey).kind === "form" || (s as Survey).kind === "country") {
         // 汎用・マトリクス型アンケートは専用コンポーネント側で読み込む
         setLoading(false);
         return;
@@ -241,6 +242,7 @@ export default function SurveyAnswerPage() {
   if (survey.kind === "generic") return <GenericSurveyForm survey={survey} />;
   if (survey.kind === "matrix") return <MatrixSurveyForm survey={survey} />;
   if (survey.kind === "form") return <AiAgiSurveyForm survey={survey} />;
+  if (survey.kind === "country") return <CountrySurveyForm survey={survey} />;
 
   const optsFor = (qkey: string) => {
     const q = questions.find((x) => x.qkey === qkey);

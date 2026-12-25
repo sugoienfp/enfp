@@ -249,6 +249,8 @@ export default function AdminPage() {
         <Link href="/admin/matrix">アンケート管理（マトリクス型）</Link>
         {"　"}
         <Link href="/admin/ai-agi">AI・AGI調査（自由記述）</Link>
+        {"　"}
+        <Link href="/admin/country">住みたい国調査（自由記述）</Link>
       </p>
       {!isOwner && (
         <p className="message error">

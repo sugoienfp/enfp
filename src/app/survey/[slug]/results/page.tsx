@@ -9,6 +9,7 @@ import { SURVEY_DISCLAIMER } from "@/lib/survey";
 import GenericSurveyResults from "@/components/GenericSurveyResults";
 import MatrixSurveyResult from "@/components/MatrixSurveyResult";
 import AiAgiSurveyResults from "@/components/AiAgiSurveyResults";
+import CountrySurveyResults from "@/components/CountrySurveyResults";
 import { useSurveyLang } from "@/lib/i18n";
 import type { GenericSurvey } from "@/lib/genericSurvey";
 
@@ -86,6 +87,7 @@ export default function SurveyResultsPage() {
   const [genericSurvey, setGenericSurvey] = useState<GenericSurvey | null>(null);
   const [matrixSurvey, setMatrixSurvey] = useState<GenericSurvey | null>(null);
   const [formSurvey, setFormSurvey] = useState<GenericSurvey | null>(null);
+  const [countrySurvey, setCountrySurvey] = useState<GenericSurvey | null>(null);
   const [title, setTitle] = useState("");
   const [total, setTotal] = useState(0);
   const [q3All, setQ3All] = useState<RankRow[]>([]);
@@ -124,6 +126,11 @@ export default function SurveyResultsPage() {
       }
       if ((s as GenericSurvey).kind === "form") {
         setFormSurvey(s as GenericSurvey);
+        setLoading(false);
+        return;
+      }
+      if ((s as GenericSurvey).kind === "country") {
+        setCountrySurvey(s as GenericSurvey);
         setLoading(false);
         return;
       }
@@ -235,6 +242,7 @@ export default function SurveyResultsPage() {
   if (matrixSurvey) return <MatrixSurveyResult survey={matrixSurvey} />;
   if (formSurvey)
     return <AiAgiSurveyResults survey={formSurvey} lang={lang} setLang={setLang} />;
+  if (countrySurvey) return <CountrySurveyResults survey={countrySurvey} />;
   if (surveyId == null)
     return <p className="message error">アンケートが見つかりませんでした</p>;
 

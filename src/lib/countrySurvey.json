@@ -1,0 +1,1086 @@
+{
+ "slug": "doko-ni-sumitai",
+ "title": "日本以外で生活するならどこに住みたい？",
+ "description": "日本以外で生活するとしたら、どの国・地域に住みたいですか？MBTIタイプ別に希望国・居住環境・理由を集計します。",
+ "notice": "後から紹介する形で公開することがあります。公開されたくない内容は書かないでください。",
+ "selfUnderstanding": [
+  {
+   "okey": "casual",
+   "label": "ネット診断を受けたことがある程度"
+  },
+  {
+   "okey": "self",
+   "label": "認知機能などを学び、自己理解を進めている"
+  },
+  {
+   "okey": "official",
+   "label": "MBTI®︎の公式セッションを受けたことがある"
+  }
+ ],
+ "regions": [
+  {
+   "label": "東アジア",
+   "countries": [
+    {
+     "label": "中国",
+     "okey": "china"
+    },
+    {
+     "label": "台湾",
+     "okey": "taiwan"
+    },
+    {
+     "label": "香港",
+     "okey": "hong-kong"
+    },
+    {
+     "label": "マカオ",
+     "okey": "macau"
+    },
+    {
+     "label": "韓国",
+     "okey": "south-korea"
+    },
+    {
+     "label": "北朝鮮",
+     "okey": "north-korea"
+    },
+    {
+     "label": "モンゴル",
+     "okey": "mongolia"
+    }
+   ]
+  },
+  {
+   "label": "東南アジア",
+   "countries": [
+    {
+     "label": "インドネシア",
+     "okey": "indonesia"
+    },
+    {
+     "label": "カンボジア",
+     "okey": "cambodia"
+    },
+    {
+     "label": "シンガポール",
+     "okey": "singapore"
+    },
+    {
+     "label": "タイ",
+     "okey": "thailand"
+    },
+    {
+     "label": "東ティモール",
+     "okey": "timor-leste"
+    },
+    {
+     "label": "フィリピン",
+     "okey": "philippines"
+    },
+    {
+     "label": "ブルネイ",
+     "okey": "brunei"
+    },
+    {
+     "label": "ベトナム",
+     "okey": "vietnam"
+    },
+    {
+     "label": "マレーシア",
+     "okey": "malaysia"
+    },
+    {
+     "label": "ミャンマー",
+     "okey": "myanmar"
+    },
+    {
+     "label": "ラオス",
+     "okey": "laos"
+    }
+   ]
+  },
+  {
+   "label": "南アジア",
+   "countries": [
+    {
+     "label": "アフガニスタン",
+     "okey": "afghanistan"
+    },
+    {
+     "label": "インド",
+     "okey": "india"
+    },
+    {
+     "label": "スリランカ",
+     "okey": "sri-lanka"
+    },
+    {
+     "label": "ネパール",
+     "okey": "nepal"
+    },
+    {
+     "label": "パキスタン",
+     "okey": "pakistan"
+    },
+    {
+     "label": "バングラデシュ",
+     "okey": "bangladesh"
+    },
+    {
+     "label": "ブータン",
+     "okey": "bhutan"
+    },
+    {
+     "label": "モルディブ",
+     "okey": "maldives"
+    }
+   ]
+  },
+  {
+   "label": "中央アジア",
+   "countries": [
+    {
+     "label": "ウズベキスタン",
+     "okey": "uzbekistan"
+    },
+    {
+     "label": "カザフスタン",
+     "okey": "kazakhstan"
+    },
+    {
+     "label": "キルギス",
+     "okey": "kyrgyzstan"
+    },
+    {
+     "label": "タジキスタン",
+     "okey": "tajikistan"
+    },
+    {
+     "label": "トルクメニスタン",
+     "okey": "turkmenistan"
+    }
+   ]
+  },
+  {
+   "label": "中東",
+   "countries": [
+    {
+     "label": "アラブ首長国連邦",
+     "okey": "uae"
+    },
+    {
+     "label": "イエメン",
+     "okey": "yemen"
+    },
+    {
+     "label": "イスラエル",
+     "okey": "israel"
+    },
+    {
+     "label": "イラク",
+     "okey": "iraq"
+    },
+    {
+     "label": "イラン",
+     "okey": "iran"
+    },
+    {
+     "label": "オマーン",
+     "okey": "oman"
+    },
+    {
+     "label": "カタール",
+     "okey": "qatar"
+    },
+    {
+     "label": "キプロス",
+     "okey": "cyprus"
+    },
+    {
+     "label": "クウェート",
+     "okey": "kuwait"
+    },
+    {
+     "label": "サウジアラビア",
+     "okey": "saudi-arabia"
+    },
+    {
+     "label": "シリア",
+     "okey": "syria"
+    },
+    {
+     "label": "トルコ",
+     "okey": "turkey"
+    },
+    {
+     "label": "バーレーン",
+     "okey": "bahrain"
+    },
+    {
+     "label": "パレスチナ",
+     "okey": "palestine"
+    },
+    {
+     "label": "ヨルダン",
+     "okey": "jordan"
+    },
+    {
+     "label": "レバノン",
+     "okey": "lebanon"
+    }
+   ]
+  },
+  {
+   "label": "北ヨーロッパ",
+   "countries": [
+    {
+     "label": "アイスランド",
+     "okey": "iceland"
+    },
+    {
+     "label": "アイルランド",
+     "okey": "ireland"
+    },
+    {
+     "label": "イギリス",
+     "okey": "united-kingdom"
+    },
+    {
+     "label": "エストニア",
+     "okey": "estonia"
+    },
+    {
+     "label": "オーランド諸島",
+     "okey": "aland"
+    },
+    {
+     "label": "ガーンジー",
+     "okey": "guernsey"
+    },
+    {
+     "label": "ジャージー",
+     "okey": "jersey"
+    },
+    {
+     "label": "スヴァールバル",
+     "okey": "svalbard"
+    },
+    {
+     "label": "スウェーデン",
+     "okey": "sweden"
+    },
+    {
+     "label": "デンマーク",
+     "okey": "denmark"
+    },
+    {
+     "label": "ノルウェー",
+     "okey": "norway"
+    },
+    {
+     "label": "フェロー諸島",
+     "okey": "faroe-islands"
+    },
+    {
+     "label": "フィンランド",
+     "okey": "finland"
+    },
+    {
+     "label": "マン島",
+     "okey": "isle-of-man"
+    },
+    {
+     "label": "ラトビア",
+     "okey": "latvia"
+    },
+    {
+     "label": "リトアニア",
+     "okey": "lithuania"
+    }
+   ]
+  },
+  {
+   "label": "西ヨーロッパ",
+   "countries": [
+    {
+     "label": "オーストリア",
+     "okey": "austria"
+    },
+    {
+     "label": "オランダ",
+     "okey": "netherlands"
+    },
+    {
+     "label": "スイス",
+     "okey": "switzerland"
+    },
+    {
+     "label": "ドイツ",
+     "okey": "germany"
+    },
+    {
+     "label": "フランス",
+     "okey": "france"
+    },
+    {
+     "label": "ベルギー",
+     "okey": "belgium"
+    },
+    {
+     "label": "モナコ",
+     "okey": "monaco"
+    },
+    {
+     "label": "リヒテンシュタイン",
+     "okey": "liechtenstein"
+    },
+    {
+     "label": "ルクセンブルク",
+     "okey": "luxembourg"
+    }
+   ]
+  },
+  {
+   "label": "南ヨーロッパ",
+   "countries": [
+    {
+     "label": "アルバニア",
+     "okey": "albania"
+    },
+    {
+     "label": "アンドラ",
+     "okey": "andorra"
+    },
+    {
+     "label": "イタリア",
+     "okey": "italy"
+    },
+    {
+     "label": "ギリシャ",
+     "okey": "greece"
+    },
+    {
+     "label": "北マケドニア",
+     "okey": "north-macedonia"
+    },
+    {
+     "label": "クロアチア",
+     "okey": "croatia"
+    },
+    {
+     "label": "サンマリノ",
+     "okey": "san-marino"
+    },
+    {
+     "label": "ジブラルタル",
+     "okey": "gibraltar"
+    },
+    {
+     "label": "スペイン",
+     "okey": "spain"
+    },
+    {
+     "label": "スロベニア",
+     "okey": "slovenia"
+    },
+    {
+     "label": "セルビア",
+     "okey": "serbia"
+    },
+    {
+     "label": "バチカン",
+     "okey": "vatican"
+    },
+    {
+     "label": "ボスニア・ヘルツェゴビナ",
+     "okey": "bosnia"
+    },
+    {
+     "label": "ポルトガル",
+     "okey": "portugal"
+    },
+    {
+     "label": "マルタ",
+     "okey": "malta"
+    },
+    {
+     "label": "モンテネグロ",
+     "okey": "montenegro"
+    }
+   ]
+  },
+  {
+   "label": "東ヨーロッパ",
+   "countries": [
+    {
+     "label": "ウクライナ",
+     "okey": "ukraine"
+    },
+    {
+     "label": "スロバキア",
+     "okey": "slovakia"
+    },
+    {
+     "label": "チェコ",
+     "okey": "czechia"
+    },
+    {
+     "label": "ハンガリー",
+     "okey": "hungary"
+    },
+    {
+     "label": "ブルガリア",
+     "okey": "bulgaria"
+    },
+    {
+     "label": "ベラルーシ",
+     "okey": "belarus"
+    },
+    {
+     "label": "ポーランド",
+     "okey": "poland"
+    },
+    {
+     "label": "モルドバ",
+     "okey": "moldova"
+    },
+    {
+     "label": "ロシア",
+     "okey": "russia"
+    },
+    {
+     "label": "ルーマニア",
+     "okey": "romania"
+    }
+   ]
+  },
+  {
+   "label": "北アメリカ",
+   "countries": [
+    {
+     "label": "アメリカ",
+     "okey": "usa"
+    },
+    {
+     "label": "カナダ",
+     "okey": "canada"
+    },
+    {
+     "label": "グリーンランド",
+     "okey": "greenland"
+    },
+    {
+     "label": "サンピエール島・ミクロン島",
+     "okey": "saint-pierre-miquelon"
+    },
+    {
+     "label": "バミューダ",
+     "okey": "bermuda"
+    }
+   ]
+  },
+  {
+   "label": "中央アメリカ・カリブ海",
+   "countries": [
+    {
+     "label": "アンギラ",
+     "okey": "anguilla"
+    },
+    {
+     "label": "アンティグア・バーブーダ",
+     "okey": "antigua-barbuda"
+    },
+    {
+     "label": "アルバ",
+     "okey": "aruba"
+    },
+    {
+     "label": "英領バージン諸島",
+     "okey": "british-virgin-islands"
+    },
+    {
+     "label": "エルサルバドル",
+     "okey": "el-salvador"
+    },
+    {
+     "label": "キューバ",
+     "okey": "cuba"
+    },
+    {
+     "label": "キュラソー",
+     "okey": "curacao"
+    },
+    {
+     "label": "グアドループ",
+     "okey": "guadeloupe"
+    },
+    {
+     "label": "グアテマラ",
+     "okey": "guatemala"
+    },
+    {
+     "label": "グレナダ",
+     "okey": "grenada"
+    },
+    {
+     "label": "ケイマン諸島",
+     "okey": "cayman-islands"
+    },
+    {
+     "label": "コスタリカ",
+     "okey": "costa-rica"
+    },
+    {
+     "label": "ジャマイカ",
+     "okey": "jamaica"
+    },
+    {
+     "label": "サン・バルテルミー",
+     "okey": "saint-barthelemy"
+    },
+    {
+     "label": "サン・マルタン",
+     "okey": "saint-martin"
+    },
+    {
+     "label": "シント・マールテン",
+     "okey": "sint-maarten"
+    },
+    {
+     "label": "セントクリストファー・ネイビス",
+     "okey": "saint-kitts-nevis"
+    },
+    {
+     "label": "セントビンセント・グレナディーン",
+     "okey": "saint-vincent"
+    },
+    {
+     "label": "セントルシア",
+     "okey": "saint-lucia"
+    },
+    {
+     "label": "タークス・カイコス諸島",
+     "okey": "turks-caicos"
+    },
+    {
+     "label": "ドミニカ共和国",
+     "okey": "dominican-republic"
+    },
+    {
+     "label": "ドミニカ国",
+     "okey": "dominica"
+    },
+    {
+     "label": "トリニダード・トバゴ",
+     "okey": "trinidad-tobago"
+    },
+    {
+     "label": "ニカラグア",
+     "okey": "nicaragua"
+    },
+    {
+     "label": "ハイチ",
+     "okey": "haiti"
+    },
+    {
+     "label": "パナマ",
+     "okey": "panama"
+    },
+    {
+     "label": "バハマ",
+     "okey": "bahamas"
+    },
+    {
+     "label": "バルバドス",
+     "okey": "barbados"
+    },
+    {
+     "label": "プエルトリコ",
+     "okey": "puerto-rico"
+    },
+    {
+     "label": "ベリーズ",
+     "okey": "belize"
+    },
+    {
+     "label": "ボネール島",
+     "okey": "bonaire"
+    },
+    {
+     "label": "ホンジュラス",
+     "okey": "honduras"
+    },
+    {
+     "label": "マルティニーク",
+     "okey": "martinique"
+    },
+    {
+     "label": "米領バージン諸島",
+     "okey": "us-virgin-islands"
+    },
+    {
+     "label": "メキシコ",
+     "okey": "mexico"
+    },
+    {
+     "label": "モントセラート",
+     "okey": "montserrat"
+    }
+   ]
+  },
+  {
+   "label": "南アメリカ",
+   "countries": [
+    {
+     "label": "アルゼンチン",
+     "okey": "argentina"
+    },
+    {
+     "label": "ウルグアイ",
+     "okey": "uruguay"
+    },
+    {
+     "label": "エクアドル",
+     "okey": "ecuador"
+    },
+    {
+     "label": "ガイアナ",
+     "okey": "guyana"
+    },
+    {
+     "label": "コロンビア",
+     "okey": "colombia"
+    },
+    {
+     "label": "スリナム",
+     "okey": "suriname"
+    },
+    {
+     "label": "チリ",
+     "okey": "chile"
+    },
+    {
+     "label": "パラグアイ",
+     "okey": "paraguay"
+    },
+    {
+     "label": "ブラジル",
+     "okey": "brazil"
+    },
+    {
+     "label": "フランス領ギアナ",
+     "okey": "french-guiana"
+    },
+    {
+     "label": "フォークランド諸島",
+     "okey": "falkland-islands"
+    },
+    {
+     "label": "ベネズエラ",
+     "okey": "venezuela"
+    },
+    {
+     "label": "ペルー",
+     "okey": "peru"
+    },
+    {
+     "label": "ボリビア",
+     "okey": "bolivia"
+    }
+   ]
+  },
+  {
+   "label": "アフリカ",
+   "countries": [
+    {
+     "label": "アルジェリア",
+     "okey": "algeria"
+    },
+    {
+     "label": "アンゴラ",
+     "okey": "angola"
+    },
+    {
+     "label": "ウガンダ",
+     "okey": "uganda"
+    },
+    {
+     "label": "エジプト",
+     "okey": "egypt"
+    },
+    {
+     "label": "エスワティニ",
+     "okey": "eswatini"
+    },
+    {
+     "label": "エチオピア",
+     "okey": "ethiopia"
+    },
+    {
+     "label": "エリトリア",
+     "okey": "eritrea"
+    },
+    {
+     "label": "ガーナ",
+     "okey": "ghana"
+    },
+    {
+     "label": "カーボベルデ",
+     "okey": "cabo-verde"
+    },
+    {
+     "label": "ガボン",
+     "okey": "gabon"
+    },
+    {
+     "label": "カメルーン",
+     "okey": "cameroon"
+    },
+    {
+     "label": "ガンビア",
+     "okey": "gambia"
+    },
+    {
+     "label": "ギニア",
+     "okey": "guinea"
+    },
+    {
+     "label": "ギニアビサウ",
+     "okey": "guinea-bissau"
+    },
+    {
+     "label": "ケニア",
+     "okey": "kenya"
+    },
+    {
+     "label": "コートジボワール",
+     "okey": "cote-divoire"
+    },
+    {
+     "label": "コモロ",
+     "okey": "comoros"
+    },
+    {
+     "label": "コンゴ共和国",
+     "okey": "congo"
+    },
+    {
+     "label": "コンゴ民主共和国",
+     "okey": "dr-congo"
+    },
+    {
+     "label": "サントメ・プリンシペ",
+     "okey": "sao-tome"
+    },
+    {
+     "label": "ザンビア",
+     "okey": "zambia"
+    },
+    {
+     "label": "シエラレオネ",
+     "okey": "sierra-leone"
+    },
+    {
+     "label": "ジブチ",
+     "okey": "djibouti"
+    },
+    {
+     "label": "ジンバブエ",
+     "okey": "zimbabwe"
+    },
+    {
+     "label": "スーダン",
+     "okey": "sudan"
+    },
+    {
+     "label": "セーシェル",
+     "okey": "seychelles"
+    },
+    {
+     "label": "赤道ギニア",
+     "okey": "equatorial-guinea"
+    },
+    {
+     "label": "セネガル",
+     "okey": "senegal"
+    },
+    {
+     "label": "セントヘレナ",
+     "okey": "saint-helena"
+    },
+    {
+     "label": "ソマリア",
+     "okey": "somalia"
+    },
+    {
+     "label": "タンザニア",
+     "okey": "tanzania"
+    },
+    {
+     "label": "チャド",
+     "okey": "chad"
+    },
+    {
+     "label": "中央アフリカ",
+     "okey": "central-african-republic"
+    },
+    {
+     "label": "チュニジア",
+     "okey": "tunisia"
+    },
+    {
+     "label": "トーゴ",
+     "okey": "togo"
+    },
+    {
+     "label": "ナイジェリア",
+     "okey": "nigeria"
+    },
+    {
+     "label": "ナミビア",
+     "okey": "namibia"
+    },
+    {
+     "label": "西サハラ",
+     "okey": "western-sahara"
+    },
+    {
+     "label": "ニジェール",
+     "okey": "niger"
+    },
+    {
+     "label": "ブルキナファソ",
+     "okey": "burkina-faso"
+    },
+    {
+     "label": "ブルンジ",
+     "okey": "burundi"
+    },
+    {
+     "label": "ベナン",
+     "okey": "benin"
+    },
+    {
+     "label": "ボツワナ",
+     "okey": "botswana"
+    },
+    {
+     "label": "マダガスカル",
+     "okey": "madagascar"
+    },
+    {
+     "label": "マヨット",
+     "okey": "mayotte"
+    },
+    {
+     "label": "マラウイ",
+     "okey": "malawi"
+    },
+    {
+     "label": "マリ",
+     "okey": "mali"
+    },
+    {
+     "label": "南アフリカ",
+     "okey": "south-africa"
+    },
+    {
+     "label": "南スーダン",
+     "okey": "south-sudan"
+    },
+    {
+     "label": "モザンビーク",
+     "okey": "mozambique"
+    },
+    {
+     "label": "モーリシャス",
+     "okey": "mauritius"
+    },
+    {
+     "label": "モーリタニア",
+     "okey": "mauritania"
+    },
+    {
+     "label": "モロッコ",
+     "okey": "morocco"
+    },
+    {
+     "label": "リビア",
+     "okey": "libya"
+    },
+    {
+     "label": "リベリア",
+     "okey": "liberia"
+    },
+    {
+     "label": "ルワンダ",
+     "okey": "rwanda"
+    },
+    {
+     "label": "レソト",
+     "okey": "lesotho"
+    },
+    {
+     "label": "レユニオン",
+     "okey": "reunion"
+    }
+   ]
+  },
+  {
+   "label": "オセアニア",
+   "countries": [
+    {
+     "label": "ウォリス・フツナ",
+     "okey": "wallis-futuna"
+    },
+    {
+     "label": "オーストラリア",
+     "okey": "australia"
+    },
+    {
+     "label": "キリバス",
+     "okey": "kiribati"
+    },
+    {
+     "label": "グアム",
+     "okey": "guam"
+    },
+    {
+     "label": "クック諸島",
+     "okey": "cook-islands"
+    },
+    {
+     "label": "クリスマス島",
+     "okey": "christmas-island"
+    },
+    {
+     "label": "ココス諸島",
+     "okey": "cocos-islands"
+    },
+    {
+     "label": "サモア",
+     "okey": "samoa"
+    },
+    {
+     "label": "ソロモン諸島",
+     "okey": "solomon-islands"
+    },
+    {
+     "label": "ツバル",
+     "okey": "tuvalu"
+    },
+    {
+     "label": "トケラウ",
+     "okey": "tokelau"
+    },
+    {
+     "label": "トンガ",
+     "okey": "tonga"
+    },
+    {
+     "label": "ナウル",
+     "okey": "nauru"
+    },
+    {
+     "label": "ニウエ",
+     "okey": "niue"
+    },
+    {
+     "label": "ニューカレドニア",
+     "okey": "new-caledonia"
+    },
+    {
+     "label": "ニュージーランド",
+     "okey": "new-zealand"
+    },
+    {
+     "label": "ノーフォーク島",
+     "okey": "norfolk-island"
+    },
+    {
+     "label": "バヌアツ",
+     "okey": "vanuatu"
+    },
+    {
+     "label": "パプアニューギニア",
+     "okey": "papua-new-guinea"
+    },
+    {
+     "label": "パラオ",
+     "okey": "palau"
+    },
+    {
+     "label": "ピトケアン諸島",
+     "okey": "pitcairn"
+    },
+    {
+     "label": "フィジー",
+     "okey": "fiji"
+    },
+    {
+     "label": "フランス領ポリネシア",
+     "okey": "french-polynesia"
+    },
+    {
+     "label": "北マリアナ諸島",
+     "okey": "northern-mariana"
+    },
+    {
+     "label": "マーシャル諸島",
+     "okey": "marshall-islands"
+    },
+    {
+     "label": "ミクロネシア連邦",
+     "okey": "micronesia"
+    },
+    {
+     "label": "米領サモア",
+     "okey": "american-samoa"
+    }
+   ]
+  }
+ ],
+ "environment": [
+  "世界有数の大都市",
+  "中規模の都市",
+  "地方都市",
+  "都市近郊・郊外",
+  "田舎・農村",
+  "自然豊かな地域",
+  "海沿いの地域",
+  "山間部",
+  "リゾート地",
+  "特にこだわらない",
+  "その他"
+ ],
+ "reasons": [
+  "治安",
+  "物価・生活費",
+  "給与水準",
+  "税金・社会保険料",
+  "医療制度",
+  "教育水準",
+  "社会保障制度",
+  "経済成長・将来性",
+  "就職・起業のしやすさ",
+  "政治思想・社会制度",
+  "個人の自由",
+  "人権・ジェンダー平等",
+  "国民性・人柄",
+  "人間関係・コミュニティ",
+  "外国人への寛容さ",
+  "文化・歴史",
+  "食文化",
+  "娯楽・サブカルチャー",
+  "気候",
+  "自然環境",
+  "都市インフラ",
+  "言語",
+  "恋愛・結婚のしやすさ",
+  "子育てのしやすさ",
+  "日本へのアクセス",
+  "直感的な憧れ・イメージ",
+  "その他（自由記述）"
+ ]
+}
