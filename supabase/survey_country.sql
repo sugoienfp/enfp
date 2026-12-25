@@ -131,7 +131,7 @@ from survey_questions qq join surveys s on s.id=qq.survey_id where s.slug='doko-
 on conflict (question_id, okey) where okey is not null do update set label=excluded.label, sort_order=excluded.sort_order, category_id=excluded.category_id, is_free_text=excluded.is_free_text, is_published=true;
 
 insert into survey_options (question_id, label, sort_order, okey, category_id, is_published, exclusive, is_free_text)
-select qq.id, '認知機能などを学び、自己理解を進めている', 2, 'self', null, true, false, false
+select qq.id, '自己理解が深まっている（あくまで自己認識で構いません）', 2, 'self', null, true, false, false
 from survey_questions qq join surveys s on s.id=qq.survey_id where s.slug='doko-ni-sumitai' and qq.qkey='self_understanding'
 on conflict (question_id, okey) where okey is not null do update set label=excluded.label, sort_order=excluded.sort_order, category_id=excluded.category_id, is_free_text=excluded.is_free_text, is_published=true;
 
